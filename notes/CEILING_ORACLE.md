@@ -69,11 +69,14 @@ is the question a technical due-diligence call actually needs answered.
 | one process, GPU, register-resident | reg, l1table, l2input | 344× |
 | two processes over shared memory, GPU | shm, gpu_best | 110× |
 | two processes over HTTP, GPU | http, gpu_best | 8,122× |
-| **everything above plus register residency** | http, gpu, reg, l1table | **~122,000×** |
+| **everything, worst to best** | http, gpu, reg, l1table | **4,115,608×** |
 
-**The total dynamic range of a single machine is about 10⁵×** — from a register-resident loop to
-an HTTP call across a device boundary. Any single-machine claim above that is impossible without
-new hardware, and any claim above 10⁴× needs to name which four boundaries it eliminated.
+**The total dynamic range of a single machine is about 4.1 × 10⁶×** — from an HTTP call across a
+device boundary into a spilled kernel, to an in-process register-resident loop with a 2 KiB table.
+
+That is the hard ceiling. Any single-machine claim above it is impossible without new hardware.
+Any claim above 10⁵× must name at least three of the boundaries above, because no single
+elimination gets you past 923×.
 
 ## Use
 
