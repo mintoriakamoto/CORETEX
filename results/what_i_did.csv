@@ -126,3 +126,8 @@ R input stream,input u32 (4 B/dec),31.57,Gdec/s,RTX 4050,"2 KiB L1 table, 4.25 B
 R input stream,input u16 (2 B/dec),128.81,Gdec/s,RTX 4050,"4.08x, same table same function",bench/input_width.cu,measured clean
 R input stream,input u8 (1 B/dec),200.78,Gdec/s,RTX 4050,6.36x but confounded: 256-entry table,bench/input_width.cu,measured clean
 R input stream,input share of traffic,80,percent,derived,4.00 of 4.25 B/dec,derived,derived
+S correction,"u32 input, warm (was 4.95 cold)",93.24,Gdec/s,RTX 4050,warmup fix applied,bench/bits_per_field.cu,measured clean
+S correction,input u32->u16 corrected gain,1.5,x,RTX 4050,was published as 4.08x - cold-start artefact,bench/input_width.cu,measured clean
+S correction,composition: table in L1,5.75,x,RTX 4050,95% of total gain,bench/do_wins_compose.cu,measured clean
+S correction,composition: all other changes,1.05,x,RTX 4050,5% of total gain,bench/do_wins_compose.cu,measured clean
+S correction,composition total (warm),6.04,x,RTX 4050,vs 105x predicted,bench/do_wins_compose.cu,measured clean

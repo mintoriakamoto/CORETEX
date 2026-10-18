@@ -57,7 +57,10 @@ int main(){
   cudaMemcpy(di,hin,(size_t)N*4,cudaMemcpyHostToDevice);
   cudaEvent_t A,B; cudaEventCreate(&A);cudaEventCreate(&B); float ms;
   int blk=256, gFull=(N+blk-1)/blk, gQ=(N/4+blk-1)/blk, gPersist=320;
-  double base=0; const char* nm[4]={
+  double base=0;
+  for(int w=0;w<3;w++){ v0<<<gFull,blk>>>(db,di,dout,N); v1<<<gQ,blk>>>(db,di,dout,N); v2<<<gQ,blk>>>(ds,di,dout,N); v3<<<gPersist,blk>>>(ds,di,dout,N); }
+  cudaDeviceSynchronize();
+  const char* nm[4]={
     "V0 baseline   (u8 out, 256KiB tbl, full grid)",
     "V1 + packed   (0.25 B/dec)                   ",
     "V2 + table L1 (2 KiB)                        ",

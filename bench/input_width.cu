@@ -49,6 +49,9 @@ int main(){
   cudaMemcpy(d8,h8,(size_t)N,cudaMemcpyHostToDevice);
   cudaEvent_t A,B; cudaEventCreate(&A);cudaEventCreate(&B); float ms;
   int blk=256, gQ=(N/4+blk-1)/blk;
+  // WARM ALL variants before timing any
+  for(int w=0;w<3;w++){ in32<<<gQ,blk>>>(dt,d32,dout,N); in16<<<gQ,blk>>>(dt,d16,dout,N); in8<<<gQ,blk>>>(dt,d8,dout,N); }
+  cudaDeviceSynchronize();
   double base=0;
   const char* nm[3]={"input u32 (4.00 B/dec, 32-bit index)","input u16 (2.00 B/dec)              ","input u8  (1.00 B/dec)              "};
   for(int v=0;v<3;v++){
