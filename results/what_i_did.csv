@@ -95,3 +95,9 @@ L smem bandwidth,SMEM conflict-free,2085.1,GB/s,RTX 4050,"stride-1, no bank conf
 L smem bandwidth,SMEM random access,1252.8,GB/s,RTX 4050,dependent random,bench/smem_bandwidth.cu,measured today
 L smem bandwidth,SMEM theoretical ceiling,5.9,TB/s,RTX 4050,32 banks x 4B x 20 SM x 2.3GHz,derived,derived
 L smem bandwidth,claim vs measured (19 TB/s claim),9.1,x overstated,RTX 4050,19 / 2.09,bench/smem_bandwidth.cu,measured today
+M accuracy wall,LUT acc at 0.04 samples/cell,0.539,accuracy,numpy,"262144 cells, d=3",bench/sample_wall.py,measured today
+M accuracy wall,LUT acc at 1.14 samples/cell,0.694,accuracy,numpy,break-even point,bench/sample_wall.py,measured today
+M accuracy wall,LUT acc at 11.4 samples/cell,0.818,accuracy,numpy,beats LR by 13 pts,bench/sample_wall.py,measured today
+M accuracy wall,logistic regression baseline,0.684,accuracy,numpy,stable across all train sizes,bench/sample_wall.py,measured today
+M accuracy wall,samples/cell needed for break-even,1.0,samples,derived,crossover measured,bench/sample_wall.py,measured today
+M accuracy wall,training rows for 262144 cells at 10/cell,2621440,rows,derived,2.6M required,bench/sample_wall.py,derived
