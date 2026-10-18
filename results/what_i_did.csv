@@ -170,3 +170,11 @@ BOUNDARY LADDER,B zero-copy + launch 4B,5.10e3,ns,design B,26.4x DRAM,bench/zero
 BOUNDARY LADDER,C persistent + mapped flag 4B,1.70e3,ns,design C,"8.8x DRAM, 5.5x better than A",bench/zerocopy_cliff.cu,measured
 BOUNDARY LADDER,"design spread, same hardware",5.5,x,derived,C vs A,notes/BOUNDARY_LADDER.md,derived
 BOUNDARY LADDER,HTTP JSON vs proper crossing,870,x,derived,1560us vs 1.7us,notes/BOUNDARY_LADDER.md,derived
+TRANSPORT,S0 direct function call,9.3,ns,i5-13420H,32-threshold LUT decision,bench/ipc_ladder.c,measured median 3
+TRANSPORT,S1 /dev/shm ring buffer,116,ns,cross-core,12.5x direct,bench/ipc_ladder.c,measured median 3
+TRANSPORT,S2 AF_UNIX socket,3237,ns,syscall,27.9x over S1,bench/ipc_ladder.c,measured median 3
+TRANSPORT,S3 TCP loopback binary,6960,ns,TCP stack,2.15x over S2,bench/ipc_ladder.c,measured median 3
+TRANSPORT,S4 HTTP/1.1 JSON,7948,ns,856x direct,1.14x over S3,bench/ipc_ladder.c,measured median 3
+TRANSPORT,JSON share of total cost,2,%,log-space,syscall is 49%,notes/TRANSPORT_DECOMPOSED.md,derived
+TRANSPORT,kernel boundary share,86,%,log-space,syscall + TCP,notes/TRANSPORT_DECOMPOSED.md,derived
+TRANSPORT,S4 to S1 available gain,69,x,derived,7948/116,notes/TRANSPORT_DECOMPOSED.md,derived
