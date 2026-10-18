@@ -131,3 +131,9 @@ S correction,input u32->u16 corrected gain,1.5,x,RTX 4050,was published as 4.08x
 S correction,composition: table in L1,5.75,x,RTX 4050,95% of total gain,bench/do_wins_compose.cu,measured clean
 S correction,composition: all other changes,1.05,x,RTX 4050,5% of total gain,bench/do_wins_compose.cu,measured clean
 S correction,composition total (warm),6.04,x,RTX 4050,vs 105x predicted,bench/do_wins_compose.cu,measured clean
+T predictive law,keccak predicted gain (DRAM/L1 ratio),14.98,x,RTX 4050,"measured 14.20, error +5.5%",bench/predictive_law.py,derived from measured latencies
+T predictive law,table L2->L1 predicted gain,6.05,x,RTX 4050,"measured 5.75, error +5.2%",bench/predictive_law.py,derived
+T predictive law,GPU DRAM->L2 price,2.48,x,RTX 4050,193.3/78.0,bench/predictive_law.py,derived
+T predictive law,CPU DRAM->L2 price,21.81,x,i5-13420H,110.56/5.07,bench/predictive_law.py,derived
+T predictive law,CPU vs GPU cache headroom,8.8,x,both,21.81/2.48,bench/predictive_law.py,derived
+T predictive law,max single win on this GPU,14.98,x,RTX 4050,no cliff exceeds this,bench/predictive_law.py,derived
