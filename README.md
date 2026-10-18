@@ -6,6 +6,7 @@
 > - On my agent's live traffic, **64.4% of decisions** are now answered by a compiled table instead of the LLM. The LLM takes **259 ms** per decision; the table answers at **10.7 million per second**.
 > - The integer decision itself costs **1.00–1.02×** a plain memory copy on five GPU architectures. **The math is free, and throughput is set by bytes moved.**
 > - That is why a 2013 laptop CPU makes **21.29 billion decisions per second**, at 83% of its DDR3 bandwidth.
+> - Both GPU records ran on **used crypto-mining cards**: 991.2 billion/s on a CMP 100-210, 697.5 billion/s on a CMP 170HX.
 
 ---
 
@@ -20,12 +21,14 @@ Three kernels with **byte-identical memory traffic** were run on each card: read
 | Card | Read GB/s (% of spec) | Copy % of spec | **Arithmetic cost** (copy → decide) | Output removal gain |
 |---|---|---|---|---|
 | CMP 170HX | 939 (70%) | 97% | **1.02×** | 1.24× |
-| Tesla V100 | 757 (84%) | 83% | **1.01×** | 1.53× |
+| CMP 100-210† | 757 (91%) | 90% | **1.01×** | 1.53× |
 | RTX 3060 | 333 (92%) | 92% | **1.00×** | 1.50× |
 | GTX 1660 Ti | 264 (92%) | 86% | **1.00×** | 1.59× |
 | RTX 2080 Ti* | 27 (4%) | 3% | **1.01×** | 1.99× |
 
 \*Faulty card, stuck at 645 MHz.
+
+†**CMP 100-210:** a GV100 mining card. Both of mine are flashed with a Tesla V100 VBIOS and tensor-unlocked; see [`CMP100-210xFULLTENSORSxGEN3x1`](https://github.com/mintoriakamoto/CMP100-210xFULLTENSORSxGEN3x1), which credits the CmpUnlocker work by Brazzo978 and duggasco. It identifies itself as a Tesla V100, and its HBM runs at 810 MHz, so its percentages here use ~829 GB/s peak, not the V100's 900. On the CMP 170HX, percentages use 1.33 TB/s, but the tuned count kernel implies 697.5e9 × 2 B ≈ 1,395 GB/s, so the true peak is higher and the CMP 170HX percentages are likely overstated.
 
 Every gap decomposes into three terms: the write (1.00–1.31×, cheap), memory efficiency (8–30% short of spec, not fixable in code), and the output (1.24–1.99×). **There is no compute gap to close on any card.**
 
@@ -41,7 +44,7 @@ Because the math is free, the only lever is bytes per decision, and the overlook
   | Card | 2 B/dec | 1 B/dec | Change |
   |---|---|---|---|
   | CMP 170HX | 408.6e9 | 347.5e9 | **0.85×, slower** |
-  | Tesla V100 | 254.0e9 | 285.5e9 | 1.12× |
+  | CMP 100-210† | 254.0e9 | 285.5e9 | 1.12× |
   | RTX 3060 | 109.7e9 | 148.0e9 | 1.35× |
   | RTX 2080 Ti* | 6.8e9 | 10.7e9 | 1.56× |
 
@@ -60,6 +63,8 @@ This is the result that matters for the original goal: running an agent fleet wi
 - **The first table** (143 entries) covered only 10.4% of a cold stream, because it had been fit on a stale 352-row log.
 - **Refit on the real 32,337-row log**, it reached a **64.4% online hit rate** on 24,477 live rows with 8,726 distinct keys.
 - **Decisions the table doesn't cover** fall through to the LLM.
+- **64.4% is the ceiling for an exact-match table.** An online lookup must miss the first sighting of each key, so its maximum hit rate is 1 − 8,726 / 24,477 = **64.35%**. The table already catches every repeat. Going higher means answering states never seen before, which is the job of the analytic 262,144-cell table.
+- **Cost:** the batched LLM's marginal cost is (513 − 259) / 63 ≈ 4 ms per extra decision. The table is ~86,000× the batched LLM rate.
 
 ### 4. Fast on cheap and old silicon
 
@@ -79,22 +84,26 @@ The integer decision kernel (`-O3 -march=native -fopenmp` on CPU, Triton on GPU)
 | GPU | u8 out | Count-only | Tuned count-only |
 |---|---|---|---|
 | CMP 170HX (mining card) | 423e9 | 524e9 | **697.5e9** |
-| Tesla V100 | 247e9 | 376e9 | 376e9 |
+| CMP 100-210† | 247e9 | 376e9 | 376e9 |
 | RTX 3060 | 111e9 | 166e9 | 161e9 (best config) |
 | GTX 1660 Ti | 83e9 | 132e9 | 129e9 (best config) |
 | RTX 2080 Ti* | 7e9 | 14e9 | — |
 
 The tuned column comes from a separate config sweep, so it doesn't line up exactly with the other two.
 
-**Multi-model kernel.** M models evaluated per input row, 2-bit packed verdicts; each model's verdict counts as one decision.
+**Multi-model kernel.** M models evaluated per input row, with 2-bit packed verdicts. The 0.266 B/verdict figure implies each model's verdict is counted as one decision (~34 B per row at M=128); confirm against the kernel source before quoting.
 
 | GPU | M | Verdicts/s | Bytes/verdict | Implied bandwidth |
 |---|---|---|---|---|
-| Tesla V100 | 128, config (128,2,3) | **991.2e9** | 0.266 | ~264 GB/s of ~900 |
+| CMP 100-210† | 128, config (128,2,3) | **991.2e9** | 0.266 | ~264 GB/s of ~829 (32%) |
 | CMP 170HX | 64 | **682e9** | — | 181.2 GB/s |
 | CMP 170HX | 32 | 635.2e9 | — | 178.7 GB/s |
 
+**The multi-model kernel is probably not memory-bound.** Its verdict rate stays roughly flat as bytes per verdict fall (M=16: 703e9 at 0.312 B; M=32: 635e9 at 0.281 B; M=64: 682e9 at 0.266 B). Dividing estimated integer throughput by the verdict rate gives ~7–9 integer ops per verdict on both cards. That points to an instruction-issue ceiling, so the "arithmetic is free" result applies to the single decision kernel, not to this one. This is an inference from the numbers, not yet profiled.
+
 The CMP 170HX is a crippled, mining-only card that sells cheaply used. It hits 697.5 billion decisions/s on the count kernel.
+
+These GPU figures are for inputs already resident on the card. The CMP 100-210's link is PCIe Gen3 x1 (~0.8 GB/s measured), so anything streamed from the host tops out near 0.8 billion decisions/s at 1 B/dec.
 
 ### 5. Bit-exact on every card
 
@@ -104,9 +113,9 @@ The CMP 170HX is a crippled, mining-only card that sells cheaply used. It hits 6
 
 ### 6. Grid tuning mattered on exactly one card
 
-On the CMP 170HX, the count kernel went from default `(1024,4,3)` at 401.3e9/s to `(8192,1,1)` at **697.5e9/s, 1.74×**. The mechanism is atomics: 146,000 programs → 18,300 means 8× fewer atomic adds. On the V100 (1.00×), RTX 3060 (1.01×) and GTX 1660 Ti (1.01×), tuning did nothing.
+On the CMP 170HX, the count kernel went from default `(1024,4,3)` at 401.3e9/s to `(8192,1,1)` at **697.5e9/s, 1.74×**. The mechanism is atomics: 146,000 programs → 18,300 means 8× fewer atomic adds. On the CMP 100-210 (1.00×), RTX 3060 (1.01×) and GTX 1660 Ti (1.01×), tuning did nothing.
 
-Multi-model on the V100: `(128,1,2)` → `(128,2,3)` gave 940.6 → 991.2e9/s (+5.1%).
+Multi-model on the CMP 100-210: `(128,1,2)` → `(128,2,3)` gave 940.6 → 991.2e9/s (+5.1%).
 
 ### 7. The interface costs far more than the work
 
@@ -119,9 +128,9 @@ Same engine, different doors:
 | `POST /v1/decide/batch` | 0.98 M/s |
 | `POST /v1/decide/binary` | 504 M/s |
 | HTTP resident sessions (historical figure from project notes) | 3,879 M/s |
-| In-process kernel (V100 multi-model) | 991.2 billion/s |
+| In-process kernel (CMP 100-210 multi-model) | 991.2 billion/s |
 
-A single JSON request spends **~1,560 µs of overhead around ~1 µs of work** (99.94%). The in-process kernel is ~1,966× the binary HTTP path.
+A single JSON request spends **~1,560 µs of overhead around ~1 µs of work** (99.94%). Note that 640/s is one request at a time (1 / 1,560 µs ≈ 641/s), while the batch and binary rows are batched, so the ladder mixes latency-bound and throughput-bound numbers. The in-process kernel is ~1,966× the binary HTTP path.
 
 ---
 
@@ -129,7 +138,15 @@ A single JSON request spends **~1,560 µs of overhead around ~1 µs of work** (9
 
 On the CMP, streaming kernels reach 939–1,227 GB/s of a ~1.33 TB/s bus. The multi-model and 2-bit gather kernels plateau near **184 GB/s**: 181.2 GB/s at M=64, 178.7 at M=32, and 182.5–183.8 on the 2-bit wall test.
 
-Some kernels exceed that plateau (decide_z at 542 GB/s, z-space at 507–521 GB/s). My notes attribute this to L2 residency, but the cause of the plateau hasn't been characterized. It could be the access pattern, a firmware limit on this mining SKU, or something else. Help pinning it down is welcome.
+Some kernels exceed that plateau (decide_z at 542 GB/s, z-space at 507–521 GB/s). My notes attribute this to L2 residency, but the cause of the plateau hasn't been characterized. It could be the access pattern, a firmware limit on this mining SKU, or something else. Help pinning it down is welcome. Candidate explanations, ranked, each with a test that distinguishes it:
+
+1. **Instruction issue, not memory.** The CMP 170HX has the most bandwidth per integer op of any card here. That would also explain its 1.02× arithmetic cost (highest), why 4-bit packing slows only it (its integer-op rate stays ~3.7–3.8e12/s packed or not), and why grid tuning helped only it. *Test:* lock the core clock at several values (`nvidia-smi -lgc`); if throughput follows the clock, it's issue-bound.
+2. **Undercounted traffic.** Sub-byte or atomic writes trigger read-modify-write of 32 B sectors. *Test:* compare Nsight Compute `dram__bytes` against the computed 181 GB/s.
+3. **L2 effects on gathers** (M × 64 KB = 2–4 MB of tables). *Test:* sweep table size from 0.5 to 16 MB and look for a knee.
+4. **Slow atomics on this SKU**, consistent with the 1.74× from 8× fewer atomics. *Test:* per-block partial sums instead of atomics.
+5. **A firmware or SKU throttle.** *Test:* an L2-resident bandwidth microbenchmark.
+
+A related oddity: the CMP 170HX's read-only stream reaches only 70% of spec, while read+copy reaches 97%. That fits a limit on reads in flight. *Test:* 128-bit vector loads with unrolling.
 
 ---
 
@@ -141,7 +158,7 @@ Some kernels exceed that plateau (decide_z at 542 GB/s, z-space at 507–521 GB/
 - **Fitting:** each lane is a linear score z = w·x + b fit by IRLS logistic regression, with an escalation band (lo, hi) in u8 z-space. Per-lane Neyman-Pearson / Fisher LDA derivation is the planned refinement; under Gaussian class-conditionals, the linear z is the log-likelihood ratio.
 - **Expert-0, `readonly_recon`:** w = (0, −1, 0, 0, 0), b = +2.3, a pure anti-risk projection that escalates on z ∈ [118, 170). Built and verified. **The other 31 lanes follow the same template and are not built yet.**
 - **Learning loop:** each lane refits only on outcome receipts from rows it fired on.
-- **Wave 1 / Wave 2 tool schema:** the agent LLM first classifies intent into four states (recon / read / write / test), then fills closed arguments for that intent only. The table then gates the call.
+- **Wave 1 / Wave 2 tool schema (design, not yet measured):** the agent LLM first classifies intent into four states (recon / read / write / test), then fills closed arguments for that intent only. The table then gates the call. How strong the guarantee is depends on whether the decoder enforces the schema (grammar-constrained decoding) or only the prompt does.
 
 ---
 
@@ -185,7 +202,7 @@ Photos of live terminal sessions.
 **Live workload: LLM 259 ms vs compiled table 10.7 M/s**
 ![Decision path](images/decision-path.jpg)
 
-**One-card gap decomposition (V100)**
+**One-card gap decomposition (CMP 100-210)**
 ![Gap decomposition](images/gap-decomposition.jpg)
 
 **CPU kernels, interfaces, convergent finding**
@@ -203,11 +220,11 @@ Photos of live terminal sessions.
 
 | Repo | What it shows |
 |---|---|
-| [`CMP100-210xFULLTENSORSxGEN3x1`](https://github.com/mintoriakamoto/CMP100-210xFULLTENSORSxGEN3x1) | CMP tensor-core and PCIe Gen3 unlock work |
-| [`hercules`](https://github.com/mintoriakamoto/hercules) | LLM serving: 855.6 tok/s prefill, 357.5 tok/s aggregate (8 slots) |
+| [`CMP100-210xFULLTENSORSxGEN3x1`](https://github.com/mintoriakamoto/CMP100-210xFULLTENSORSxGEN3x1) | CMP 100-210 unlock: FP16 tensor ~6 → 87.0 TFLOP/s, HMMA latency ~512 → 36.8 cycles, PCIe Gen1 → Gen3 x1 (4.1×); builds on CmpUnlocker (Brazzo978) and duggasco |
+| [`hercules`](https://github.com/mintoriakamoto/hercules) | Agent and LLM-serving work on the fleet (its throughput figures come from its own docs and haven't been re-measured here) |
 | [`tenselerate`](https://github.com/mintoriakamoto/tenselerate) | llama.cpp fork |
 | [`vecpool-sha3-256t-miner`](https://github.com/mintoriakamoto/vecpool-sha3-256t-miner) | SHA3-256T CUDA miner |
-| [`Strata`](https://github.com/mintoriakamoto/Strata) | RDNA3 WMMA GEMM, MTP kernel stack |
+| [`Strata`](https://github.com/mintoriakamoto/Strata) | Fork of Niko1221/Strata (RDNA3 inference engine); upstream work, not mine |
 
 ## License
 
