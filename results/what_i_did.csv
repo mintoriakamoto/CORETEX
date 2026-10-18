@@ -147,3 +147,5 @@ V irreducible,+ __ldg,24.44,Gdec/s,RTX 4050,1.00x - nothing,bench/irreducible.cu
 V irreducible,+ packed output,24.65,Gdec/s,RTX 4050,1.01x - nothing,bench/irreducible.cu,measured clean
 V irreducible,+ persistent grid + L2 policy,24.67,Gdec/s,RTX 4050,1.01x - nothing,bench/irreducible.cu,measured clean
 V irreducible,best available on irreducible set,1.01,x,RTX 4050,vs 5.75x when shrunk,bench/irreducible.cu,measured clean
+W classifier,workloads correctly classified,8,of 8,derived,all within 25%,bench/classify.py,validated
+W classifier,branches that say stop or 1.01x,5,of 7,derived,most workloads have nothing available,bench/classify.py,derived
