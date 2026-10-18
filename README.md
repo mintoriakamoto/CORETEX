@@ -176,6 +176,56 @@ What these show:
 
 ---
 
+## Latency: Where Each Decision Should Run
+
+The throughput records are for big batches. A live agent asks for decisions roughly one at a time, and there the answer flips.
+
+**Host ↔ GPU round trip (4 bytes), same hardware, three designs:**
+
+| Design | Round trip |
+|---|---|
+| `cudaMemcpy` H2D + launch + D2H | 9.5 µs |
+| Zero-copy (kernel reads mapped host memory), still a launch | 5.1 µs |
+| Persistent kernel polling a mapped flag | **1.7 µs** |
+
+That's a 5.5× spread from software design alone. HTTP JSON for the same decision takes 1.56 ms. Each stage of a request path adds its own latency, so the fix is to remove stages, not just speed them up.
+
+**CPU vs GPU crossover** for gathers from the same 32 KiB table: the CPU wins by up to 19× below the crossover, and the GPU wins by up to 31× above it.
+
+| Model | Formula |
+|---|---|
+| CPU | time ≈ N / 17e9 |
+| GPU, with launch | time ≈ 2.8 µs + N / 100e9 → crossover at **N ≈ 57,000** |
+| GPU, persistent kernel (1.7 µs) | crossover at **N ≈ 35,000** (derived) |
+
+**Per-call latency on the CPU** ([`bench/small_batch.c`](bench/small_batch.c), 4-vCPU cloud Xeon):
+
+| Decisions per call | 1 thread | OpenMP region per call |
+|---|---|---|
+| 1 | **6.2 ns** | 2,390 ns |
+| 1,000 | 270 ns | 1,436 ns |
+| 4,096 | 1.1 µs | 1.6 µs |
+| 16,000 | 4.3 µs | **2.5 µs** |
+| 262,144 | 72 µs | **20.7 µs** |
+
+- **A single decision, in-process on one thread, takes 6.2 ns.** That's ~270× faster than the best GPU round trip and ~250,000× faster than HTTP JSON.
+- **Starting a parallel region costs ~1.4–2.4 µs**, about the same as a GPU round trip, so one thread wins up to **~7,000 decisions per call**. A persistent thread pool would lower that point.
+
+**Routing rule.** The decision layer should pick its own unit by batch size:
+
+| Batch size | Unit |
+|---|---|
+| Below ~7k | One thread, in-process |
+| ~7k to ~35k | All CPU cores |
+| Above ~35k | A persistent GPU kernel |
+
+The exact cutoffs depend on the machine. The CPU and GPU crossover figures here come from different machines, so measure both on the same host before trusting the numbers.
+
+![Latency ladder](images/latency-ladder.jpg)
+![CPU vs GPU crossover](images/cpu-gpu-crossover.jpg)
+
+---
+
 ## Open Question: the CMP 170HX's ~184 GB/s plateau
 
 On the CMP 170HX, streaming kernels reach 939–1,227 GB/s. The multi-model and 2-bit gather kernels plateau near **184 GB/s**: 181.2 GB/s at M=64, 178.7 at M=32, and 182.5–183.8 on the 2-bit wall test. Some kernels go well past it (decide_z at 542 GB/s, z-space at 507–521 GB/s). The cause hasn't been profiled yet.
