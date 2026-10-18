@@ -82,3 +82,9 @@ I complete ladder,GPU fp32 throughput,5371.8,Gops/s,RTX 4050,8 accumulators ILP,
 I complete ladder,GPU fp64 throughput,80.6,Gops/s,RTX 4050,fp64/fp32 = 1/64 matches GA107,bench/alu_throughput.cu,measured today (contended)
 I complete ladder,GPU int32 throughput,696.4,Gops/s,RTX 4050,3 ops per mix,bench/alu_throughput.cu,measured today (contended)
 I complete ladder,GPU int64 throughput,422.9,Gops/s,RTX 4050,int64/int32 = 0.61,bench/alu_throughput.cu,measured today (contended)
+J memory quantum,transactions/s at 1 B elements,13300000000.0,tx/s,RTX 4050,8 MiB L2-resident buffer,bench/gather_quantum.cu,measured today (contended)
+J memory quantum,transactions/s at 32 B elements,12900000000.0,tx/s,RTX 4050,constant across widths,bench/gather_quantum.cu,measured today (contended)
+J memory quantum,transaction quantum,32,bytes,RTX 4050,inferred: bw scales exactly 2x per doubling,bench/gather_quantum.cu,measured today (contended)
+J memory quantum,L2 actual traffic,422,GB/s,RTX 4050,13.2e9 x 32 B,bench/gather_quantum.cu,measured today (contended)
+J memory quantum,2-bit decision efficiency,0.78,percent,RTX 4050,0.25 of a 32 B sector,bench/gather_quantum.cu,measured today (contended)
+J memory quantum,decisions per transaction at 2-bit,128,decisions,RTX 4050,32 B / 2 bits,derived,derived
