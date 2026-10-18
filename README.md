@@ -160,17 +160,23 @@ Two findings came out of this run:
 
 ## Open Question: the CMP 170HX's ~184 GB/s plateau
 
-On the CMP, streaming kernels reach 939–1,227 GB/s of a ~1.33 TB/s bus. The multi-model and 2-bit gather kernels plateau near **184 GB/s**: 181.2 GB/s at M=64, 178.7 at M=32, and 182.5–183.8 on the 2-bit wall test.
+On the CMP 170HX, streaming kernels reach 939–1,227 GB/s. The multi-model and 2-bit gather kernels plateau near **184 GB/s**: 181.2 GB/s at M=64, 178.7 at M=32, and 182.5–183.8 on the 2-bit wall test. Some kernels go well past it (decide_z at 542 GB/s, z-space at 507–521 GB/s). The cause hasn't been profiled yet.
 
-Some kernels exceed that plateau (decide_z at 542 GB/s, z-space at 507–521 GB/s). My notes attribute this to L2 residency, but the cause of the plateau hasn't been characterized. It could be the access pattern, a firmware limit on this mining SKU, or something else. Help pinning it down is welcome. Candidate explanations, ranked, each with a test that distinguishes it:
+**The card.** The CMP 170HX is a full GA100 die (the A100's silicon) sold as a mining-only part. Stock firmware cuts memory geometry, trains PCIe at Gen1, and throttles SM issue through the SS0/SS1 registers. Mine runs a community unlock: original [cmpunlocker](https://github.com/amoghmunikote/cmpunlocker) by amoghmunikote; Gen2 recipe by abobasixseven and luannanxian; exploit chain by Jon Pry ("A Canary in the Crypto Mine"), bendy2, d3dx9 and others. The unlock restores full SM issue, 1410 MHz compute and up to 40 GB of addressable memory over PCIe Gen2 x4. Whether every benchmark here ran after the unlock still needs confirming.
 
-1. **Instruction issue, not memory.** The CMP 170HX has the most bandwidth per integer op of any card here. That would also explain its 1.02× arithmetic cost (highest), why 4-bit packing slows only it (its integer-op rate stays ~3.7–3.8e12/s packed or not), and why grid tuning helped only it. *Test:* lock the core clock at several values (`nvidia-smi -lgc`); if throughput follows the clock, it's issue-bound.
-2. **Undercounted traffic.** Sub-byte or atomic writes trigger read-modify-write of 32 B sectors. *Test:* compare Nsight Compute `dram__bytes` against the computed 181 GB/s.
+Candidate explanations, ranked:
+
+1. **Sector waste on scattered reads.** Every DRAM access moves a whole 32-byte sector. A gather that uses only ~4 bytes of each sector wastes 7/8 of the traffic. At the card's ~1.47–1.49 TB/s peak, that caps useful bandwidth at 1,472 ÷ 8 ≈ **184 GB/s**, matching the plateau. It would also explain why all three plateau kernels sit at 178–184 GB/s regardless of M. *Test:* in Nsight Compute, compare `dram__sectors_read.sum × 32` with the computed 181 GB/s. About 8× more means this is the cause.
+2. **Instruction issue, not memory.** The CMP 170HX has the most bandwidth per integer op of any card here. That would also explain its 1.02× arithmetic cost (highest), why 4-bit packing slows only it (its integer-op rate stays ~3.7–3.8e12/s packed or not), and why grid tuning helped only it. Stock firmware throttles SM issue by about half; if a benchmark ran before the unlock, this becomes likely. *Test:* if the sector counts match the computed bytes, lock the core clock at several values (`nvidia-smi -lgc`). If throughput follows the clock, it's issue-bound.
 3. **L2 effects on gathers** (M × 64 KB = 2–4 MB of tables). *Test:* sweep table size from 0.5 to 16 MB and look for a knee.
 4. **Slow atomics on this SKU**, consistent with the 1.74× from 8× fewer atomics. *Test:* per-block partial sums instead of atomics.
-5. **A firmware or SKU throttle.** *Test:* an L2-resident bandwidth microbenchmark.
+5. **A residual firmware throttle.** *Test:* an L2-resident bandwidth microbenchmark.
 
-A related oddity: the CMP 170HX's read-only stream reaches only 70% of spec, while read+copy reaches 97%. That fits a limit on reads in flight. *Test:* 128-bit vector loads with unrolling.
+**Confirm the unlock state first:** `nvidia-smi --query-gpu=clocks.max.sm,memory.total --format=csv`. 1410 MHz plus 40,960 MiB on a 10 GB card means unlocked.
+
+Two related oddities:
+- **Spec figure.** If the true peak is ~1.47–1.49 TB/s, the CMP 170HX "% of spec" figures above, which use 1.33 TB/s, are overstated by ~10%.
+- **Read-only stream.** It reaches only 70% of the 1.33 TB/s figure, while read + copy reaches 97%. That fits a limit on reads in flight. *Test:* 128-bit vector loads with unrolling.
 
 ---
 
