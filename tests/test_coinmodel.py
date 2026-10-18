@@ -60,3 +60,44 @@ def test_lut_warranted_at_measured_crossover():
     """M=32 measured 3.77x. This is the only regime where the LUT wins."""
     assert lut_warranted(16) is True
     assert lut_warranted(32) is True
+
+
+from lib.coinmodel import (
+    classify, DAG_BLOCKED, UNMEASURED, MEMORY_BOUND, COMPUTE_BOUND,
+    GRAPH_SEARCH, DATASET_BOUND,
+)
+
+
+def test_classify_etc_is_dag_blocked_on_6gb():
+    # ETC height 25,560,553 -> epoch 3408 -> 27.62 GiB
+    assert classify("Etchash", 22_980_000, 6.0, height=25_560_553) == DAG_BLOCKED
+
+
+def test_classify_epic_fails_by_two_percent():
+    # EPIC height 3,757,500 -> epoch 501 -> 4.91 GiB vs 4.89 GiB usable
+    assert classify("ProgPow", None, 6.0, height=3_757_500) == DAG_BLOCKED
+
+
+def test_classify_epic_fits_on_8gb():
+    assert classify("ProgPow", 11_000_000, 8.0, height=3_757_500) == MEMORY_BOUND
+
+
+def test_classify_kawpow_on_6gb_is_memory_bound():
+    # KRGN height 169,360 -> epoch 22 -> 1.17 GiB, fits
+    assert classify("KawPow", 11_550_000, 6.0, height=169_360) == MEMORY_BOUND
+
+
+def test_classify_karlsen_is_compute_bound():
+    assert classify("Karlsenhashv2", 15_300_000, 6.0) == COMPUTE_BOUND
+
+
+def test_classify_graph_algo_is_graph_search():
+    assert classify("Cuckatoo32", None, 6.0) == GRAPH_SEARCH
+
+
+def test_classify_unmeasured_returns_unmeasured():
+    assert classify("FiroPow", None, 6.0) == UNMEASURED
+
+
+def test_classify_dataset_algo_is_dataset_bound():
+    assert classify("Autolykos", 1_000_000, 6.0) == DATASET_BOUND

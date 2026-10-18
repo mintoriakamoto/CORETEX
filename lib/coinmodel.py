@@ -70,3 +70,37 @@ def lut_warranted(thresholds_per_row: int) -> bool:
     stays under L2 (24 MiB on that device).
     """
     return thresholds_per_row >= LUT_CROSSOVER_THRESHOLDS
+
+DAG_BLOCKED = "dag_blocked"
+UNMEASURED = "unmeasured"
+MEMORY_BOUND = "memory_bound"
+COMPUTE_BOUND = "compute_bound"
+GRAPH_SEARCH = "graph_search"
+DATASET_BOUND = "dataset_bound"
+
+
+def classify(algo: str, measured_hs, vram_gb: float, height=None, unit: str = "H/s") -> str:
+    """Per-coin bottleneck verdict.
+
+    Order matters: a chain that cannot fit its DAG is dead regardless of how fast
+    the hash kernel is, so the DAG check runs before the measurement check.
+    """
+    fam = algo_family(algo)
+
+    if fam == FAMILY_DAG and height is not None:
+        if dag_bytes(epoch_for(height)) >= usable_bytes(vram_gb):
+            return DAG_BLOCKED
+
+    if fam == FAMILY_GRAPH:
+        return GRAPH_SEARCH
+
+    if not measured_hs or unit != "H/s":
+        return UNMEASURED
+
+    if fam == FAMILY_DATASET:
+        return DATASET_BOUND
+
+    if fam == FAMILY_DAG:
+        return MEMORY_BOUND
+
+    return COMPUTE_BOUND
