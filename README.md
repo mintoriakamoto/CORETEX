@@ -157,6 +157,18 @@ The LUT is cheap at inference and expensive at collection. `bench/sample_wall.py
 
 ---
 
+## Validation before accuracy
+
+`bench/validate_model.py` — fits the decision model and checks the tripwire:
+
+```
+well-specified data     fitted=True  converged=True   max|w|=  7.32   acc=0.8274  ok
+quasi-separable data    fitted=True  converged=False  max|w|=191.11   acc=0.9998  DIVERGED
+```
+
+**99.98% accuracy with garbage coefficients.** `fitted=True` is not evidence; `converged` and
+`max_abs_weight` are. Any accuracy claim without them is unfalsifiable.
+
 ## Measurement validity
 
 A miner at 100% GPU utilisation was found mid-session and invalidated two benchmarks. `guard.py`

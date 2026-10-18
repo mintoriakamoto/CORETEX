@@ -104,3 +104,6 @@ M accuracy wall,training rows for 262144 cells at 10/cell,2621440,rows,derived,2
 N the real gap,Model.fitted default,0,bool,kerv engine/model.py,explicitly False,engine/model.py:41,verified from source
 N the real gap,calibration min_support,20,samples/bin,kerv engine/calibrated.py,bins below stay uncorrected,engine/calibrated.py:82,verified from source
 N the real gap,diverged model accuracy (code's own example),0.9417,accuracy,kerv engine/model.py,garbage coefficients still score this,engine/model.py:48,verified from source
+O validation,well-specified fit max_abs_weight,7.32,weight,kerv Model,converged=True,bench/validate_model.py,measured today
+O validation,quasi-separable fit max_abs_weight,191.11,weight,kerv Model,converged=False,bench/validate_model.py,measured today
+O validation,diverged model accuracy,0.9998,accuracy,kerv Model,"garbage coefficients, near-perfect score",bench/validate_model.py,measured today
