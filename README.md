@@ -226,6 +226,26 @@ The exact cutoffs depend on the machine. The CPU and GPU crossover figures here 
 
 ---
 
+## The Transport Tax, Decomposed
+
+One decision per round trip (4-byte request, 8-byte response), five transports, same machine. Measured on nitro (i5-13420H), and replicated with [`bench/ipc_ladder.c`](bench/ipc_ladder.c) on a 4-vCPU cloud VM:
+
+| Transport | nitro | Added time (share of total) | Cloud VM |
+|---|---|---|---|
+| S0 direct function call | 9.3 ns | — | 2.3 ns |
+| S1 shared-memory ring, cross-core | 116 ns | +107 ns (1%) | 213–365 ns |
+| S2 AF_UNIX socket | 3,237 ns | +3,121 ns (39%) | 42–45 µs |
+| S3 TCP loopback, binary | 6,960 ns | +3,723 ns (47%) | 51–54 µs |
+| S4 HTTP/1.1 + JSON, keep-alive | 7,948 ns | +988 ns (12%) | 55–58 µs |
+
+- **The kernel boundary is the transport tax.** Sockets plus TCP are 86% of the time on nitro and ~85–95% on the VM. HTTP + JSON together are ~12% with a 4-byte payload; bigger payloads raise that share.
+- **Shared memory is the fix that holds on any machine.** A mapped ring is 28× faster than an AF_UNIX socket on nitro and ~200× faster on the VM, where system calls cost ~13× more. It's also 68× faster than minimal HTTP.
+- **In production, the framework costs more than everything above combined.** A minimal C HTTP server answers in 7.9 µs, but the production `/v1/decide` endpoint takes ~1,560 µs, about 200× more. About 99.5% of the production cost is the server framework and runtime, not the kernel, TCP or JSON.
+
+![Transport ladder](images/transport-ladder.jpg)
+
+---
+
 ## Open Question: the CMP 170HX's ~184 GB/s plateau
 
 On the CMP 170HX, streaming kernels reach 939–1,227 GB/s. The multi-model and 2-bit gather kernels plateau near **184 GB/s**: 181.2 GB/s at M=64, 178.7 at M=32, and 182.5–183.8 on the 2-bit wall test. Some kernels go well past it (decide_z at 542 GB/s, z-space at 507–521 GB/s). The cause hasn't been profiled yet.
