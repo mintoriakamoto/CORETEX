@@ -185,7 +185,7 @@ nvcc -O3 -arch=sm_89 -o /tmp/a bench/alu_throughput.cu   && /tmp/a
 gcc -O2 -o /tmp/c bench/cpu_ladder.c && /tmp/c
 
 # the four laws
-nvcc -O3 -arch=sm_89 -o /tmp/t bench/coretex_table_vs_work.py  # see notes/L2_CLIFF.md
+python3 bench/coretex_table_vs_work.py   # the two-cliff table sweep
 nvcc -O3 -arch=sm_89 -o /tmp/q bench/gather_quantum.cu   && /tmp/q
 nvcc -O3 -arch=sm_89 -o /tmp/b bench/boundary_cliff.cu   && /tmp/b
 
