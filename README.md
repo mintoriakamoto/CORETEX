@@ -178,7 +178,7 @@ Results on a 4-vCPU cloud Xeon @ 2.8 GHz (AVX-512, 33 MB L3), 0 / 65,536 mismatc
 Two findings came out of this run:
 
 - **The arithmetic is free only when memory is the bottleneck.** Here read bandwidth grows linearly with threads, so the cores are the limit, not DRAM, and the decision costs 1.18–1.24×. On the fleet machines, the kernels saturate DRAM and the cost drops to 1.00–1.02×.
-- **For a linear policy, computing beats looking up.** The 64 KB byte table is 2.1–2.4× slower than the 9-operation arithmetic, and the 2-bit table 3.1–3.3× slower, at every thread count, because the gathers don't vectorize like the arithmetic does. This is also why the record kernels are table-free. A table only pays off when the policy is too expensive or irregular to compute, as with a non-linear fit or the 32-lane joint word.
+- **For a single linear policy, computing beats looking up.** The 64 KB byte table is 2.1–2.4× slower than the 9-operation arithmetic, and the 2-bit table 3.1–3.3× slower, at every thread count, because the gathers don't vectorize like the arithmetic does. With many lanes this flips; see [All 32 Lanes](#all-32-lanes).
 
 ---
 
@@ -298,9 +298,44 @@ Two related oddities:
 - **One expert lane** at 2 bits per cell = **64 KB**. `00` approve, `01` deny, `10` escalate.
 - **The verdict word:** 32 lanes × 2 bits = one u64 (4³² = 2⁶⁴). A joint table mapping every state to its full 32-lane word is 262,144 × 8 B = **2 MB**. That fits in L2/L3 on every part tested, but not in GPU shared memory.
 - **Fitting:** each lane is a linear score z = w·x + b fit by IRLS logistic regression, with an escalation band (lo, hi) in u8 z-space. Per-lane Neyman-Pearson / Fisher LDA derivation is the planned refinement; under Gaussian class-conditionals, the linear z is the log-likelihood ratio.
-- **Expert-0, `readonly_recon`:** w = (0, −1, 0, 0, 0), b = +2.3, a pure anti-risk projection that escalates on z ∈ [118, 170). Built and verified. **The other 31 lanes follow the same template and are not built yet.**
+- **Expert-0, `readonly_recon`:** w = (0, −1, 0, 0, 0), b = +2.3, a pure anti-risk projection that escalates on z ∈ [118, 170). Built and verified on live data. The other 31 lanes have a working build pipeline (below) but are fit only on synthetic data so far.
 - **Learning loop:** each lane refits only on outcome receipts from rows it fired on.
 - **Wave 1 / Wave 2 tool schema (design, not yet measured):** the agent LLM first classifies intent into four states (recon / read / write / test), then fills closed arguments for that intent only. The table then gates the call. How strong the guarantee is depends on whether the decoder enforces the schema (grammar-constrained decoding) or only the prompt does.
+
+---
+
+## All 32 Lanes
+
+[`bench/lanes/`](bench/lanes) builds the whole swarm from data.
+
+1. **Spec** ([`lanes.example.json`](bench/lanes/lanes.example.json)): each lane lists the tools it owns and the features it may use. Lane 0 is Expert-0 (risk-only, trust-blind). Lanes 1–31 are an example roster grouped by Wave-1 intent, to be replaced with the real domains.
+2. **Fit** ([`build_lanes.py`](bench/lanes/build_lanes.py)): IRLS logistic regression per lane on the rows for the tools it owns. Approve/deny bands are set so each side agrees with the LLM label at ≥ 99% on that lane's rows; everything else escalates.
+3. **Compile:** lanes become 16.16 fixed-point integers (`lanes.h`), plus the 2 MB joint table mapping each of 2¹⁸ states to its 32-lane u64 verdict word (`lanes.bin`), plus per-tool ownership masks (`tools.h`).
+4. **Arbitrate and verify** ([`lanes_kernel.c`](bench/lanes/lanes_kernel.c)): per tool call, any owning lane that denies → deny; otherwise any that escalates → escalate; otherwise approve. A tool no lane owns escalates. These are three bitwise operations on the verdict word.
+
+```sh
+cd bench/lanes
+python3 build_lanes.py --spec lanes.example.json --log toolcalls.jsonl --out build   # or --synthetic
+gcc -O3 -march=native -fopenmp -I build lanes_kernel.c -o build/lanes_kernel && build/lanes_kernel build/lanes.bin
+```
+
+**Results** (synthetic tool-call log of 40,000 rows; 4-vCPU cloud Xeon):
+
+- **Bit-exact across languages:** 0 / 262,144 states differ between the C integer lanes and the Python-compiled table, and 0 of 67 million arbitrated tool calls differ.
+- **Lanes are accurate where they decide:** each lane agrees with the LLM label on 98.8–99.4% of the calls it decides itself and escalates the rest. On synthetic data, this demonstrates the pipeline, not real accuracy.
+- **Full 32-lane arbitration runs at 3.6–4.3e8 tool calls/s** from the table.
+
+**When the table pays:**
+
+| Lanes evaluated | Best arithmetic (vectorized) | 2 MB table read | Winner |
+|---|---|---|---|
+| 1 | 2.07e9/s | 0.86e9/s | arithmetic, 2.4× |
+| 2 | 1.43e9/s | 0.96e9/s | arithmetic, 1.5× |
+| 4 | 1.01e9/s | 1.03e9/s | tie |
+| 8 | 0.68e9/s | 1.18e9/s | table, 1.7× |
+| 32 | 0.21e9/s | 0.98e9/s | **table, 4.75×** |
+
+Arithmetic cost grows with every lane, while the table costs one memory read no matter how many lanes it holds. **Compute a single policy; look up a swarm.** The crossover is around 4 lanes.
 
 ---
 
@@ -331,7 +366,7 @@ python3 bench/generalize.py --synthetic   # shape-matched demo
 
 These are next experiments, not results.
 
-- **Build the other 31 lanes** and benchmark the 2 MB joint table end to end on live traffic.
+- **Replace the example roster with the real 31 domains**, fit them on the real tool-call log, and measure the arbitrated verdicts against the LLM on live traffic.
 - **Close the table gap.** Vector byte-shuffle lookups (AVX-512 `VPERMB`/`VPERMI2B` over table slices) on CPU, and shared-memory staging on GPU, to make table lookups as cheap as the arithmetic.
 - **AI agent guardrails.** Check every tool call against a fixed, signed, diffable policy in nanoseconds.
 - **FPGA build.** One 64 KB lane is 512 Kbit and fits the block RAM of a ~$150 Artix-7 (XC7A35T: 1,800 Kbit). Expect single-cycle lookups at ~400–500 MHz with fixed latency. Feeding inputs fast enough is the expected bottleneck.
