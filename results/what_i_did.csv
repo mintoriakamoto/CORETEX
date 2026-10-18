@@ -122,3 +122,7 @@ Q composition,predicted product of wins,105,x,derived,14 x 3.79 x 1.99,derived,d
 Q composition,measured total,6.16,x,RTX 4050,17x composition gap,bench/do_wins_compose.cu,measured clean
 Q composition,"packing gain, small table",2.1,x,RTX 4050,"same opt, different bottleneck",bench/do_wins_compose.cu,measured clean
 Q composition,"packing gain, big table",1.06,x,RTX 4050,"same opt, different bottleneck",bench/do_wins_compose.cu,measured clean
+R input stream,input u32 (4 B/dec),31.57,Gdec/s,RTX 4050,"2 KiB L1 table, 4.25 B/dec total",bench/input_width.cu,measured clean
+R input stream,input u16 (2 B/dec),128.81,Gdec/s,RTX 4050,"4.08x, same table same function",bench/input_width.cu,measured clean
+R input stream,input u8 (1 B/dec),200.78,Gdec/s,RTX 4050,6.36x but confounded: 256-entry table,bench/input_width.cu,measured clean
+R input stream,input share of traffic,80,percent,derived,4.00 of 4.25 B/dec,derived,derived
