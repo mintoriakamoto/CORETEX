@@ -68,3 +68,8 @@ G strata audit,kernels register-clean,887,kernels,RTX 4050,96.2% of engine,resul
 G strata audit,kernels spilling,35,kernels,RTX 4050,3.8% of engine,results/strata_spill.txt,measured today
 G strata audit,total spill across engine,2528,bytes,RTX 4050,all recoverable headroom,results/strata_spill.txt,measured today
 G strata audit,worst single kernel spill,384,bytes,RTX 4050,qsa_decode_attn.cu,results/strata_spill.txt,measured today
+H lanecell,qsa_decode_attn array a[3][32] stack,384,B,RTX 4050,current form,bench/lanecell_variants.cu,measured today
+H lanecell,96 named scalars stack,0,B,RTX 4050,same 128 registers,bench/lanecell_variants.cu,measured today
+H lanecell,array form throughput,458890000.0,score/s,RTX 4050,bit-exact baseline,bench/lanecell_variants.cu,measured today
+H lanecell,96-scalar throughput,571720000.0,score/s,RTX 4050,"bit-exact, 1.25x",bench/lanecell_variants.cu,measured today
+H lanecell,3-pass throughput,692600000.0,score/s,RTX 4050,"bit-exact, 1.51x, still spills",bench/lanecell_variants.cu,measured today
