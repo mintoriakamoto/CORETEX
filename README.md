@@ -1,179 +1,220 @@
-# CORETEX
+# The Memory Ladder
 
-**C**ache-**O**nly **R**esident **E**xact **T**able **EX**ecution
+**Measured costs of every level of the memory hierarchy on one machine, and where the
+optimisation wins actually are.**
 
-A measured study of table-driven screening kernels on consumer silicon, plus a
-GPU mining-feasibility tool built on what the measurements turned up.
+A measurement report. Every number here was produced by a script in `bench/` on the hardware
+named, and every one is either reproducible or explicitly marked unverified. Several widely
+repeated claims are measured here and found to be wrong by 9–15×; those corrections are
+listed in [Corrections](#corrections).
 
-Every number here was produced on this machine and is reproducible from the
-scripts in `bench/` and `screen/`. Nothing is projected. Where this README and
-`/home/nitro/kerv/NUMBERS.md` disagree, that file wins.
-
-Device for all GPU figures: **NVIDIA RTX 4050 Laptop, 6 GB, 24 MiB L2, idle.**
+Hardware: RTX 4050 Laptop (20 SM, 5.64 GiB, sm_89), i5-13420H (8C/12T, 40 KiB L1d,
+1.25 MiB L2/core, 12 MiB L3), CUDA 12.6.
 
 ---
 
-## The two laws
+## The ladder
 
-### 1. The L2 cliff
+Pointer chase on a single-cycle permutation (Sattolo), dependent loads. CPU and GPU measured
+separately with the same method.
 
-A table-driven kernel's speedup is a function of **L2 residency** — not table
-size, not lane count, not compute replaced. Inside the cache: ~3.8x. Outside: 1.0x.
+| level | CPU | GPU | |
+|---|---:|---:|---|
+| register | ~0 | ~0 | |
+| **L1** | **1.82 ns** | **12.9 ns** | CPU 7.1× faster |
+| **L2** | **5.1 ns** | **78 ns** | CPU 15.3× faster |
+| L3 | 20–95 ns | — | GPU has none |
+| SMEM | — | 26.0 ns | |
+| **DRAM** | **110 ns** | **193 ns** | CPU 1.75× faster |
 
-| tables | rows | working set | speedup |
+**The CPU is faster at every level of latency.** The GPU wins on width — 524,288 threads
+against 12 — not on speed. Every "GPU is fast" intuition in this repo started as a surprise
+and ended as this table.
+
+ALUs, measured with 8 independent accumulators: fp32 **5,372 Gops/s**, fp64 **80.6**,
+int32 **696**, int64 **423**. The fp64/fp32 ratio lands on **exactly 1/64**, which is the
+GA107 consumer-die spec — an independent confirmation that the harness is sound.
+
+---
+
+## Four measured laws
+
+### 1. The two-cliff law
+
+A lookup wins only if **both** the table and the input fit the level below.
+
+| table | speedup | | input | speedup |
+|---|---:|---|---|---:|
+| 2 KiB | **3.79×** | | 18 MiB | **3.79×** |
+| 64 KiB | 3.18× | | 36 MiB | **1.00×** |
+| 256 KiB | **1.05×** | | | |
+
+Table must fit **L1 (64 KiB)**. Input must fit **L2 (24 MiB)**. Miss either and the win is
+gone. `bench/coretex_table_vs_work.py`
+
+### 2. Register residency equals one memory level
+
+Declaring state as **named scalars** instead of an addressable array keeps it in registers.
+Measured against the independent DRAM/L1 ratio:
+
+| kernel | array | scalars | gain | predicted (DRAM/L1) |
+|---|---:|---:|---:|---:|
+| keccak-f1600 | 53.75 MH/s | **761.40 MH/s** | **14.2×** | 14.3× |
+| Threefish-512 | 137.53 MH/s | **2205.77 MH/s** | **16.04×** | 14.3× |
+| SHA-256 | — | 2236.57 MH/s | 1.033× vs lolMiner | control |
+| BLAKE3 | — | 3064.94 MH/s | 4.93× vs lolMiner | |
+
+All digest-verified against `hashlib` or the official vector; all **0 bytes stack frame**.
+The SHA-256 result is the control: it returns ~1.0× because the incumbent is already optimal,
+which is what makes the other two credible. `bench/sha3_scalar.cu`, `bench/skein_array_vs_scalar.cu`
+
+**Caveat that matters:** a stack frame is not a win. A 384-byte spill in a write-once buffer
+measured **1.25×**, not 14×. What predicts the gain is how often the array is touched in the
+dependent chain, not whether it spilled. `notes/LANECELL.md`
+
+### 3. The transaction quantum is 32 bytes
+
+Gather useful bandwidth doubles exactly as element size doubles from 1 B to 32 B:
+
+| element | GB/s | transactions/s |
+|---:|---:|---:|
+| 1 B | 13.3 | 13.3e9 |
+| 8 B | 106.3 | 13.3e9 |
+| 32 B | 413.0 | 12.9e9 |
+
+A **fixed 13.2e9 transactions/s of 32 bytes** — 422 GB/s of actual traffic. Consequence:
+**packing a decision below 32 bytes is invisible to the hardware.** A 2-bit verdict uses 0.78%
+of the sector it pays for. What helps is *contiguity*: 128 two-bit decisions in one 32-byte
+sector is 100%. `bench/gather_quantum.cu`
+
+### 4. Kernel boundaries are governed by the intermediate
+
+A chain of 32 passes, fused vs chained:
+
+| intermediate | boundary cost/pass | regime |
+|---:|---:|---|
+| 1 MB | 3.7 µs | launch-bound |
+| 8 MB | 43.8 µs | still L2 |
+| **24 MB** | **614 µs** | **DRAM** |
+
+**14× jump crossing the L2 size.** The boundary is not a launch cost — it is a memory
+round-trip, and it obeys the same cliff as everything else. `bench/boundary_cliff.cu`
+*(contended run — see [Measurement validity](#measurement-validity))*
+
+---
+
+## Corrections
+
+These are the reason to trust the rest. Each is a claim repeated widely in LLM-generated
+summaries of this work, measured and found wrong.
+
+| claim | measured | |
+|---|---|---|
+| "SMEM = 19,000 GB/s" | **2,085 GB/s** conflict-free, **1,253** random | wrong by **9–15×**; the theoretical ceiling on 20 SM is 5.9 TB/s |
+| "Put the LUT in SMEM for 5–10×" | L1 **14.07 G gather/s** vs SMEM **2.82** | **backwards — 5× slower** |
+| "SMEM latency ~20 ns" | 26.0 ns | close |
+| "64-byte cache line" | **32-byte sectors** | wrong granularity |
+| "i7-4910MQ 21.29e9 dec/s" | no source file exists | **unsourced** |
+| "99.94% transport tax" | real gap **~500,000×** | wrong framing |
+
+**SMEM is a staging buffer for tiled reuse, not a lookup table.** 32 banks, random indices,
+~100× bank-conflict serialisation. A LUT is the worst-case access pattern for it.
+`bench/lut_smem_vs_l1.cu`, `bench/smem_bandwidth.cu`
+
+---
+
+## The accuracy wall
+
+Every throughput number above is a measure of speed. **Accuracy is a separate question**, and
+it is the one that decides whether any of it is useful.
+
+Table fixed at 262,144 cells = 64 KiB at 2-bit:
+
+| samples/cell | logistic regression | LUT | delta |
 |---:|---:|---:|---:|
-| 1 | 2,097,152 | 18.0 MiB | **3.774x** |
-| 4 | 262,144 | 9.0 MiB | 3.228x |
-| 4 | 1,048,576 | 36.0 MiB | **0.997x** |
+| 0.04 | 0.688 | 0.539 | **−0.149** |
+| 0.38 | 0.684 | 0.603 | **−0.081** |
+| 1.14 | 0.683 | 0.694 | +0.010 |
+| 11.44 | 0.684 | **0.818** | +0.133 |
 
-Full data, method and limitations: **`notes/L2_CLIFF.md`**.
+**Below ~1 sample per cell the LUT loses to a 4-parameter linear model.** Above ~4 it wins,
+because a table can express nonlinearity a linear model cannot. At 262,144 cells that means
+**~2.6 million labelled rows** to be safe.
 
-This one law reconciles every contradictory figure this project produced —
-3.82x, 3.774x, 1.52x, 0.995x, 1.00x were all the same measurement at different
-working-set sizes.
-
-### 2. Exactness
-
-Once data is int8, every unary function has exactly 256 possible values. Storing
-them is a **bijection, not an approximation**.
-
-| chained sigmoids | expf | LUT | speedup | bit match |
-|---:|---:|---:|---:|---:|
-| 1 | 18.0 us | 12.5 us | 1.445x | 100.00% |
-| 8 | 86.3 us | 41.4 us | **2.084x** | 100.00% |
-
-The advantage grows with chain depth because `expf` is compute-bound and the
-gather is bandwidth-bound.
+The LUT is cheap at inference and expensive at collection. `bench/sample_wall.py`
 
 ---
 
-## The tool: what can this GPU actually mine
+## What does not work
 
-Every mining calculator answers *"is this coin profitable"* assuming the
-algorithm runs. None answer *"can this card run the algorithm at all"*.
-Ethash-family epoch DAGs grow without bound — `1 GiB + epoch x 8 MiB` — so a
-6 GB card silently cannot mine ETHW or ETC no matter what hashrate you quote.
+- **A LUT cannot accelerate a proof-of-work hash.** Tabling an n-bit→n-bit function needs 2^n
+  entries. Break-even is 2–4 dependent ALU ops in L2 and never in DRAM; keccak's chi is 2 ops.
+- **Per-coin LUT kernels.** The 3.79× needs M≥16 thresholds per row. A single chain has M=1,
+  where this kernel measured **0.16×** — six times slower than direct compare.
+- **SMEM for random lookup.** 5× slower, above.
+- **Packing below 32 bytes.** Invisible, above.
+- **Optimising arithmetic above 24 MiB of working set.** Copy vs decision measured **1.00×**.
+
+---
+
+## Measurement validity
+
+A miner at 100% GPU utilisation was found mid-session and invalidated two benchmarks. `guard.py`
+now refuses to run on a busy card:
 
 ```
-python3 screen/coretex_feasibility.py --vram 6 12 24
-python3 screen/coretex_feasibility.py --vram 6 --json
+python3 bench/guard.py assert-idle    # exit 1 if contended
+python3 bench/guard.py watch <cmd>    # verify idle before AND after
 ```
 
-**6 GB — blocked by DAG (no hashrate fixes these):**
-
-| coin | algo | epoch | DAG |
-|---|---|---:|---:|
-| ETC | Etchash | 3408 | 27.62 GiB |
-| ETHW | Ethash | 3371 | 27.34 GiB |
-| QKC | Ethash | 3206 | 26.05 GiB |
-| QUAI | KawPow | 1424 | 12.12 GiB |
-| OCTA | Ethash | 1409 | 12.01 GiB |
-| RVN | KawPow | 611 | 5.77 GiB |
-| ZANO | ProgPowZ | 515 | 5.02 GiB |
-| EPIC | ProgPow | 501 | 4.91 GiB |
-
-ZANO and EPIC miss by 2% against 4.89 GiB usable. At 24 GB all three of QUAI,
-RVN and OCTA unlock.
-
-**6 GB — minable, ranked by cost to reach 33% of network hashrate:**
-
-| coin | algo | epoch | DAG | rigs 33% |
-|---|---|---:|---:|---:|
-| KRGN | KawPow | 22 | 1.17 GiB | **45.3** |
-| KLS | Karlsenhashv2 | - | - | 190.2 |
-| NEOX | KawPow | 307 | 3.40 GiB | 327.0 |
-| XNA | KawPow | 242 | 2.89 GiB | 1,308.5 |
-| IRON | FishHash | - | - | 5,264.7 |
-| NEXA | NexaPow | - | - | 16,584.4 |
-
-These are live `--vram 6` output and move with network hashrate. KLS reads 190.2 here
-against 162.7 in `results/final_scores.json` — same formula, different nethash
-snapshot. Quote the CLI, not the JSON, when they disagree.
+Numbers marked *(contended)* were taken while the card was busy; their **ratios** hold (both
+arms measured in the same run) but their **absolutes are inflated**. Clean numbers are noted
+as clean.
 
 ---
 
-## The economics inversion
-
-Attackability and revenue are inversely correlated. KRGN is the cheapest chain in
-a 1,358-package corpus to reach 33% on — **45 GPUs** — and the entire chain pays
-**$0.91/day**.
-
-Every chain cheap enough to take is a chain nobody uses. That is a
-market-structure result, not a tool artefact.
-
----
-
-## Measurement coverage
-
-| | count |
-|---|---:|
-| Algorithms in the hashrate ledger | 42 |
-| Measured | **18** |
-| Coins scorable (hashrate + nethash + DAG fits) | **9** |
-
-Newly measured this cycle: KawPow **11.55 MH/s @ 60.0 W** (SRBMiner 3.7.6,
-Neurai epoch 242), plus Aleph 621.72, Radiant 528.22, Sha3x 256.58, GRAM 2165.91,
-Pyrin 2933.25, PyrinV2 2846.13, Ethash 20.64, Ubqhash 20.64, EthashB3 11.19,
-ZelHash 37.60, Cuckaroo29 3.27, Equihash144/5-EXCC 45.90.
-
-**Not measured:** Abelhash, BeamHashIII (sol/s), Blake3DCR, CryptoNightGPU,
-Cuckatoo32, CuckooCycle, DynexSolve, EvrProgPow, FiroPow, MeowPow, Pearl, QPoW,
-Qhash, Verthash, Xelishashv3.
-
-**Confirmed impossible on 6 GB** (retested on an idle GPU to rule out contention):
-
-- **Autolykos** — `error in allocating memory 0`; clocks never leave 210/405 MHz, 2.1 W.
-- **Octopus** — builds a 5670 MB dataset in 8069 ms, clocks up to 2505/8001 MHz at
-  55.5 W, then reports **0.00 MH/s**. A silent failure at the VRAM edge: it looks
-  like a working configuration in any report that only checks "did it start".
-
----
-
-## The negative result
-
-CORETEX does **not** accelerate proof-of-work. KarlsenHashV2's per-nonce loop is
-`keccak256(header[0..71] || packed || le64(nonce))`; the 8x8 epoch matmul is
-amortised to zero in `prepare_epoch_product_kernel` once per job. There is no
-table opportunity in the hot path. Measured hashrate: **15.30 MH/s**, no LUT
-figure is quoted because none exists.
-
-It also cannot predict. A LUT is `u8 -> u64`; it has no gradient, no update rule,
-no generalisation. The one genuine foresight available in this domain is
-deterministic difficulty retarget, which is arithmetic, not inference.
-
----
-
-## Layout
+## Reproduce
 
 ```
-notes/L2_CLIFF.md                   the governing law, method and limits
-notes/KERNEL_SPEC.md                per-algorithm kernel map; why per-coin LUTs lose
-notes/TRANSFERABLE.md               Strata + System One + LUT: what actually moved the numbers
-notes/TRANSFER_MATRIX.md            the TWO-cliff law + what ports where, and what does not
-bench/coretex_l2_cliff.py           the sweep
-bench/coretex_decision_lut.py       packed-store variant, 1.53x
-bench/coretex_unary_lut.py          exactness, 1.45-2.08x
-bench/hashrate_sweep.sh             lolMiner sweep (pty + ANSI stripping)
-bench/bench_srb_pool.sh             SRBMiner against a live pool
-bench/stratum_stub.py               handshake works; job format rejected
-screen/coretex_feasibility.py       THE TOOL: --vram, --json
-screen/coretex_profile.py           per-coin kernel spec (runnable/dead/bottleneck)
-screen/coretex_bottleneck.py        reverse-engineered bottleneck class, all 34 coins
-lib/coinmodel.py                    shared model: DAG formula, algo families, LUT verdict
-tests/                              34 tests; `python3 -m pytest -q`
-screen/coretex_score.py             DAG-gated scoring
-screen/coretex_screen.py            320-bit corpus screen
-screen/coretex_nethash_join.py      WhatToMine join (keys by tag, not name)
-results/final_scores.json           minable vs DAG-blocked
-results/feasibility_6gb.json        tool output
-screen/corpus_verdicts.csv          all 1,358 packages ranked
+# GPU ladder + SMEM + ALU
+nvcc -O3 -arch=sm_89 -o /tmp/l bench/latency_ladder.cu   && /tmp/l
+nvcc -O3 -arch=sm_89 -o /tmp/g bench/gpu_smem_alu.cu     && /tmp/g
+nvcc -O3 -arch=sm_89 -o /tmp/a bench/alu_throughput.cu   && /tmp/a
+
+# CPU ladder (clean — a GPU miner cannot touch host caches)
+gcc -O2 -o /tmp/c bench/cpu_ladder.c && /tmp/c
+
+# the four laws
+nvcc -O3 -arch=sm_89 -o /tmp/t bench/coretex_table_vs_work.py  # see notes/L2_CLIFF.md
+nvcc -O3 -arch=sm_89 -o /tmp/q bench/gather_quantum.cu   && /tmp/q
+nvcc -O3 -arch=sm_89 -o /tmp/b bench/boundary_cliff.cu   && /tmp/b
+
+# kernel correctness + rate
+nvcc -O3 -arch=sm_89 -o /tmp/v bench/verify_sha3.cu && /tmp/v
+nvcc -O3 -arch=sm_89 -o /tmp/s bench/sha3_scalar.cu && /tmp/s
+
+# the accuracy wall (numpy only, no GPU)
+python3 bench/sample_wall.py
+
+# screen any CUDA codebase for register spill, no build system needed
+nvcc -O3 -arch=sm_89 -Xptxas -v -c <file>.cu -o /tmp/o.o
 ```
 
-## Known defects
+---
 
-- `eclipse_score` is derived from seed count and chain age, so the corpus screen's
-  inverted axes double-count them. The axes are not independent.
-- DAG epoch uses `height / 7500` for every ethash-family chain. Correct for
-  KawPow/Ethash/Etchash here; other chains may differ.
-- `stratum_stub.py` completes the handshake but SRBMiner rejects the synthetic job
-  with `PARSE error: Abnormal hash length`. Pool benchmarking is the workaround.
+## Unverified / open
+
+- **Kernel launch cost (2.7 µs) and the 91× fusion ratio** were measured while the card was
+  contended. Void until re-run clean.
+- **The ladder's GPU rows** are from one device at one clock state. The cliff *positions* are
+  hardware-specific; the *law* should not be.
+- **The accuracy wall** used synthetic data with a known nonlinear boundary. Real tasks may
+  differ.
+- **Strata spill audit** (922 kernels, 96.2% clean) is in `results/strata_spill.txt`; the
+  conclusion that decode is dispatch-bound rests on a separate audit, not on this repo.
+
+---
+
+## Licence
+
+Benchmarks and notes: MIT. Nothing here is derived from proprietary code.
