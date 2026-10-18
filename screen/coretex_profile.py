@@ -12,18 +12,17 @@ than a direct compare. So the per-coin artefacts that matter are:
 This emits 1-3 for every coin we have data on, and says plainly when the answer is
 "you cannot run this".
 """
-import argparse, json
+import argparse, json, sys
+
+sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parent.parent))
+from lib.coinmodel import (  # noqa: E402
+    dag_bytes, epoch_for, usable_bytes, algo_family,
+    FAMILY_DAG, FAMILY_PERMUTATION, FAMILY_GRAPH, FAMILY_DATASET,
+)
 
 WTM = "/tmp/wtm.json"
 LED = "/home/nitro/coins/attack_surface/measured_hashrates.json"
 
-DAG_ALGOS = {"Ethash","Etchash","KawPow","ProgPow","ProgPowZ","EvrProgPow",
-             "FiroPow","MeowPow","EthashB3","Ubqhash","OctaSpace"}
-# algorithms whose per-nonce work is a single fixed permutation: no table possible
-HASH_ONLY_RAW = {"KarlsenHashV2","FishHash","NexaPow","BeamHashIII","Sha3x-Tari","SHA3x",
-             "HeavyHash-Pyrin","SHA256-GRAM","Blake3-Alephium","Sha512/256D",
-             "Ubqhash","EthashB3","Cuckatoo32","Cuckaroo29"}
-HASH_ONLY = {x.lower() for x in HASH_ONLY_RAW}
 MAP_RAW = {"KarlsenHashV2":"Karlsenhashv2","Karlsen":"Karlsenhashv2","Etchash":"Etchash",
            "FishHash":"FishHash","NexaPow":"NexaPow","BeamHashIII":"BeamHashIII",
            "Ethash":"Ethash","Sha3x-Tari":"Sha3x","SHA3x":"Sha3x","Cuckaroo29":"Cuckaroo29",
@@ -32,10 +31,6 @@ MAP_RAW = {"KarlsenHashV2":"Karlsenhashv2","Karlsen":"Karlsenhashv2","Etchash":"
            "Blake3-Alephium":"Aleph","Sha512/256D":"Radiant","EthashB3":"EthashB3",
            "Ubqhash":"Ubqhash","Cuckatoo32":"Cuckatoo32","KawPow":"KawPow"}
 MAP = {k.lower(): v for k, v in MAP_RAW.items()}
-OVERHEAD = 0.45e9
-
-
-def dag_bytes(epoch): return 1073741824 + epoch * 8388608
 
 
 def spec_for(coin, algo, v, ent, usable):
@@ -50,7 +45,7 @@ def spec_for(coin, algo, v, ent, usable):
          "lut_applicable": False, "lut_reason": "M=1 per chain; measured 0.16x at M=1"}
 
     # 1. can it run at all
-    if algo in DAG_ALGOS and v.get("last_block"):
+    if algo_family(algo) == FAMILY_DAG and v.get("last_block"):
         epoch = v["last_block"] // 7500
         d = dag_bytes(epoch)
         s.update({"epoch": epoch, "dag_gib": round(d/2**30, 2),
@@ -75,20 +70,28 @@ def spec_for(coin, algo, v, ent, usable):
               "measured_mhs": round(hs/1e6, 2), "power_w": power,
               "verdict": f"runnable, {hs/1e6:.2f} MH/s measured"})
     eff = (hs/1e6/power) if power else None
-    if (algo or "").lower() in HASH_ONLY:
+    if algo_family(algo) == FAMILY_PERMUTATION:
         s.update({"bottleneck": "compute (hash permutation)",
                   "kernel_work": f"unroll/vectorise {algo}; no table applies",
                   "decision_path": "direct compare, one target"})
-    elif algo in DAG_ALGOS:
+    elif algo_family(algo) == FAMILY_DAG:
         s.update({"bottleneck": "memory (epoch DAG reads)",
                   "kernel_work": "DAG residency + access pattern; keep epoch in VRAM, never re-read",
+                  "decision_path": "direct compare, one target"})
+    elif algo_family(algo) == FAMILY_GRAPH:
+        s.update({"bottleneck": "graph search (not hashing)",
+                  "kernel_work": "graph traversal; throughput is graphs/sec, never compare to a hash rate",
+                  "decision_path": "direct compare, one target"})
+    elif algo_family(algo) == FAMILY_DATASET:
+        s.update({"bottleneck": "dataset/scratchpad residency",
+                  "kernel_work": "keep the dataset resident; size gate decides runnable",
                   "decision_path": "direct compare, one target"})
     else:
         s.update({"bottleneck": "unknown", "kernel_work": "profile first",
                   "decision_path": "direct compare, one target"})
     if eff is not None:
         s["mhs_per_w"] = round(eff, 3)
-        if algo in DAG_ALGOS and eff < 0.5:
+        if algo_family(algo) == FAMILY_DAG and eff < 0.5:
             s["bottleneck"] = "memory (epoch DAG reads) - low Mh/s/W confirms it"
     return s
 
@@ -98,7 +101,7 @@ def main():
     ap.add_argument("--vram", type=float, default=6.0)
     ap.add_argument("--json", action="store_true")
     a = ap.parse_args()
-    usable = a.vram * 1e9 * 0.95 - OVERHEAD
+    usable = usable_bytes(a.vram)
     wtm = json.load(open(WTM))["coins"]
     led = json.load(open(LED))["algos"]
 
