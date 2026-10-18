@@ -137,3 +137,8 @@ T predictive law,GPU DRAM->L2 price,2.48,x,RTX 4050,193.3/78.0,bench/predictive_
 T predictive law,CPU DRAM->L2 price,21.81,x,i5-13420H,110.56/5.07,bench/predictive_law.py,derived
 T predictive law,CPU vs GPU cache headroom,8.8,x,both,21.81/2.48,bench/predictive_law.py,derived
 T predictive law,max single win on this GPU,14.98,x,RTX 4050,no cliff exceeds this,bench/predictive_law.py,derived
+U hw levers,64 KiB LUT in __constant__,3.27,Ggather/s,RTX 4050,vs 60.59 global = 0.054x,bench/const_and_l2persist.cu,measured clean
+U hw levers,64 KiB LUT global+__ldg,60.59,Ggather/s,RTX 4050,baseline,bench/const_and_l2persist.cu,measured clean
+U hw levers,L2 persistence hitRatio 1.0,2.59,Ggather/s,RTX 4050,0.999x - no effect,bench/const_and_l2persist.cu,measured clean
+U hw levers,L2 persistence hitRatio 0.50,3.2,Ggather/s,RTX 4050,1.233x - real gain,bench/const_and_l2persist.cu,measured clean
+U hw levers,L2 persistence hitRatio 0.25,2.45,Ggather/s,RTX 4050,0.943x - worse,bench/const_and_l2persist.cu,measured clean

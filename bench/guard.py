@@ -22,8 +22,13 @@ def sample():
     procs = subprocess.run(
         ["nvidia-smi", "--query-compute-apps=pid,process_name,used_memory",
          "--format=csv,noheader"], capture_output=True, text=True).stdout.strip()
+    # nvidia-smi emits "No devices were found" / "No running processes found" when idle;
+    # those are status strings, not processes.
+    junk = ("no devices", "no running processes", "not found")
+    real = [p for p in procs.splitlines()
+            if p.strip() and not any(j in p.lower() for j in junk)]
     return dict(util=float(util), sm=int(sm), mem=int(mem), power=float(pw),
-                used=int(used), procs=[p for p in procs.splitlines() if p.strip()])
+                used=int(used), procs=real)
 
 def report(s, label):
     print(f"[{label}] util={s['util']:.0f}%  sm={s['sm']} MHz  mem={s['mem']} MHz  "
