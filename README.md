@@ -149,6 +149,7 @@ deterministic difficulty retarget, which is arithmetic, not inference.
 notes/L2_CLIFF.md                   the governing law, method and limits
 notes/KERNEL_SPEC.md                per-algorithm kernel map; why per-coin LUTs lose
 notes/TRANSFERABLE.md               Strata + System One + LUT: what actually moved the numbers
+notes/TRANSFER_MATRIX.md            the TWO-cliff law + what ports where, and what does not
 bench/coretex_l2_cliff.py           the sweep
 bench/coretex_decision_lut.py       packed-store variant, 1.53x
 bench/coretex_unary_lut.py          exactness, 1.45-2.08x
