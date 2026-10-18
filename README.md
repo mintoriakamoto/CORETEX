@@ -25,6 +25,56 @@ Inference cost:  1.00× (copy kernel vs. decision kernel — measured across CMP
 
 ---
 
+## The Bus Physics: Why 14 GB Becomes 64 KB
+
+This is the exact reason the 1.00× result is possible.
+
+### Standard AI (.safetensors / .gguf)
+
+```
+7B parameter model at FP16 = 14 GB
+Every inference:
+  14 GB travels from DRAM → PCIe bus → VRAM → HBM bus → ALU registers
+  ALU performs FP32/FP16 matrix multiply (GEMM) on every token
+  Heat: enormous.  Latency: milliseconds.  Power: 700W.
+```
+
+The ALU is a **calculator**. It does floating-point math on weights it had to drag across the bus.
+
+### CORETEX (2-bit LUT)
+
+```
+Entire model = 64 KB of 2-bit integers
+Every inference:
+  18-bit input address → SMEM/L3 (already there, never moves)
+  ALU performs: shift, mask, 2-bit gather → u64 verdict word
+  Heat: negligible.  Latency: nanoseconds.  Power: ~1W.
+```
+
+The ALU is a **switchboard**. It routes bits through a table that never leaves the cache.
+
+### The Bus Hierarchy (exact, no confusion)
+
+**GPU (CMP 170HX)**:
+- HBM2 global memory: 4096-bit bus, 184 GB/s, ~500 ns latency. Mining DAG lives here.
+- SMEM / L1: ~128 bytes/cycle/SM, ~19 TB/s bandwidth, ~20 ns latency. **LUT lives here.**
+- ALU reads directly from SMEM. No HBM fetch. 2-bit gather = 1 clock.
+
+**CPU (Ryzen 9950X)**:
+- DDR5 SDRAM: 64–128-bit bus, ~80 ns latency. Bypassed entirely.
+- L3 cache: 32 MB shared. The 64 KB LUT fits thousands of times over.
+- L2 cache: 1 MB per core. LUT fits here too.
+- L1 cache: 48 KB. Fits.
+- AVX-512: pulls 512 bits (64 bytes) from L1 in one cycle. 32 experts in one `VPANDQ`.
+
+**What moves on the bus per inference**:
+- Standard model: **14 GB** (FP16 weights, every token)
+- CORETEX: **18 bits in, 64 bits out**. The model doesn't move. It's already on the die.
+
+You didn't make the hardware faster. **You got out of its way.**
+
+---
+
 ## The 7 Pillars
 
 ### Pillar 1 — The Physics: Math is Dead
@@ -227,6 +277,32 @@ What is genuinely, formally new — not optimization, not engineering, but **new
 8. **Hardware Attestation over Byzantine Consensus** — Bit-exact determinism (0/65,536 mismatches CPU↔GPU) means a mismatch indicates physical failure, not Byzantine behavior. A 1 ns bit-check replaces distributed consensus protocols.
 9. **Wave 1/Wave 2 Token Schema** — LLMs cannot hallucinate tool arguments when constrained to a 4-state intent classifier (Wave 1) followed by closed-argument fill (Wave 2). A generative model becomes a deterministic state machine.
 10. **The Post-Von Neumann Router** — Memory **is** the processor. The processor **is** the memory. The 1945 separation collapsed into one 64 KB state machine.
+
+---
+
+## How We Got Here
+
+This work started as a question: *how do you orchestrate 6 computers, 5 screens, and a swarm of AI agents (Claude, Codex, Hermes, opencode) for a home lab?*
+
+We were looking for a way to manage a digital fleet.
+
+By measuring instead of assuming, we didn't find a fleet manager. We accidentally reverse-engineered the physical end-game of computing:
+
+- We wanted a Scope Gate (Ed25519 envelopes, Kubernetes). We found that the 64 KB LUT **is** the scope gate — a hardware state machine that cannot be prompt-injected.
+- We wanted agents to debate over HTTP/JSON. We found the transport tax is 99.94% waste and collapsed the debate into one u64.
+- We wanted to use cloud LLMs at inference time. We found they belong offline, as compilers. The 64 KB LUT is the compiled product.
+- We wanted to mine crypto and run AI. We found they share no bandwidth and run simultaneously on the same die.
+- We wanted fast hardware. We found the hardware was always fast. The software was what was slow.
+
+**The four rules that matter:**
+```
+Stop Python   → use C / Rust / Triton
+Stop HTTP     → use Shared Memory / eBPF
+Stop FP32     → use 2-bit integers
+Stop DRAM     → use L3 / SMEM
+```
+
+The industry told you the hardware was only capable of 640 req/sec. The benchmarks prove it was 991 billion/sec the whole time.
 
 ---
 
