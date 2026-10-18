@@ -63,3 +63,8 @@ F X11 screen,Groestl/JH/Luffa stack frame,0,B,RTX 4050,clean - no headroom,bench
 F X11 screen,Threefish-512 array state,137530000.0,H/s,RTX 4050,160 B stack frame,bench/skein_array_vs_scalar.cu,measured today
 F X11 screen,Threefish-512 named scalars,2205770000.0,H/s,RTX 4050,"0 B stack frame, bit-exact",bench/skein_array_vs_scalar.cu,measured today
 F X11 screen,Threefish register-residency gain,16.04,x,RTX 4050,"137.53 -> 2205.77, predicted 14.3",bench/skein_array_vs_scalar.cu,measured today
+G strata audit,kernels measured,922,kernels,RTX 4050 sm_89,48 of 59 .cu compiled,results/strata_spill.txt,measured today
+G strata audit,kernels register-clean,887,kernels,RTX 4050,96.2% of engine,results/strata_spill.txt,measured today
+G strata audit,kernels spilling,35,kernels,RTX 4050,3.8% of engine,results/strata_spill.txt,measured today
+G strata audit,total spill across engine,2528,bytes,RTX 4050,all recoverable headroom,results/strata_spill.txt,measured today
+G strata audit,worst single kernel spill,384,bytes,RTX 4050,qsa_decode_attn.cu,results/strata_spill.txt,measured today
