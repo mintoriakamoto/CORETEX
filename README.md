@@ -158,6 +158,23 @@ A single JSON request spends **~1,560 µs of overhead around ~1 µs of work** (9
 
 ---
 
+### 8. On a GPU mining workload, one table read replaces 64 compares
+
+In the Karlsen (KLS, kHeavyHash) work, the multi-lane difficulty gate `decide_multi_lut` replaces 64 threshold compares with **one u64 gather from a 2 KiB table in L1: 3.82× faster** than the arithmetic path, and bit-exact against it.
+
+| Component | Status |
+|---|---|
+| Triton kernel `kls_triton_lut.py` | Live and tested: 37.9e9 checks/s at M=4, **2,433e9 checks/s at M=32** (n = 2.1M) |
+| C/WMMA kernel `heavyhash_mma.cu` | Compiles clean for sm_89 with 0 register spills. FP16 16×16×16 block-diagonal MMA evaluates 4 nonces × 8×8 epoch matrix per `mma_sync`. Epoch matrix, Keccak round constants and LUT fit the 64 KB shared-memory budget |
+| Mining | Not yet wired to a pool (needs the stratum `submit_mining_job() → mine()` loop) |
+
+- **What a "check" counts:** a check is one lane-threshold decision, not a kHeavyHash evaluation. These figures are not hashrate.
+- **Hashrate needs a direct test:** run the finished kernel against lolMiner's KLS hashrate on the same card.
+- **Independent confirmation:** this agrees with the CPU lane crossover in [All 32 Lanes](#all-32-lanes), where the 2 MB table is 4.75× faster than computing 32 lanes. Two machines and two implementations give the same result: many lanes means one table read wins.
+- **A design point:** when lanes share one projection z, a 256-entry table indexed by quantized z (256 × 8 B = 2 KiB) holds every lane's verdict and fits in L1. The 2 MB joint table is only needed when each lane has its own projection, as Expert-0 does.
+
+![KLS kernel](images/kls-kernel.jpg)
+
 ## Reproduce It
 
 [`bench/coretex_bench.c`](bench/coretex_bench.c) is a standalone C/OpenMP benchmark of the core experiment. It's a clean reimplementation, not the original kerv source. It runs read, copy, decide and count kernels with byte-identical traffic, plus 2-bit and byte-per-state lookup tables, and checks all 65,536 states.
