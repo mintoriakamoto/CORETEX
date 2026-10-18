@@ -1,0 +1,19 @@
+"""Tests for lib/coinmodel.py - the shared per-coin model."""
+import pytest
+
+from lib.coinmodel import dag_bytes, epoch_for, GIB
+
+
+def test_dag_bytes_epoch_zero_is_one_gib():
+    assert dag_bytes(0) == GIB
+
+
+def test_dag_bytes_epoch_611_matches_measured_rvn():
+    # RVN height 4,586,887 -> epoch 611 -> 5.7734375 GiB (measured this session)
+    assert dag_bytes(611) == 6199181312
+
+
+def test_epoch_for_uses_7500_block_windows():
+    assert epoch_for(4_586_887) == 611
+    assert epoch_for(7_499) == 0
+    assert epoch_for(7_500) == 1

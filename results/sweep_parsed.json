@@ -1,0 +1,128 @@
+[
+ {
+  "algo": "SHA3X",
+  "speed_mhs": 256.58,
+  "power_w": 55.5,
+  "mhs_per_w": 4.615,
+  "note": ""
+ },
+ {
+  "algo": "GRAM",
+  "speed_mhs": 2165.91,
+  "power_w": 57.1,
+  "mhs_per_w": 37.732,
+  "note": ""
+ },
+ {
+  "algo": "FLUX",
+  "speed_mhs": 37.6,
+  "power_w": 57.0,
+  "mhs_per_w": 0.66,
+  "note": ""
+ },
+ {
+  "algo": "UBQHASH",
+  "speed_mhs": 20.64,
+  "power_w": 57.0,
+  "mhs_per_w": 0.362,
+  "note": ""
+ },
+ {
+  "algo": "ETHASHB3",
+  "speed_mhs": 11.19,
+  "power_w": 56.8,
+  "mhs_per_w": 0.186,
+  "note": ""
+ },
+ {
+  "algo": "ETHASH",
+  "speed_mhs": 20.64,
+  "power_w": 57.0,
+  "mhs_per_w": 0.362,
+  "note": ""
+ },
+ {
+  "algo": "PYRIN",
+  "speed_mhs": 2933.25,
+  "power_w": 57.1,
+  "mhs_per_w": 51.052,
+  "note": ""
+ },
+ {
+  "algo": "PYRINV2",
+  "speed_mhs": 2846.13,
+  "power_w": 57.3,
+  "mhs_per_w": 49.328,
+  "note": ""
+ },
+ {
+  "algo": "EQUI192_7",
+  "speed_mhs": null,
+  "power_w": null,
+  "mhs_per_w": null,
+  "note": "no stats table"
+ },
+ {
+  "algo": "EQUI210_9",
+  "speed_mhs": null,
+  "power_w": null,
+  "mhs_per_w": null,
+  "note": "no stats table"
+ },
+ {
+  "algo": "EQUI144_5_EXCC",
+  "speed_mhs": 45.9,
+  "power_w": null,
+  "mhs_per_w": null,
+  "note": ""
+ },
+ {
+  "algo": "C29AE",
+  "speed_mhs": null,
+  "power_w": null,
+  "mhs_per_w": null,
+  "note": "no stats table"
+ },
+ {
+  "algo": "C30CTX",
+  "speed_mhs": null,
+  "power_w": null,
+  "mhs_per_w": null,
+  "note": "no stats table"
+ },
+ {
+  "algo": "C31",
+  "speed_mhs": 0.53,
+  "power_w": null,
+  "mhs_per_w": null,
+  "note": "unsupported"
+ },
+ {
+  "algo": "C32",
+  "speed_mhs": 0.2,
+  "power_w": null,
+  "mhs_per_w": null,
+  "note": "unsupported"
+ },
+ {
+  "algo": "CR29",
+  "speed_mhs": 3.27,
+  "power_w": 56.4,
+  "mhs_per_w": 57.89,
+  "note": ""
+ },
+ {
+  "algo": "AUTOLYKOS2",
+  "speed_mhs": 0.0,
+  "power_w": 3.8,
+  "mhs_per_w": 0.0,
+  "note": ""
+ },
+ {
+  "algo": "OCTOPUS",
+  "speed_mhs": 0.0,
+  "power_w": 55.5,
+  "mhs_per_w": 0.0,
+  "note": ""
+ }
+]
