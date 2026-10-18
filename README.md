@@ -158,6 +158,24 @@ Two findings came out of this run:
 
 ---
 
+### Frontier experiments
+
+[`bench/frontier.c`](bench/frontier.c) and [`bench/determinism.c`](bench/determinism.c) test ideas from the project notes on the same 4-vCPU cloud Xeon:
+
+| Experiment | Result |
+|---|---|
+| **Packed 2-bit output** (2.25 B/row vs 3 B/row) | 1.04× faster than u8 output; count-only 1.21×. On a core-bound machine, packing shifts eat most of the byte savings. On memory-bound parts it should help more (untested prediction). |
+| **256-lane consensus words** (256 × 2-bit verdicts per 64 B word) | **6.6e10 lane-verdicts/s** streamed from DRAM, 9.4e10 cache-resident, on 4 cores. |
+| **Determinism** | Identical output hash across 7 builds: gcc and clang, -O0 and -O3, SSE, AVX2 and AVX-512. |
+| **Compressibility** of the tables | The 64 KB 2-bit table compresses to **384 bytes** with xz; a random control doesn't compress. |
+
+What these show:
+
+- **Packed verdict words are the densest way to move decisions.** A 64-byte word carries 256 verdicts (0.25 B/verdict), about 8× the verdicts per byte of the per-decision kernel. The "1.4 trillion/s" AVX-512 figure for a Ryzen 9950X can't be fed from memory, though: its DDR5 streams 89.6 GB/s ÷ 64 B × 256 ≈ 3.6e11 lane-verdicts/s.
+- **64 KB is not a lower bound on the policy.** A linear policy's real information is its parameters (w, b, cutpoints), a few bytes. For policies like that, ship the parameters and compute, which is also faster (see above). A table earns its place only when the policy doesn't reduce to a formula: a fitted non-linear policy, learned exceptions, or the 32-lane joint word.
+
+---
+
 ## Open Question: the CMP 170HX's ~184 GB/s plateau
 
 On the CMP 170HX, streaming kernels reach 939–1,227 GB/s. The multi-model and 2-bit gather kernels plateau near **184 GB/s**: 181.2 GB/s at M=64, 178.7 at M=32, and 182.5–183.8 on the 2-bit wall test. Some kernels go well past it (decide_z at 542 GB/s, z-space at 507–521 GB/s). The cause hasn't been profiled yet.
