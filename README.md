@@ -157,6 +157,9 @@ bench/bench_srb_pool.sh             SRBMiner against a live pool
 bench/stratum_stub.py               handshake works; job format rejected
 screen/coretex_feasibility.py       THE TOOL: --vram, --json
 screen/coretex_profile.py           per-coin kernel spec (runnable/dead/bottleneck)
+screen/coretex_bottleneck.py        reverse-engineered bottleneck class, all 34 coins
+lib/coinmodel.py                    shared model: DAG formula, algo families, LUT verdict
+tests/                              34 tests; `python3 -m pytest -q`
 screen/coretex_score.py             DAG-gated scoring
 screen/coretex_screen.py            320-bit corpus screen
 screen/coretex_nethash_join.py      WhatToMine join (keys by tag, not name)
