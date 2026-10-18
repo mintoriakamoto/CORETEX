@@ -1,0 +1,49 @@
+group,metric,value,unit,hardware,conditions,source,status
+A decision engine,"ResidentDecider, one answer/row",490000000000.0,rows/s,RTX 4050,"n=16,777,216",/home/nitro/kerv/NUMBERS.md,sourced
+A decision engine,decide_2bit,128600000000.0,rows/s,RTX 4050,"n=8,388,608",/home/nitro/kerv/NUMBERS.md,sourced
+A decision engine,decide_score (5 levels),243500000000.0,rows/s,RTX 4050,"n=8,388,608 (240-247 range)",/home/nitro/kerv/NUMBERS.md,sourced
+A decision engine,decide_choice (8 options),96100000000.0,rows/s,RTX 4050,"n=8,388,608",/home/nitro/kerv/NUMBERS.md,sourced
+A decision engine,decide_multi M=16,43800000000.0,rows/s,RTX 4050,"n=2,097,152; 701.1e9 answers/s",/home/nitro/kerv/NUMBERS.md,sourced
+A decision engine,decide_multi M=32,19900000000.0,rows/s,RTX 4050,"n=2,097,152; ~636e9 answers/s",/home/nitro/kerv/NUMBERS.md,sourced
+A decision engine,BatchDecider across PCIe,850000000.0,rows/s,RTX 4050,"any n, packed",/home/nitro/kerv/NUMBERS.md,sourced
+A decision engine,HTTP raw bytes,254000000.0,rows/s socket,RTX 4050,"Flask, 2026-10-02",/home/nitro/kerv/NUMBERS.md,sourced
+A decision engine,"HTTP resident, zero body",604000000.0,rows/s socket,RTX 4050,2 ms Flask included,/home/nitro/kerv/NUMBERS.md,sourced
+A decision engine,HTTP JSON batch,980000.0,rows/s,RTX 4050,,/home/nitro/kerv/NUMBERS.md,sourced
+A decision engine,one HTTP decision,640,req/s,RTX 4050,unbatched,/home/nitro/kerv/NUMBERS.md,sourced
+A decision engine,"CPU BatchDecider, no CUDA",970000000.0,rows/s,x86 CPU,,/home/nitro/kerv/NUMBERS.md,sourced
+A decision engine,V100 one model (decide_z),550400000000.0,rows/s,Tesla V100,L2-resident,/home/nitro/kerv/NUMBERS.md,sourced
+A decision engine,V100 M=32 (decide_multi),991200000000.0,answers/s,Tesla V100,"cfg (128,2,3) = ~31e9 rows/s",/home/nitro/kerv/NUMBERS.md,sourced
+B kernel measurements today,"keccak-f1600, array state, rounds rolled",53750000.0,H/s,RTX 4050 sm_89,200 B stack frame (local memory),bench/sha3_bench.cu,measured today
+B kernel measurements today,"keccak-f1600, array state, rounds unrolled",76800000.0,H/s,RTX 4050 sm_89,200 B stack frame,bench/sha3_unroll.cu,measured today
+B kernel measurements today,"keccak-f1600, 25 named scalars",761400000.0,H/s,RTX 4050 sm_89,"0 B stack, 111 regs, median of 7 runs",bench/sha3_scalar.cu,measured today
+B kernel measurements today,keccak vs lolMiner Sha3x,2.97,x,RTX 4050,761.40 / 256.58,bench/sha3_scalar.cu,measured today
+B kernel measurements today,SHA3-256 digest correctness,2,vectors matched,RTX 4050,bytes(range(32)) and 0xFF*32 vs hashlib,bench/verify_sha3.cu,measured today
+B kernel measurements today,LUT gather vs 32-compare loop,1.52,x,RTX 4050,"n=2,097,152, M=32, 32.36e9 vs 21.31e9 rows/s",bench/coretex_decision_lut.py,measured today
+B kernel measurements today,"LUT, one int64 store",3.77,x,RTX 4050,"n=2,097,152, 18 MiB working set",bench/coretex_l2_cliff.py,measured today
+B kernel measurements today,"LUT table 2 KiB, input 18 MiB",3.79,x,RTX 4050,both cliffs satisfied,bench/coretex_table_vs_work.py,measured today
+B kernel measurements today,LUT table 64 KiB,3.18,x,RTX 4050,at L1 limit,bench/coretex_table_vs_work.py,measured today
+B kernel measurements today,LUT table 256 KiB,1.05,x,RTX 4050,over L1 limit,bench/coretex_table_vs_work.py,measured today
+B kernel measurements today,LUT input 32 MiB,1.01,x,RTX 4050,over L2 limit,bench/coretex_table_vs_work.py,measured today
+B kernel measurements today,pure gather 256 B table,700.5,GB/s,RTX 4050,"n=2,097,152",bench/coretex_table_size.py,measured today
+B kernel measurements today,pure gather 256 KiB table,121.8,GB/s,RTX 4050,"n=2,097,152",bench/coretex_table_size.py,measured today
+B kernel measurements today,gather break-even,3,ALU ops,RTX 4050,2-4 ops in L2; >64 in DRAM,bench/lut_breakeven.cu,measured today
+B kernel measurements today,unary LUT depth 1,1.45,x,RTX 4050,"int8 sigmoid chain, 100.00% exact",bench/coretex_unary_lut.py,measured today
+B kernel measurements today,unary LUT depth 8,2.08,x,RTX 4050,"int8 sigmoid chain, 100.00% exact",bench/coretex_unary_lut.py,measured today
+C mining hashrates,Karlsenhashv2,15300000,H/s,RTX 4050 6 GB,"7.24 -> 15.30 MH/s ramp, 56 W",/home/nitro/coins/attack_surface/measured_hashrates.json,measured
+C mining hashrates,FishHash,15300000,H/s,RTX 4050 6 GB,sustained 15.30 MH/s,/home/nitro/coins/attack_surface/measured_hashrates.json,measured
+C mining hashrates,NexaPow,50790000,H/s,RTX 4050 6 GB,sustained 50.79 MH/s,/home/nitro/coins/attack_surface/measured_hashrates.json,measured
+C mining hashrates,Etchash,22980000,H/s,RTX 4050 6 GB,sustained 22.98 MH/s,/home/nitro/coins/attack_surface/measured_hashrates.json,measured
+C mining hashrates,BeamHashIII,17.2,sol/s,RTX 4050 6 GB,sustained 17.2 sol/s,/home/nitro/coins/attack_surface/measured_hashrates.json,measured
+C mining hashrates,KawPow,11550000,H/s,RTX 4050 6 GB,"11.55 MH/s @ 60.0 W, 0.193 Mh/s/W, SRBMiner 3.7.6, Neurai epoch 242 (2",/home/nitro/coins/attack_surface/measured_hashrates.json,measured
+C mining hashrates,Cuckaroo29,3270000,H/s,RTX 4050 6 GB,"3.27 Mh/s, 56.4 W, 57.89 Mh/s/W",/home/nitro/coins/attack_surface/measured_hashrates.json,measured
+C mining hashrates,Ethash,20640000,H/s,RTX 4050 6 GB,"20.64 Mh/s, 57.0 W, 0.362 Mh/s/W",/home/nitro/coins/attack_surface/measured_hashrates.json,measured
+C mining hashrates,Radiant,528220000,H/s,RTX 4050 6 GB,"Sha512/256D, 55.4 W, lolMiner 1.98a",/home/nitro/coins/attack_surface/measured_hashrates.json,measured
+C mining hashrates,Aleph,621720000,H/s,RTX 4050 6 GB,"Blake3-Alephium, 59.9 W",/home/nitro/coins/attack_surface/measured_hashrates.json,measured
+C mining hashrates,Sha3x,256579999,H/s,RTX 4050 6 GB,"256.58 Mh/s, 55.5 W, 4.615 Mh/s/W",/home/nitro/coins/attack_surface/measured_hashrates.json,measured
+C mining hashrates,SHA256-GRAM,2165910000,H/s,RTX 4050 6 GB,"2165.91 Mh/s, 57.1 W, 37.732 Mh/s/W",/home/nitro/coins/attack_surface/measured_hashrates.json,measured
+C mining hashrates,ZelHash,37600000,H/s,RTX 4050 6 GB,"37.6 Mh/s, 57.0 W, 0.66 Mh/s/W",/home/nitro/coins/attack_surface/measured_hashrates.json,measured
+C mining hashrates,Ubqhash,20640000,H/s,RTX 4050 6 GB,"20.64 Mh/s, 57.0 W, 0.362 Mh/s/W",/home/nitro/coins/attack_surface/measured_hashrates.json,measured
+C mining hashrates,EthashB3,11190000,H/s,RTX 4050 6 GB,"11.19 Mh/s, 56.8 W, 0.186 Mh/s/W",/home/nitro/coins/attack_surface/measured_hashrates.json,measured
+C mining hashrates,HeavyHash-Pyrin,2933250000,H/s,RTX 4050 6 GB,"2933.25 Mh/s, 57.1 W, 51.052 Mh/s/W",/home/nitro/coins/attack_surface/measured_hashrates.json,measured
+C mining hashrates,HeavyHash-PyrinV2,2846130000,H/s,RTX 4050 6 GB,"2846.13 Mh/s, 57.3 W, 49.328 Mh/s/W",/home/nitro/coins/attack_surface/measured_hashrates.json,measured
+C mining hashrates,Equihash144_5-EXCC,45900000,H/s,RTX 4050 6 GB,"45.9 Mh/s, None W, None Mh/s/W",/home/nitro/coins/attack_surface/measured_hashrates.json,measured
