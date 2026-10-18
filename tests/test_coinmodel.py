@@ -41,3 +41,22 @@ from lib.coinmodel import algo_family
 ])
 def test_algo_family(algo, expected):
     assert algo_family(algo) == expected
+
+
+from lib.coinmodel import lut_warranted
+
+
+def test_lut_not_warranted_for_one_chain():
+    """A single chain has M=1, where the measured LUT is 0.16x - a regression."""
+    assert lut_warranted(1) is False
+
+
+def test_lut_not_warranted_below_crossover():
+    assert lut_warranted(5) is False
+    assert lut_warranted(15) is False
+
+
+def test_lut_warranted_at_measured_crossover():
+    """M=32 measured 3.77x. This is the only regime where the LUT wins."""
+    assert lut_warranted(16) is True
+    assert lut_warranted(32) is True

@@ -53,3 +53,20 @@ def algo_family(algo: str) -> str:
     if a in DATASET_ALGOS:
         return FAMILY_DATASET
     return FAMILY_PERMUTATION
+
+LUT_CROSSOVER_THRESHOLDS = 16
+
+
+def usable_bytes(vram_gb: float) -> float:
+    """Bytes available for a DAG after driver/context reserve and miner overhead."""
+    return vram_gb * 1e9 * VRAM_USABLE_FRACTION - VRAM_OVERHEAD_BYTES
+
+
+def lut_warranted(thresholds_per_row: int) -> bool:
+    """Whether a LUT gather beats an arithmetic loop for this workload.
+
+    Measured on an RTX 4050: M=32 with an 18 MiB working set gives 3.77x;
+    M=1 gives 0.16x. The crossover is M>=16, and only while the working set
+    stays under L2 (24 MiB on that device).
+    """
+    return thresholds_per_row >= LUT_CROSSOVER_THRESHOLDS
