@@ -70,7 +70,9 @@ kernel.
 | keccak hash (scalar-register) | 761.40 MH/s | **1.31 us** |
 | decision gather (L2, 827.5 GB/s) | 52.4e9 rows/s | **19 ps** |
 
-**Decisions are ~70,000x cheaper than the hashes that feed them.**
+**Decisions are ~69x cheaper than the hashes that feed them** (644x against the
+490e9 rows/s resident figure). An earlier version of this note said 70,000x — that was
+a unit error of ~1000x, corrected here.
 
 So even in the one regime where the multi-LUT wins 3.79x, it is optimising the cheaper
 of two layers by a factor that is already 70,000x. The entire decision layer is free,
