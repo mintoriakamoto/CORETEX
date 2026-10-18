@@ -104,3 +104,36 @@ def classify(algo: str, measured_hs, vram_gb: float, height=None, unit: str = "H
         return MEMORY_BOUND
 
     return COMPUTE_BOUND
+
+
+def build_row(wtm_entry: dict, measured_hs, vram_gb: float) -> dict:
+    """One report row for one coin, combining all three layers.
+
+    The single place where "does this coin need its own kernel" is answered.
+    A LUT is never warranted here because a chain is M=1.
+    """
+    algo = wtm_entry.get("algorithm")
+    height = wtm_entry.get("last_block")
+    nethash = wtm_entry.get("nethash")
+
+    cls = classify(algo, measured_hs, vram_gb, height=height)
+
+    epoch = epoch_for(height) if (height and algo_family(algo) == FAMILY_DAG) else None
+    dag_g = (dag_bytes(epoch) / GIB) if epoch is not None else None
+
+    runnable = cls not in (DAG_BLOCKED, UNMEASURED, GRAPH_SEARCH)
+    rigs = (nethash / 3.0 / measured_hs) if (runnable and nethash and measured_hs) else None
+
+    return {
+        "coin": (wtm_entry.get("tag") or "").upper(),
+        "algo": algo,
+        "family": algo_family(algo),
+        "class": cls,
+        "epoch": epoch,
+        "dag_gib": (round(dag_g, 2) if dag_g is not None else None),
+        "measured_hs": measured_hs,
+        "rigs_33": (round(rigs, 1) if rigs else None),
+        "chain_btc_day": wtm_entry.get("btc_revenue"),
+        # A single chain screens against one target. M=1 measured 0.16x.
+        "lut_warranted": lut_warranted(1),
+    }

@@ -4,7 +4,10 @@
 Hashrate alone is meaningless if the epoch DAG does not fit in VRAM. Ethash-family
 DAG = 1 GiB + epoch*8 MiB; epoch = block_height // 7500 (KawPow/Ethash chains here).
 """
-import json
+import json, sys
+
+sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parent.parent))
+from lib.coinmodel import dag_bytes, algo_family, FAMILY_DAG  # noqa: E402
 
 WTM   = "/tmp/wtm.json"
 LED   = "/home/nitro/coins/attack_surface/measured_hashrates.json"
@@ -12,9 +15,6 @@ REACH = "/home/nitro/coins/attack_surface/reachable.json"
 OUT   = "/home/nitro/coretex/results/final_scores.json"
 
 USABLE = 5.7e9          # RTX 4050 6 GB, realistic after driver/context overhead
-DAG_ALGOS = {"Ethash","Etchash","KawPow","ProgPow","ProgPowZ","EvrProgPow",
-             "FiroPow","MeowPow","EthashB3","Ubqhash","OctaSpace"}
-
 MAP = {"KarlsenHashV2":"Karlsenhashv2","Etchash":"Etchash","FishHash":"FishHash",
        "NexaPow":"NexaPow","BeamHashIII":"BeamHashIII","Ethash":"Ethash",
        "Sha3x-Tari":"Sha3x","SHA3x":"Sha3x","Cuckaroo29":"Cuckaroo29",
@@ -27,8 +27,6 @@ MAP = {"KarlsenHashV2":"Karlsenhashv2","Etchash":"Etchash","FishHash":"FishHash"
        "Xelishashv3":None,"CryptoNightGPU":None,"DynexSolve":None,
        "Verthash":None,"Abelhash":None,"Pearl":None,"CuckooCycle":None}
 
-
-def dag_bytes(epoch): return 1073741824 + epoch * 8388608
 
 
 def main():
@@ -67,7 +65,7 @@ def main():
     for r in pool:
         algo = r["algorithm"] or ""
         dag = None; fits = True; epoch = None
-        if algo in DAG_ALGOS and r.get("last_block"):
+        if algo_family(algo) == FAMILY_DAG and r.get("last_block"):
             epoch = r["last_block"] // 7500
             dag = dag_bytes(epoch)
             fits = dag < USABLE

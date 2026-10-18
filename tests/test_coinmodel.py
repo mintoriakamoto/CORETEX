@@ -101,3 +101,30 @@ def test_classify_unmeasured_returns_unmeasured():
 
 def test_classify_dataset_algo_is_dataset_bound():
     assert classify("Autolykos", 1_000_000, 6.0) == DATASET_BOUND
+
+
+from lib.coinmodel import build_row
+
+
+def test_build_row_etc_reports_dead_with_dag_numbers():
+    wtm_entry = {"tag": "ETC", "algorithm": "Etchash",
+                 "nethash": 2.4e15, "last_block": 25_560_553,
+                 "btc_revenue": "0.0009"}
+    row = build_row(wtm_entry, measured_hs=22_980_000, vram_gb=6.0)
+    assert row["coin"] == "ETC"
+    assert row["class"] == "dag_blocked"
+    assert row["epoch"] == 3408
+    assert row["dag_gib"] == pytest.approx(27.62, abs=0.01)
+    assert row["rigs_33"] is None
+    assert row["lut_warranted"] is False
+
+
+def test_build_row_krgn_reports_memory_bound_with_rigs():
+    wtm_entry = {"tag": "KRGN", "algorithm": "KawPow",
+                 "nethash": 1.57e9, "last_block": 169_360,
+                 "btc_revenue": "0.0000112"}
+    row = build_row(wtm_entry, measured_hs=11_550_000, vram_gb=6.0)
+    assert row["class"] == "memory_bound"
+    assert row["dag_gib"] == pytest.approx(1.17, abs=0.01)
+    assert row["rigs_33"] == pytest.approx(45.3, abs=0.5)
+    assert row["lut_warranted"] is False
