@@ -11,11 +11,14 @@ mine ETHW (27.3 GiB) or ETC (27.6 GiB) no matter what hashrate you quote.
 """
 import argparse, json, sys
 
+sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parent.parent))
+from lib.coinmodel import (  # noqa: E402
+    dag_bytes, epoch_for, usable_bytes, algo_family, FAMILY_DAG,
+)
+
 WTM = "/tmp/wtm.json"
 LED = "/home/nitro/coins/attack_surface/measured_hashrates.json"
 
-DAG_ALGOS = {"Ethash","Etchash","KawPow","ProgPow","ProgPowZ","EvrProgPow",
-             "FiroPow","MeowPow","EthashB3","Ubqhash","OctaSpace"}
 MAP_RAW = {"KarlsenHashV2":"Karlsenhashv2","Karlsen":"Karlsenhashv2","Etchash":"Etchash",
        "FishHash":"FishHash","NexaPow":"NexaPow","BeamHashIII":"BeamHashIII",
        "Ethash":"Ethash","Sha3x-Tari":"Sha3x","SHA3x":"Sha3x","Cuckaroo29":"Cuckaroo29",
@@ -24,15 +27,8 @@ MAP_RAW = {"KarlsenHashV2":"Karlsenhashv2","Karlsen":"Karlsenhashv2","Etchash":"
        "Blake3-Alephium":"Aleph","Sha512/256D":"Radiant","EthashB3":"EthashB3",
        "Ubqhash":"Ubqhash","Cuckatoo32":"Cuckatoo32","KawPow":"KawPow"}
 MAP = {k.lower(): v for k, v in MAP_RAW.items()}   # WhatToMine casing varies
-OVERHEAD = 0.45e9        # driver + context + miner working set
-EPOCH_BLOCKS = 7500      # KawPow/Ethash chains in this corpus
-
-
-def dag_bytes(epoch): return 1073741824 + epoch * 8388608
-
-
 def analyse(vram_gb, wtm, led):
-    usable = vram_gb * 1e9 * 0.95 - OVERHEAD
+    usable = usable_bytes(vram_gb)
     minable, blocked_dag, blocked_algo = [], [], set()
     for name, v in wtm.items():
         tag = (v.get("tag") or "").upper()
@@ -44,8 +40,8 @@ def analyse(vram_gb, wtm, led):
         hs, unit = ent.get("hs"), ent.get("unit")
         epoch = dag = None
         fits = True
-        if algo in DAG_ALGOS and v.get("last_block"):
-            epoch = v["last_block"] // EPOCH_BLOCKS
+        if algo_family(algo) == FAMILY_DAG and v.get("last_block"):
+            epoch = epoch_for(v["last_block"])
             dag = dag_bytes(epoch)
             fits = dag < usable
         if not fits:
