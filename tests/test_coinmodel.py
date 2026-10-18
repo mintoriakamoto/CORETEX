@@ -17,3 +17,27 @@ def test_epoch_for_uses_7500_block_windows():
     assert epoch_for(4_586_887) == 611
     assert epoch_for(7_499) == 0
     assert epoch_for(7_500) == 1
+
+
+from lib.coinmodel import algo_family
+
+
+@pytest.mark.parametrize("algo,expected", [
+    ("KawPow", "dag"),
+    ("Etchash", "dag"),
+    ("Ethash", "dag"),
+    ("kawpow", "dag"),
+    ("Karlsenhashv2", "permutation"),
+    ("FishHash", "permutation"),
+    ("NexaPow", "permutation"),
+    ("SHA3x", "permutation"),
+    ("Cuckaroo29", "graph"),
+    ("Cuckatoo32", "graph"),
+    ("CuckooCycle", "graph"),
+    ("Autolykos", "dataset"),
+    ("Octopus", "dataset"),
+    ("Verthash", "dataset"),
+    ("", "permutation"),
+])
+def test_algo_family(algo, expected):
+    assert algo_family(algo) == expected

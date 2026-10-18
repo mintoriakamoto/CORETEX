@@ -20,3 +20,36 @@ def dag_bytes(epoch: int) -> int:
 def epoch_for(height: int) -> int:
     """Epoch number for a block height on a 7500-block epoch chain."""
     return height // EPOCH_BLOCKS
+
+FAMILY_DAG = "dag"
+FAMILY_GRAPH = "graph"
+FAMILY_DATASET = "dataset"
+FAMILY_PERMUTATION = "permutation"
+
+# Algorithms whose per-nonce work is pseudo-random reads from a multi-GiB DAG.
+DAG_ALGOS = frozenset({
+    "ethash", "etchash", "kawpow", "progpow", "progpowz", "evrprogpow",
+    "firopow", "meowpow", "ethashb3", "ubqhash", "octaSpace",
+})
+
+# Graph search - throughput is graphs/sec, never comparable to a hash rate.
+GRAPH_ALGOS = frozenset({
+    "cuckoocycle", "cuckaroo29", "cuckatoo32", "c29ae", "c30ctx", "c31", "c32", "cr29",
+})
+
+# Fixed dataset / scratchpad per thread. Size-bound, not compute-bound.
+DATASET_ALGOS = frozenset({
+    "autolykos", "octopus", "verthash", "cryptonightgpu",
+})
+
+
+def algo_family(algo: str) -> str:
+    """Classify an algorithm by what its kernel is actually waiting on."""
+    a = (algo or "").lower()
+    if a in DAG_ALGOS:
+        return FAMILY_DAG
+    if a in GRAPH_ALGOS:
+        return FAMILY_GRAPH
+    if a in DATASET_ALGOS:
+        return FAMILY_DATASET
+    return FAMILY_PERMUTATION
