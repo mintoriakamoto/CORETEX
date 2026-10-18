@@ -73,3 +73,12 @@ H lanecell,96 named scalars stack,0,B,RTX 4050,same 128 registers,bench/lanecell
 H lanecell,array form throughput,458890000.0,score/s,RTX 4050,bit-exact baseline,bench/lanecell_variants.cu,measured today
 H lanecell,96-scalar throughput,571720000.0,score/s,RTX 4050,"bit-exact, 1.25x",bench/lanecell_variants.cu,measured today
 H lanecell,3-pass throughput,692600000.0,score/s,RTX 4050,"bit-exact, 1.51x, still spills",bench/lanecell_variants.cu,measured today
+I complete ladder,CPU L1 latency,1.82,ns,i5-13420H,"pointer chase, Sattolo",bench/cpu_ladder.c,measured today
+I complete ladder,CPU L2 latency,5.07,ns,i5-13420H,pointer chase,bench/cpu_ladder.c,measured today
+I complete ladder,CPU L3 latency,64.06,ns,i5-13420H,4 MiB working set,bench/cpu_ladder.c,measured today
+I complete ladder,CPU DRAM latency,110.56,ns,i5-13420H,16 MiB+,bench/cpu_ladder.c,measured today
+I complete ladder,GPU SMEM latency,26.0,ns,RTX 4050,"80.8 cycles, flat 4-64 KiB",bench/gpu_smem_alu.cu,measured today (contended)
+I complete ladder,GPU fp32 throughput,5371.8,Gops/s,RTX 4050,8 accumulators ILP,bench/alu_throughput.cu,measured today (contended)
+I complete ladder,GPU fp64 throughput,80.6,Gops/s,RTX 4050,fp64/fp32 = 1/64 matches GA107,bench/alu_throughput.cu,measured today (contended)
+I complete ladder,GPU int32 throughput,696.4,Gops/s,RTX 4050,3 ops per mix,bench/alu_throughput.cu,measured today (contended)
+I complete ladder,GPU int64 throughput,422.9,Gops/s,RTX 4050,int64/int32 = 0.61,bench/alu_throughput.cu,measured today (contended)
