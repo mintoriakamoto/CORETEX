@@ -142,3 +142,8 @@ U hw levers,64 KiB LUT global+__ldg,60.59,Ggather/s,RTX 4050,baseline,bench/cons
 U hw levers,L2 persistence hitRatio 1.0,2.59,Ggather/s,RTX 4050,0.999x - no effect,bench/const_and_l2persist.cu,measured clean
 U hw levers,L2 persistence hitRatio 0.50,3.2,Ggather/s,RTX 4050,1.233x - real gain,bench/const_and_l2persist.cu,measured clean
 U hw levers,L2 persistence hitRatio 0.25,2.45,Ggather/s,RTX 4050,0.943x - worse,bench/const_and_l2persist.cu,measured clean
+V irreducible,"256 KiB fixed working set, base",24.38,Gdec/s,RTX 4050,irreducible table,bench/irreducible.cu,measured clean
+V irreducible,+ __ldg,24.44,Gdec/s,RTX 4050,1.00x - nothing,bench/irreducible.cu,measured clean
+V irreducible,+ packed output,24.65,Gdec/s,RTX 4050,1.01x - nothing,bench/irreducible.cu,measured clean
+V irreducible,+ persistent grid + L2 policy,24.67,Gdec/s,RTX 4050,1.01x - nothing,bench/irreducible.cu,measured clean
+V irreducible,best available on irreducible set,1.01,x,RTX 4050,vs 5.75x when shrunk,bench/irreducible.cu,measured clean
