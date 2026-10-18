@@ -47,3 +47,8 @@ C mining hashrates,EthashB3,11190000,H/s,RTX 4050 6 GB,"11.19 Mh/s, 56.8 W, 0.18
 C mining hashrates,HeavyHash-Pyrin,2933250000,H/s,RTX 4050 6 GB,"2933.25 Mh/s, 57.1 W, 51.052 Mh/s/W",/home/nitro/coins/attack_surface/measured_hashrates.json,measured
 C mining hashrates,HeavyHash-PyrinV2,2846130000,H/s,RTX 4050 6 GB,"2846.13 Mh/s, 57.3 W, 49.328 Mh/s/W",/home/nitro/coins/attack_surface/measured_hashrates.json,measured
 C mining hashrates,Equihash144_5-EXCC,45900000,H/s,RTX 4050 6 GB,"45.9 Mh/s, None W, None Mh/s/W",/home/nitro/coins/attack_surface/measured_hashrates.json,measured
+D algorithm kernels,keccak-f1600 SHA3-256 (scalars),761400000.0,H/s,RTX 4050,"0 B stack, 111 regs, digest-verified",bench/sha3_scalar.cu,measured today
+D algorithm kernels,SHA-256 block (scalars),2236570000.0,H/s,RTX 4050,"0 B stack, 40 regs, digest-verified",bench/sha256_scalar.cu,measured today
+D algorithm kernels,BLAKE3 compress (scalars),3064940000.0,H/s,RTX 4050,"0 B stack, 72 regs, vector-verified",bench/blake3_scalar.cu,measured today
+D algorithm kernels,SHA-256 vs lolMiner GRAM,1.033,x,RTX 4050,2236.57 / 2165.91,bench/sha256_scalar.cu,measured today
+D algorithm kernels,BLAKE3 vs lolMiner Alephium,4.93,x,RTX 4050,3064.94 / 621.72 compression-level,bench/blake3_scalar.cu,measured today
