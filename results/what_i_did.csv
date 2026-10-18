@@ -88,3 +88,6 @@ J memory quantum,transaction quantum,32,bytes,RTX 4050,inferred: bw scales exact
 J memory quantum,L2 actual traffic,422,GB/s,RTX 4050,13.2e9 x 32 B,bench/gather_quantum.cu,measured today (contended)
 J memory quantum,2-bit decision efficiency,0.78,percent,RTX 4050,0.25 of a 32 B sector,bench/gather_quantum.cu,measured today (contended)
 J memory quantum,decisions per transaction at 2-bit,128,decisions,RTX 4050,32 B / 2 bits,derived,derived
+K smem vs l1,64 KiB LUT in L1 (hot global),14070000000.0,gather/s,RTX 4050,160 persistent blocks,bench/lut_smem_vs_l1.cu,"measured today (contended, ratio sound)"
+K smem vs l1,64 KiB LUT in SMEM,2820000000.0,gather/s,RTX 4050,160 persistent blocks,bench/lut_smem_vs_l1.cu,"measured today (contended, ratio sound)"
+K smem vs l1,SMEM/L1 ratio,0.201,x,RTX 4050,SMEM 5x slower for random LUT,bench/lut_smem_vs_l1.cu,"measured today (contended, ratio sound)"
