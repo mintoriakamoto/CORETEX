@@ -185,3 +185,8 @@ HETERO,best heterogeneous speedup,1.11,x,at 10% CPU share,predicted 1.167x,bench
 HETERO,50/50 split penalty,0.29,x,vs GPU alone,3.4x worse,bench/hetero_split.cu,measured
 HETERO,CPU bandwidth loss under GPU load,23,%,27.6 to 21.3 GB/s,one-way contention,bench/hetero_bw.cu,measured
 HETERO,GPU bandwidth loss under CPU load,1,%,163.5 to 161.9,no contention,bench/hetero_bw.cu,measured
+CEILING ORACLE,total machine dynamic range,122000,x,derived,http+gpu+reg+l1table,notes/CEILING_ORACLE.md,derived
+CEILING ORACLE,15.5M x claim vs ceiling,16793,x above,bench/ceiling.py,category error,notes/CEILING_ORACLE.md,derived
+CEILING ORACLE,2433e9 dec/s vs L2 ceiling,1.09,x above,max honest 2230e9,arithmetic error,bench/ceiling.py,derived
+CEILING ORACLE,1.25e12 rows/s vs DRAM,13.02,x above,2500 GB/s vs 192,measurement error,bench/ceiling.py,derived
+CEILING ORACLE,19 TB/s SMEM vs measured,9.09,x above,19000 vs 2090 GB/s,spec-sheet error,bench/ceiling.py,derived
