@@ -52,3 +52,9 @@ D algorithm kernels,SHA-256 block (scalars),2236570000.0,H/s,RTX 4050,"0 B stack
 D algorithm kernels,BLAKE3 compress (scalars),3064940000.0,H/s,RTX 4050,"0 B stack, 72 regs, vector-verified",bench/blake3_scalar.cu,measured today
 D algorithm kernels,SHA-256 vs lolMiner GRAM,1.033,x,RTX 4050,2236.57 / 2165.91,bench/sha256_scalar.cu,measured today
 D algorithm kernels,BLAKE3 vs lolMiner Alephium,4.93,x,RTX 4050,3064.94 / 621.72 compression-level,bench/blake3_scalar.cu,measured today
+E memory ladder,L1 latency (4-64 KiB),12.9,ns,RTX 4050,"pointer chase, Sattolo single cycle",bench/latency_ladder.cu,measured today
+E memory ladder,L2 latency (256 KiB-8 MiB),78.0,ns,RTX 4050,pointer chase,bench/latency_ladder.cu,measured today
+E memory ladder,DRAM latency (128-512 MiB),193.3,ns,RTX 4050,pointer chase,bench/latency_ladder.cu,measured today
+E memory ladder,DRAM/L1 ratio,14.3,x,RTX 4050,193.3/13.5,bench/latency_ladder.cu,measured today
+E memory ladder,keccak array-to-scalar gain vs predicted,14.2,x,RTX 4050,observed 14.2 vs predicted 14.3,bench/sha3_scalar.cu,measured today
+E memory ladder,socket-to-register span (batched),510000,x,RTX 4050,1020 ns / 0.002 ns,NUMBERS.md,sourced
