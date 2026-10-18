@@ -122,6 +122,24 @@ The two have collapsed into a single 64 KB state machine.
 
 ---
 
+## Evidence: Screenshots from Live Hardware
+
+These are not simulations. Every number above was measured on real hardware.
+
+### The 1.00× Arithmetic Proof (measured on CMP 170HX)
+![Gap decomposition: 1.02x write, 1.01x arithmetic, 1.53x output](images/gap-decomposition.jpg)
+
+### CPU Benchmark Table (four machines, verified exact)
+![All 4 CPUs: Ryzen 9950X 53.27B/s, Xeon 28.55B/s, i5 32.28B/s, i7-4910MQ 21.29B/s](images/cpu-benchmarks.png)
+
+### Bit-Exact Verification (100,000 live records)
+![EXPERT-0 lane-0 verdict bits EQUAL, LUT vs compare kernel: True](images/expert-verification.jpg)
+
+### RECONCILIATION.md — 98.5% of HBM Wall
+![682e9/s at M=64 = 181.2 GB/s = 98.5% of the 184 GB/s wall](images/reconciliation.jpg)
+
+---
+
 ## Repository Map
 
 | Repo | What it proves |
