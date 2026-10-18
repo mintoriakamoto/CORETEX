@@ -1,0 +1,210 @@
+{
+ "scored": [
+  {
+   "coin": "XTM",
+   "name": "Tari-Cuckaroo29",
+   "algorithm": "Cuckaroo29",
+   "nethash_hs": 22456,
+   "measured_hs": 3270000,
+   "rigs_33": 0.0022890927624872577,
+   "rigs_51": 0.0035023119266055043,
+   "chain_btc_day": "0.0000212",
+   "block_time": "475.6364",
+   "new": true
+  },
+  {
+   "coin": "XTM",
+   "name": "Tari-Cuckaroo29",
+   "algorithm": "Cuckaroo29",
+   "nethash_hs": 22456,
+   "measured_hs": 3270000,
+   "rigs_33": 0.0022890927624872577,
+   "rigs_51": 0.0035023119266055043,
+   "chain_btc_day": "0.0000212",
+   "block_time": "475.6364",
+   "new": true
+  },
+  {
+   "coin": "QKC",
+   "name": "QuarkChain",
+   "algorithm": "Ethash",
+   "nethash_hs": 19342099946,
+   "measured_hs": 20640000,
+   "rigs_33": 312.37241514857885,
+   "rigs_51": 477.9297951773256,
+   "chain_btc_day": "0.00000386",
+   "block_time": "9.8402",
+   "new": true
+  },
+  {
+   "coin": "OCTA",
+   "name": "OctaSpace",
+   "algorithm": "Ethash",
+   "nethash_hs": 1180636306140,
+   "measured_hs": 20640000,
+   "rigs_33": 19067.12380717054,
+   "rigs_51": 29172.69942497093,
+   "chain_btc_day": "0.00000108",
+   "block_time": "13.1872",
+   "new": true
+  },
+  {
+   "coin": "ETHW",
+   "name": "EthereumPoW",
+   "algorithm": "Ethash",
+   "nethash_hs": 2825312478454,
+   "measured_hs": 20640000,
+   "rigs_33": 45628.4314995801,
+   "rigs_51": 69811.50019435756,
+   "chain_btc_day": "0.0000024",
+   "block_time": "13.1261",
+   "new": true
+  },
+  {
+   "coin": "XTM",
+   "name": "Tari-SHA3x",
+   "algorithm": "SHA3x",
+   "nethash_hs": 440620568736139,
+   "measured_hs": 256579999,
+   "rigs_33": 572427.7943895633,
+   "rigs_51": 875814.5254160317,
+   "chain_btc_day": "0.00000004",
+   "block_time": "615.5294",
+   "new": true
+  },
+  {
+   "coin": "XTM",
+   "name": "Tari-SHA3x",
+   "algorithm": "SHA3x",
+   "nethash_hs": 440620568736139,
+   "measured_hs": 256579999,
+   "rigs_33": 572427.7943895633,
+   "rigs_51": 875814.5254160317,
+   "chain_btc_day": "0.00000004",
+   "block_time": "615.5294",
+   "new": true
+  }
+ ],
+ "blocked": [
+  {
+   "coin": "PRL",
+   "algorithm": "Pearl",
+   "why": "no miner for this algo"
+  },
+  {
+   "coin": "QUANTUS",
+   "algorithm": "QPoW",
+   "why": "no miner for this algo"
+  },
+  {
+   "coin": "EPIC",
+   "algorithm": "ProgPow",
+   "why": "no miner for this algo"
+  },
+  {
+   "coin": "NEOX",
+   "algorithm": "KawPow",
+   "why": "no miner for this algo"
+  },
+  {
+   "coin": "QTC",
+   "algorithm": "Qhash",
+   "why": "no miner for this algo"
+  },
+  {
+   "coin": "ZANO",
+   "algorithm": "ProgPowZ",
+   "why": "no miner for this algo"
+  },
+  {
+   "coin": "EVR",
+   "algorithm": "EvrProgPow",
+   "why": "no miner for this algo"
+  },
+  {
+   "coin": "AE",
+   "algorithm": "CuckooCycle",
+   "why": "no miner for this algo"
+  },
+  {
+   "coin": "DCR",
+   "algorithm": "Blake3DCR",
+   "why": "no miner for this algo"
+  },
+  {
+   "coin": "RYO",
+   "algorithm": "CryptoNightGPU",
+   "why": "no miner for this algo"
+  },
+  {
+   "coin": "FIRO",
+   "algorithm": "FiroPow",
+   "why": "no miner for this algo"
+  },
+  {
+   "coin": "CCX",
+   "algorithm": "CryptoNightGPU",
+   "why": "no miner for this algo"
+  },
+  {
+   "coin": "QUAI",
+   "algorithm": "KawPow",
+   "why": "no miner for this algo"
+  },
+  {
+   "coin": "VTC",
+   "algorithm": "Verthash",
+   "why": "no miner for this algo"
+  },
+  {
+   "coin": "KRGN",
+   "algorithm": "KawPow",
+   "why": "no miner for this algo"
+  },
+  {
+   "coin": "XEL",
+   "algorithm": "Xelishashv3",
+   "why": "no miner for this algo"
+  },
+  {
+   "coin": "ERG",
+   "algorithm": "Autolykos",
+   "why": "hashrate not measured"
+  },
+  {
+   "coin": "GRIN",
+   "algorithm": "Cuckatoo32",
+   "why": "hashrate not measured"
+  },
+  {
+   "coin": "XNA",
+   "algorithm": "KawPow",
+   "why": "no miner for this algo"
+  },
+  {
+   "coin": "RVN",
+   "algorithm": "KawPow",
+   "why": "no miner for this algo"
+  },
+  {
+   "coin": "DNX",
+   "algorithm": "DynexSolve",
+   "why": "no miner for this algo"
+  },
+  {
+   "coin": "ABEL",
+   "algorithm": "Abelhash",
+   "why": "no miner for this algo"
+  },
+  {
+   "coin": "MEWC",
+   "algorithm": "MeowPow",
+   "why": "no miner for this algo"
+  },
+  {
+   "coin": "CFX",
+   "algorithm": "Octopus",
+   "why": "hashrate not measured"
+  }
+ ]
+}

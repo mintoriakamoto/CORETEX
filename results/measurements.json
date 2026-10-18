@@ -1,0 +1,80 @@
+{
+  "_device": "NVIDIA RTX 4050 Laptop 6GB, 24 MiB L2",
+  "_note": "measured, run-to-run variance ~5% at 18 MiB, high variance below 262k rows",
+  "l2_cliff": {
+    "T1_N65536": {
+      "ws_MiB": 0.6,
+      "speedup": 1.003
+    },
+    "T1_N262144": {
+      "ws_MiB": 2.2,
+      "speedup": 0.845,
+      "noisy": true
+    },
+    "T1_N1048576": {
+      "ws_MiB": 9.0,
+      "speedup": 3.51
+    },
+    "T1_N2097152": {
+      "ws_MiB": 18.0,
+      "speedup": 3.774
+    },
+    "T4_N65536": {
+      "ws_MiB": 2.2,
+      "speedup": 1.106
+    },
+    "T4_N262144": {
+      "ws_MiB": 9.0,
+      "speedup": 3.228
+    },
+    "T4_N1048576": {
+      "ws_MiB": 36.0,
+      "speedup": 0.997,
+      "note": "past 24 MiB L2"
+    },
+    "T4_N2097152": {
+      "ws_MiB": 72.0,
+      "speedup": 0.999,
+      "note": "past 24 MiB L2"
+    }
+  },
+  "decision_lut": {
+    "M": 32,
+    "speedup_int64_store": 3.774,
+    "speedup_two_int32_stores": 1.532
+  },
+  "unary_lut": {
+    "chain1": {
+      "speedup": 1.432,
+      "match_pct": 100.0
+    },
+    "chain2": {
+      "speedup": 1.531,
+      "match_pct": 100.0
+    },
+    "chain4": {
+      "speedup": 1.638,
+      "match_pct": 100.0
+    },
+    "chain8": {
+      "speedup": 2.078,
+      "match_pct": 100.0
+    }
+  },
+  "corpus_screen": {
+    "packages": 1358,
+    "axes": 10,
+    "tiers": 32,
+    "verdict_bits": 320,
+    "working_set_KiB": 119.4,
+    "top100_overlap_naive_vs_risk": 49,
+    "mean_rank_shift": 621
+  },
+  "mining": {
+    "KarlsenHashV2_Hs": 15300000,
+    "miner": "lolMiner 1.98a",
+    "watts": 56,
+    "lut_helps": false,
+    "reason": "per-nonce work is keccak-f1600 only; epoch matmul amortized per job"
+  }
+}

@@ -1,0 +1,172 @@
+{
+ "vram_gb": 24.0,
+ "usable_gib": 20.815059542655945,
+ "minable": [
+  {
+   "coin": "XTM",
+   "algo": "Cuckaroo29",
+   "nethash": 22456,
+   "hs": 3270000,
+   "epoch": null,
+   "dag_gib": null,
+   "fits": true,
+   "rigs": 0.0022890927624872577,
+   "btc_day": "0.0000212"
+  },
+  {
+   "coin": "IRON",
+   "algo": "FishHash",
+   "nethash": 241648611660,
+   "hs": 15300000,
+   "epoch": null,
+   "dag_gib": null,
+   "fits": true,
+   "rigs": 5264.6756352941175,
+   "btc_day": "0.00001147"
+  },
+  {
+   "coin": "NEOX",
+   "algo": "KawPow",
+   "nethash": 11330857887,
+   "hs": 11550000,
+   "epoch": 307,
+   "dag_gib": 3.3984375,
+   "fits": true,
+   "rigs": 327.00888562770564,
+   "btc_day": "0.00000799"
+  },
+  {
+   "coin": "KRGN",
+   "algo": "KawPow",
+   "nethash": 1570942526,
+   "hs": 11550000,
+   "epoch": 22,
+   "dag_gib": 1.171875,
+   "fits": true,
+   "rigs": 45.33744663780664,
+   "btc_day": "0.00001119"
+  },
+  {
+   "coin": "QUAI",
+   "algo": "KawPow",
+   "nethash": 201925912498,
+   "hs": 11550000,
+   "epoch": 1424,
+   "dag_gib": 12.125,
+   "fits": true,
+   "rigs": 5827.587662279942,
+   "btc_day": "0.0000078"
+  },
+  {
+   "coin": "XNA",
+   "algo": "KawPow",
+   "nethash": 45339649260,
+   "hs": 11550000,
+   "epoch": 242,
+   "dag_gib": 2.890625,
+   "fits": true,
+   "rigs": 1308.503586147186,
+   "btc_day": "0.00000324"
+  },
+  {
+   "coin": "NEXA",
+   "algo": "NexaPow",
+   "nethash": 2526968070359,
+   "hs": 50790000,
+   "epoch": null,
+   "dag_gib": null,
+   "fits": true,
+   "rigs": 16584.41996691606,
+   "btc_day": "0.0000044"
+  },
+  {
+   "coin": "RVN",
+   "algo": "KawPow",
+   "nethash": 623351480070,
+   "hs": 11550000,
+   "epoch": 611,
+   "dag_gib": 5.7734375,
+   "fits": true,
+   "rigs": 17989.941704761906,
+   "btc_day": "0.00000416"
+  },
+  {
+   "coin": "OCTA",
+   "algo": "Ethash",
+   "nethash": 1180636306140,
+   "hs": 20640000,
+   "epoch": 1409,
+   "dag_gib": 12.0078125,
+   "fits": true,
+   "rigs": 19067.12380717054,
+   "btc_day": "0.00000108"
+  },
+  {
+   "coin": "XTM",
+   "algo": "SHA3x",
+   "nethash": 440620568736139,
+   "hs": 256579999,
+   "epoch": null,
+   "dag_gib": null,
+   "fits": true,
+   "rigs": 572427.7943895633,
+   "btc_day": "0.00000004"
+  }
+ ],
+ "blocked_dag": [
+  {
+   "coin": "QKC",
+   "algo": "Ethash",
+   "nethash": 19342099946,
+   "hs": 20640000,
+   "epoch": 3206,
+   "dag_gib": 26.046875,
+   "fits": false,
+   "rigs": null,
+   "btc_day": "0.00000386"
+  },
+  {
+   "coin": "ETHW",
+   "algo": "Ethash",
+   "nethash": 2825312478454,
+   "hs": 20640000,
+   "epoch": 3371,
+   "dag_gib": 27.3359375,
+   "fits": false,
+   "rigs": null,
+   "btc_day": "0.0000024"
+  },
+  {
+   "coin": "ETC",
+   "algo": "Etchash",
+   "nethash": 132684869834407,
+   "hs": 22980000,
+   "epoch": 3408,
+   "dag_gib": 27.625,
+   "fits": false,
+   "rigs": null,
+   "btc_day": "0.00000127"
+  }
+ ],
+ "blocked_unmeasured": [
+  "Abelhash",
+  "Autolykos",
+  "Blake3DCR",
+  "CryptoNightGPU",
+  "Cuckatoo32",
+  "CuckooCycle",
+  "DynexSolve",
+  "EvrProgPow",
+  "FiroPow",
+  "Karlsenhashv2",
+  "MeowPow",
+  "Octopus",
+  "Pearl",
+  "ProgPow",
+  "ProgPowZ",
+  "QPoW",
+  "Qhash",
+  "Verthash",
+  "Xelishashv3"
+ ]
+}
