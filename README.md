@@ -134,6 +134,30 @@ A single JSON request spends **~1,560 µs of overhead around ~1 µs of work** (9
 
 ---
 
+## Reproduce It
+
+[`bench/coretex_bench.c`](bench/coretex_bench.c) is a standalone C/OpenMP benchmark of the core experiment. It's a clean reimplementation, not the original kerv source. It runs read, copy, decide and count kernels with byte-identical traffic, plus 2-bit and byte-per-state lookup tables, and checks all 65,536 states.
+
+```sh
+gcc -O3 -march=native -fopenmp bench/coretex_bench.c -o coretex_bench
+./coretex_bench 28 7      # 2^28 rows, best of 7
+```
+
+Results on a 4-vCPU cloud Xeon @ 2.8 GHz (AVX-512, 33 MB L3), 0 / 65,536 mismatches:
+
+| Threads | Read GB/s | Decide decisions/s | Arithmetic cost (copy → decide) | Output removal | Byte table ÷ arithmetic | 2-bit table ÷ arithmetic |
+|---|---|---|---|---|---|---|
+| 1 | 6.6 | 2.69e9 | 1.24× | 1.22× | 2.11× slower | 3.14× slower |
+| 2 | 13.0 | 5.29e9 | 1.22× | 1.24× | 2.12× slower | 3.08× slower |
+| 4 | 24.0 | 8.55e9 | 1.18× | 1.34× | 2.35× slower | 3.27× slower |
+
+Two findings came out of this run:
+
+- **The arithmetic is free only when memory is the bottleneck.** Here read bandwidth grows linearly with threads, so the cores are the limit, not DRAM, and the decision costs 1.18–1.24×. On the fleet machines, the kernels saturate DRAM and the cost drops to 1.00–1.02×.
+- **For a linear policy, computing beats looking up.** The 64 KB byte table is 2.1–2.4× slower than the 9-operation arithmetic, and the 2-bit table 3.1–3.3× slower, at every thread count, because the gathers don't vectorize like the arithmetic does. This is also why the record kernels are table-free. A table only pays off when the policy is too expensive or irregular to compute, as with a non-linear fit or the 32-lane joint word.
+
+---
+
 ## Open Question: the CMP 170HX's ~184 GB/s plateau
 
 On the CMP, streaming kernels reach 939–1,227 GB/s of a ~1.33 TB/s bus. The multi-model and 2-bit gather kernels plateau near **184 GB/s**: 181.2 GB/s at M=64, 178.7 at M=32, and 182.5–183.8 on the 2-bit wall test.
@@ -167,6 +191,7 @@ A related oddity: the CMP 170HX's read-only stream reaches only 70% of spec, whi
 These are next experiments, not results.
 
 - **Build the other 31 lanes** and benchmark the 2 MB joint table end to end on live traffic.
+- **Close the table gap.** Vector byte-shuffle lookups (AVX-512 `VPERMB`/`VPERMI2B` over table slices) on CPU, and shared-memory staging on GPU, to make table lookups as cheap as the arithmetic.
 - **AI agent guardrails.** Check every tool call against a fixed, signed, diffable policy in nanoseconds.
 - **FPGA build.** One 64 KB lane is 512 Kbit and fits the block RAM of a ~$150 Artix-7 (XC7A35T: 1,800 Kbit). Expect single-cycle lookups at ~400–500 MHz with fixed latency. Feeding inputs fast enough is the expected bottleneck.
 - **Line-rate network policy.** The table as an eBPF/XDP map, deciding before the kernel network stack.
