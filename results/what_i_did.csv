@@ -154,3 +154,11 @@ X unit crossover,GPU gather N=1000,350000000.0,gather/s,RTX 4050,CPU wins 19x,be
 X unit crossover,CPU gather N=16000,17020000000.0,gather/s,i5-13420H,CPU peak,bench/cpu_gather.c,measured clean
 X unit crossover,GPU gather N=4M,97600000000.0,gather/s,RTX 4050,GPU wins 31x,bench/gpu_gather.cu,measured clean
 X unit crossover,crossover point,57377,gathers,derived,set by 2.8 us launch,bench/cpu_gather.c,derived
+RATIO TRAP,"CPU gather 1 chain, DRAM 64MiB",0.093e9,gather/s,i5-13420H 12thr,absolute throughput,bench/cpu_cliff_ab.c,measured
+RATIO TRAP,"CPU gather 16 chains, DRAM 64MiB",0.353e9,gather/s,i5-13420H 12thr,3.8x faster absolute,bench/cpu_cliff_ab.c,measured
+RATIO TRAP,CPU DRAM/L1 ratio 1 chain,17.18,x,i5-13420H,reported gain,bench/cpu_cliff_ab.c,measured
+RATIO TRAP,CPU DRAM/L1 ratio 16 chains,7.75,x,i5-13420H,ratio FALLS as throughput rises,bench/cpu_cliff_ab.c,measured
+RATIO TRAP,CPU ladder 32KiB,1.09,ns,single-cycle chase,pure latency,bench/cpu_ladder.c,measured
+RATIO TRAP,CPU ladder 128MiB,98.27,ns,single-cycle chase,pure latency,bench/cpu_ladder.c,measured
+RATIO TRAP,CPU pure latency ratio,90.2,x,derived,at 0.010 G/s,bench/cpu_ladder.c,derived
+RATIO TRAP,ratio-vs-throughput inversion,3.8,x throughput for 0.45x ratio,derived,the trap,notes/RATIO_TRAP.md,derived
