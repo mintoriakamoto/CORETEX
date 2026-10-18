@@ -114,3 +114,11 @@ P clean rerun,phi-2 prefill,1828.27,tok/s,RTX 4050,pp64,llama-bench,measured cle
 P clean rerun,decode effective bandwidth,153,GB/s,RTX 4050,1.782 GB x 85.73 tok/s,derived,derived
 P clean rerun,decode % of DRAM peak,80,percent,RTX 4050,153 / 192 GB/s,derived,derived
 P clean rerun,third cliff jump 16->24 MB,5.7,x,RTX 4050,31.7us -> 181.8us,bench/boundary_cliff.cu,measured clean
+Q composition,"V0 baseline (u8 out, 256KiB tbl)",23.09,Gdec/s,RTX 4050,full grid,bench/do_wins_compose.cu,measured clean
+Q composition,V1 + packed output,24.5,Gdec/s,RTX 4050,1.06x - not the bottleneck,bench/do_wins_compose.cu,measured clean
+Q composition,V2 + table in L1,129.62,Gdec/s,RTX 4050,5.61x cumulative,bench/do_wins_compose.cu,measured clean
+Q composition,V3 + persistent grid,142.28,Gdec/s,RTX 4050,6.16x cumulative,bench/do_wins_compose.cu,measured clean
+Q composition,predicted product of wins,105,x,derived,14 x 3.79 x 1.99,derived,derived
+Q composition,measured total,6.16,x,RTX 4050,17x composition gap,bench/do_wins_compose.cu,measured clean
+Q composition,"packing gain, small table",2.1,x,RTX 4050,"same opt, different bottleneck",bench/do_wins_compose.cu,measured clean
+Q composition,"packing gain, big table",1.06,x,RTX 4050,"same opt, different bottleneck",bench/do_wins_compose.cu,measured clean
