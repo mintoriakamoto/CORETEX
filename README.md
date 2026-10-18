@@ -10,6 +10,30 @@
 
 ---
 
+## The Principle
+
+**Making a decision is nearly free. Almost all the cost is getting the question to where the answer is.**
+
+The same three-way decision, measured at every layer of this system:
+
+| Where the decision runs | Cost per decision | What you pay for |
+|---|---|---|
+| Batched GPU kernel | ~0.001 ns (991e9/s) | Bytes streaming through memory |
+| In-process, one thread | 6.2 ns | Almost nothing |
+| Shared-memory ring, across cores | 116 ns | One cache line moving between cores |
+| Minimal HTTP + JSON | 7.9 µs | Kernel crossings (86%) |
+| Production endpoint | ~1,560 µs | The server framework (~99.5%) |
+| LLM decision head | 259 ms | Running a model |
+
+Eleven orders of magnitude separate the same answer. Each discovery below measures one of those layers. The design rule that follows:
+
+1. Compile judgment into its smallest form: a formula if possible, a table if not, the model only if neither works.
+2. Run it in the caller's process.
+3. Batch only when a batch already exists.
+4. Escalate only what's genuinely new.
+
+---
+
 ## The Discoveries
 
 Ranked by strength of evidence. Every number comes from a terminal session on real hardware; see [Evidence](#evidence).
@@ -277,6 +301,29 @@ Two related oddities:
 - **Expert-0, `readonly_recon`:** w = (0, −1, 0, 0, 0), b = +2.3, a pure anti-risk projection that escalates on z ∈ [118, 170). Built and verified. **The other 31 lanes follow the same template and are not built yet.**
 - **Learning loop:** each lane refits only on outcome receipts from rows it fired on.
 - **Wave 1 / Wave 2 tool schema (design, not yet measured):** the agent LLM first classifies intent into four states (recon / read / write / test), then fills closed arguments for that intent only. The table then gates the call. How strong the guarantee is depends on whether the decoder enforces the schema (grammar-constrained decoding) or only the prompt does.
+
+---
+
+## The Next Experiment: Answering States Never Seen Before
+
+The 64.4% hit rate is the ceiling for exact-match lookup, so the remaining ~36% of decisions are first sightings. That's where judgment is still required, and the open question is how many of them a cheap fitted formula can answer the way the LLM would.
+
+[`bench/generalize.py`](bench/generalize.py) replays a decision log in time order. Repeats go to the exact-match table. Each first sighting is answered by a fitted formula: a multinomial logistic lane fit by Newton/IRLS on everything seen so far. It's answered only when the formula is confident; otherwise it escalates to the LLM. The script reports:
+
+- coverage and agreement with the LLM's own label;
+- LLM calls per decision;
+- mean latency.
+
+It also reports **agreement on repeats**: how often the LLM labels the same state the same way. That caps the agreement any method can reach.
+
+```sh
+python3 bench/generalize.py --log decisions.jsonl --trust trust --risk risk --nu nu --un un --label verdict
+python3 bench/generalize.py --synthetic   # shape-matched demo
+```
+
+**Synthetic demo only, not evidence:** 24,477 rows, 8,683 distinct states, 64.5% ceiling, 3% label noise. There, gating at p ≥ 0.8 answers 81% of first sightings at 97.6% agreement, and LLM calls per decision fall from 35.5% to 7.8%.
+
+**The real test** is to run it on the 32,337-row log.
 
 ---
 
