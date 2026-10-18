@@ -91,3 +91,7 @@ J memory quantum,decisions per transaction at 2-bit,128,decisions,RTX 4050,32 B 
 K smem vs l1,64 KiB LUT in L1 (hot global),14070000000.0,gather/s,RTX 4050,160 persistent blocks,bench/lut_smem_vs_l1.cu,"measured today (contended, ratio sound)"
 K smem vs l1,64 KiB LUT in SMEM,2820000000.0,gather/s,RTX 4050,160 persistent blocks,bench/lut_smem_vs_l1.cu,"measured today (contended, ratio sound)"
 K smem vs l1,SMEM/L1 ratio,0.201,x,RTX 4050,SMEM 5x slower for random LUT,bench/lut_smem_vs_l1.cu,"measured today (contended, ratio sound)"
+L smem bandwidth,SMEM conflict-free,2085.1,GB/s,RTX 4050,"stride-1, no bank conflicts",bench/smem_bandwidth.cu,measured today
+L smem bandwidth,SMEM random access,1252.8,GB/s,RTX 4050,dependent random,bench/smem_bandwidth.cu,measured today
+L smem bandwidth,SMEM theoretical ceiling,5.9,TB/s,RTX 4050,32 banks x 4B x 20 SM x 2.3GHz,derived,derived
+L smem bandwidth,claim vs measured (19 TB/s claim),9.1,x overstated,RTX 4050,19 / 2.09,bench/smem_bandwidth.cu,measured today
