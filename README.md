@@ -1,164 +1,191 @@
 # CORETEX
 ### Cache-Only Real-Time Execution of Tabular Experts
 
-**The 64 KB Decision Layer:** 2-bit experts packed into a u64, resident in cache, past the DRAM wall. 682 billion decisions/s on a repurposed crypto-mining card, 991 billion on a Tesla V100, and 21 billion on a 2013 laptop.
+**A decision layer for AI agents.** It compiles an LLM's yes/no/escalate judgments into integer kernels and lookup tables, so most decisions never reach the LLM.
 
-> A 2013 Haswell laptop CPU (i7-4910MQ, DDR3, no AVX-512) makes **21.29 billion decisions per second**.
-> A Tesla V100 makes **991.2 billion**.
-> The whole policy is a **64 KB table**, so it lives in cache, and on every GPU tested the arithmetic costs **1.00–1.02×** a plain memory copy.
-
-CORETEX distills an LLM's judgment into a 2-bit lookup table (2¹⁸ = 262,144 cells = 64 KB). The LLM is the teacher and runs offline. The table is the runtime: an 18-bit state goes in, a packed verdict word comes out (`00` approve, `01` deny, `10` escalate), and the result is bit-exact on every CPU and GPU.
-
-It is not a compressed LLM. It doesn't generate text. It is a deterministic decision router for questions that fit in a small state space, such as "may this agent run this tool call?", answered in nanoseconds.
+> - On my agent's live traffic, **64.4% of decisions** are now answered by a compiled table instead of the LLM. The LLM takes **259 ms** per decision; the table answers at **10.7 million per second**.
+> - The integer decision itself costs **1.00–1.02×** a plain memory copy on five GPU architectures. **The math is free, and throughput is set by bytes moved.**
+> - That is why a 2013 laptop CPU makes **21.29 billion decisions per second**, at 83% of its DDR3 bandwidth.
 
 ---
 
 ## The Discoveries
 
-Ranked by strength of evidence. Every number below was measured on real hardware; screenshots are in [Evidence](#evidence).
+Ranked by strength of evidence. Every number comes from a terminal session on real hardware; see [Evidence](#evidence).
 
-### 1. The arithmetic is free
+### 1. The decision arithmetic is free
 
-The same kernel was run three ways on five GPU architectures: read only, read + copy, read + decide. Turning a copy into a decision costs almost nothing:
+Three kernels with **byte-identical memory traffic** were run on each card: read only, read + copy, and read + decide (a 9-operation integer decision, no table, no gather). Turning the copy into a decision costs nothing measurable:
 
-| Card | Arithmetic cost (copy → decision) | Output removal gain |
-|---|---|---|
-| CMP 170HX | 1.02× | 1.26× |
-| Tesla V100 | 1.01× | 1.53× |
-| RTX 3060 | 1.00× | 1.50× |
-| GTX 1660 Ti | 1.00× | 1.59× |
-| RTX 2080 Ti | 1.01× | 1.99× |
-
-The decision logic (shift, gather, pack, mask) hides entirely behind memory traffic. **The kernel is purely memory-bound. Its speed is set by bytes moved, not by math.**
-
-### 2. Bytes per decision set the speed, and the output write is the lever
-
-Since the math is free, the only thing left to cut is bytes. The overlooked cost is the **output write**:
-
-- **GPU:** replacing the per-decision u8 output with a count gave **1.26–1.99× more throughput** on all five cards.
-- **CPU:** halving output from 2 bytes to 1 byte per decision **doubled throughput**: i5-13420H 16.10 → 32.28 billion/s, i7-4910MQ 10.95 → 21.29 billion/s.
-- **Packing has a floor:** on the CMP 170HX, packing below 2 bits made it slower (4-bit cells at 1 B/dec: 347.5e9/s vs 408.6e9/s, 0.85×), because unpacking cost more than the bytes saved. 2 bits is the measured optimum there.
-
-### 3. Speed is set by which memory tier holds the table
-
-Reconciling every kernel against its bytes per decision shows each one sitting at the bandwidth wall of whichever tier it lives in. On the CMP 170HX (measured DRAM wall: 184 GB/s):
-
-| Kernel | Decisions/s | Bytes/dec | Implied bandwidth | Regime |
+| Card | Read GB/s (% of spec) | Copy % of spec | **Arithmetic cost** (copy → decide) | Output removal gain |
 |---|---|---|---|---|
-| decide_z | 433.7e9 | 1.25 | 542.1 GB/s | L2, **2.9× the DRAM wall** |
-| z-space | 416.6e9 | 1.25 | 520.8 GB/s | L2 |
-| decide_multi M=16 | 703e9 | 0.312 | 219.7 GB/s | L2 |
-| decide_multi M=64 | 682e9 | — | 181.2 GB/s | DRAM, **98.5% of wall** |
-| decide_multi M=32 | 635.2e9 | — | 178.7 GB/s | DRAM, 97.1% of wall |
-| 2-bit wall | 81.7e9 | 2.25 | 183.8 GB/s | DRAM |
+| CMP 170HX | 939 (70%) | 97% | **1.02×** | 1.24× |
+| Tesla V100 | 757 (84%) | 83% | **1.01×** | 1.53× |
+| RTX 3060 | 333 (92%) | 92% | **1.00×** | 1.50× |
+| GTX 1660 Ti | 264 (92%) | 86% | **1.00×** | 1.59× |
+| RTX 2080 Ti* | 27 (4%) | 3% | **1.01×** | 1.99× |
 
-Other parts:
-- **Tesla V100** z-space: 546–586e9/s × 1.25 B ≈ 700 GB/s of a ~900 GB/s HBM2 bus.
-- **i7-4910MQ:** 21.29 GB/s of a 25.6 GB/s peak = **83%**.
-- **Ryzen 9950X:** 53.27 GB/s of 89.6 GB/s = **59%**.
+\*Faulty card, stuck at 645 MHz.
 
-**Every kernel on every part is bus-bound.** Once the table fits in L2 or L3, the work never touches DRAM for the table at all.
+Every gap decomposes into three terms: the write (1.00–1.31×, cheap), memory efficiency (8–30% short of spec, not fixable in code), and the output (1.24–1.99×). **There is no compute gap to close on any card.**
 
-### 4. 64 KB runs fast on any silicon, including e-waste
+### 2. Throughput = bandwidth ÷ bytes per decision
 
-Because the table fits in cache, raw core speed and bus width matter more than how new or expensive the chip is.
+Because the math is free, the only lever is bytes per decision, and the overlooked bytes are the **output**.
 
-**CPU** (OpenMP, `-O3 -march=native -fopenmp`, verified exact):
+- **GPU, removing the per-decision output byte:** 1.24–1.99× on all five cards.
+- **CPU, halving bytes per decision (2 B → 1 B) doubles throughput:** i5-13420H 16.10 → 32.28 billion/s; i7-4910MQ 10.95 → 21.29 billion/s.
+- **The CPUs run at their DRAM limit:** the i7-4910MQ moves 21.29 GB/s of a 25.6 GB/s peak (83%, dual-channel DDR3-1600); the Ryzen 9950X moves 53.27 of 89.6 GB/s (59%).
+- **Packing to 4 bits (2 → 1 B/dec) helps most GPUs, but not all:**
 
-| CPU | Year | L3 | Decisions/s | Output |
+  | Card | 2 B/dec | 1 B/dec | Change |
+  |---|---|---|---|
+  | CMP 170HX | 408.6e9 | 347.5e9 | **0.85×, slower** |
+  | Tesla V100 | 254.0e9 | 285.5e9 | 1.12× |
+  | RTX 3060 | 109.7e9 | 148.0e9 | 1.35× |
+  | RTX 2080 Ti* | 6.8e9 | 10.7e9 | 1.56× |
+
+  If the input read were the only limit, halving it would give ~1.5× everywhere. It doesn't, so packing cost and output traffic matter per card.
+
+### 3. On live agent traffic, 64% of decisions skip the LLM
+
+This is the result that matters for the original goal: running an agent fleet without paying an LLM call for every decision.
+
+| Decision path | Rate |
+|---|---|
+| LLM decision head, 1 decision | 259 ms |
+| LLM decision head, 64 decisions batched | 124.8/s |
+| Compiled decision table | **10,695,060/s** |
+
+- **The first table** (143 entries) covered only 10.4% of a cold stream, because it had been fit on a stale 352-row log.
+- **Refit on the real 32,337-row log**, it reached a **64.4% online hit rate** on 24,477 live rows with 8,726 distinct keys.
+- **Decisions the table doesn't cover** fall through to the LLM.
+
+### 4. Fast on cheap and old silicon
+
+The integer decision kernel (`-O3 -march=native -fopenmp` on CPU, Triton on GPU), verified exact:
+
+**CPU**
+
+| CPU | Year | Decisions/s | Bytes/dec |
+|---|---|---|---|
+| Ryzen 9950X (AVX-512, 32 threads) | 2024 | **53.27 billion** | 1 (4-bit packed) |
+| i5-13420H | 2022 | **32.28 billion** | 1 |
+| Xeon E5-2699 v4 | 2016 | **28.55 billion** | 2 |
+| i7-4910MQ | 2013 | **21.29 billion** | 1 |
+
+**GPU** (u8 output → count-only)
+
+| GPU | u8 out | Count-only | Tuned count-only |
+|---|---|---|---|
+| CMP 170HX (mining card) | 423e9 | 524e9 | **697.5e9** |
+| Tesla V100 | 247e9 | 376e9 | 376e9 |
+| RTX 3060 | 111e9 | 166e9 | 161e9 (best config) |
+| GTX 1660 Ti | 83e9 | 132e9 | 129e9 (best config) |
+| RTX 2080 Ti* | 7e9 | 14e9 | — |
+
+The tuned column comes from a separate config sweep, so it doesn't line up exactly with the other two.
+
+**Multi-model kernel.** M models evaluated per input row, 2-bit packed verdicts; each model's verdict counts as one decision.
+
+| GPU | M | Verdicts/s | Bytes/verdict | Implied bandwidth |
 |---|---|---|---|---|
-| Ryzen 9950X (AVX-512) | 2024 | 32 MB | **53.27 billion** | 1 B/dec (4-bit packed) |
-| i5-13420H | 2022 | 12 MB | **32.28 billion** | 1 B/dec |
-| Xeon E5-2699 v4 | 2016 | 55 MB | **28.55 billion** | 2 B/dec |
-| i7-4910MQ | 2013 | 8 MB | **21.29 billion** | 1 B/dec |
+| Tesla V100 | 128, config (128,2,3) | **991.2e9** | 0.266 | ~264 GB/s of ~900 |
+| CMP 170HX | 64 | **682e9** | — | 181.2 GB/s |
+| CMP 170HX | 32 | 635.2e9 | — | 178.7 GB/s |
 
-**GPU** (Triton, in-process):
+The CMP 170HX is a crippled, mining-only card that sells cheaply used. It hits 697.5 billion decisions/s on the count kernel.
 
-| GPU | Kernel | Decisions/s |
-|---|---|---|
-| Tesla V100 | multimodel M=128, config (128,2,3) | **991.2 billion** |
-| CMP 170HX (mining card) | count-only, BLOCK=8192 | **697.5 billion** |
-| CMP 170HX (mining card) | 2-bit multimodel M=64 | **682 billion** |
-| Tesla V100 | z-space (256,2,2) | 546–586 billion |
-| RTX 3060 | count-only | 164 billion (92% of spec bus) |
-| GTX 1660 Ti | count-only | 130 billion (92% of spec bus) |
-| RTX 2080 Ti | count-only, card stuck at 645 MHz | 14 billion (faulty card) |
+### 5. Bit-exact on every card
 
-The CMP 170HX is a crippled mining-only card that sells used for a fraction of a datacenter GPU's price, and it runs the table at 682–697 billion/s.
+- **Every card:** 0 / 65,536 state mismatches against a NumPy reference, flags included.
+- **Cross-kernel:** the u8 approve-count equals the count kernel's result on every card.
+- **Expert-0 lane (`readonly_recon`) on 100,000 live records:** the LUT path (one gather per row) and the compare kernel produce equal verdict bits. Approve 69.4%, escalate 30.6%, deny 0.0%.
 
-### 5. Bit-exact on every part
+### 6. Grid tuning mattered on exactly one card
 
-- **0 / 65,536 mismatches** between the CPU and GPU kernels on every card tested.
-- **Expert-0 (`readonly_recon`) on 100,000 live records:** the LUT path (one gather per row) and the compare kernel produce **equal verdict bits**. Approve 69.4%, escalate 30.6%, deny 0.0%.
+On the CMP 170HX, the count kernel went from default `(1024,4,3)` at 401.3e9/s to `(8192,1,1)` at **697.5e9/s, 1.74×**. The mechanism is atomics: 146,000 programs → 18,300 means 8× fewer atomic adds. On the V100 (1.00×), RTX 3060 (1.01×) and GTX 1660 Ti (1.01×), tuning did nothing.
 
-Determinism makes the verdict reproducible and auditable. Any CPU↔GPU disagreement points to a hardware or build fault, not to model randomness.
+Multi-model on the V100: `(128,1,2)` → `(128,2,3)` gave 940.6 → 991.2e9/s (+5.1%).
 
-### 6. Grid size decides which memory tier the table lands in
-
-On the CMP 170HX, retuning the Triton grid from `(1024,4,3)` (~146,000 programs) to `(8192,1,1)` (~18,300 programs) cut atomic traffic and staged the table in shared memory: **1.74× faster**. On the V100, multimodel tuning `(128,1,2)` → `(128,2,3)` took 940.6 → 991.2e9/s (+5.1%).
-
-Verified configs: multimodel `(128,2,3)`, z-space `(256,2,2)`, binary 2-bit `(256,2,2)`, choice `(512,1,1)`, score `(1024,2,2)`.
-
-### 7. The interface costs more than the work
+### 7. The interface costs far more than the work
 
 Same engine, different doors:
 
 | Interface | Throughput |
 |---|---|
+| LLM model call | 64/s |
 | `POST /v1/decide` (HTTP JSON) | 640/s |
 | `POST /v1/decide/batch` | 0.98 M/s |
 | `POST /v1/decide/binary` | 504 M/s |
-| HTTP resident sessions | 3,879 M/s |
-| In-process GPU kernel (V100) | 991.2 billion/s |
+| HTTP resident sessions (historical figure from project notes) | 3,879 M/s |
+| In-process kernel (V100 multi-model) | 991.2 billion/s |
 
-A single JSON request spends **~1,560 µs of overhead around ~1 µs of work (99.94% overhead)**. Binary over the same HTTP server is ~790,000× the JSON path. The ladder from JSON to in-process spans more than nine orders of magnitude.
+A single JSON request spends **~1,560 µs of overhead around ~1 µs of work** (99.94%). The in-process kernel is ~1,966× the binary HTTP path.
 
-### 8. The method: LLM as compiler, table as runtime
+---
 
-1. **State space:** Trust (256) × Risk (256) × Nu (2) × Un (2) = 262,144 cells.
-2. **Teach:** a large model labels scenarios offline.
-3. **Fit:** each expert lane is a linear discriminant fit by IRLS, with escalation bands set by Neyman-Pearson cutpoints in u8 z-space. Example, Expert-0 `readonly_recon`: w = (0, −1, 0, 0, 0), b = +2.3, a pure anti-risk projection that fires its escalation band on z ∈ [118, 170).
-4. **Compile:** write 2-bit verdicts into the 64 KB table. 32 lanes × 2 bits pack into one u64 verdict word.
-5. **Verify:** check the LUT path against the compare kernel, bit for bit.
+## Open Question: the CMP 170HX's ~184 GB/s plateau
 
-Expert-0 is fully built and verified. The other 31 lanes follow the same template.
+On the CMP, streaming kernels reach 939–1,227 GB/s of a ~1.33 TB/s bus. The multi-model and 2-bit gather kernels plateau near **184 GB/s**: 181.2 GB/s at M=64, 178.7 at M=32, and 182.5–183.8 on the 2-bit wall test.
 
-**Wave 1 / Wave 2 tool schema:** the agent LLM first classifies intent into four states (recon / read / write / test), then fills closed arguments for that intent only. The table gates the result, so tool calls go through a fixed, auditable policy instead of free text.
+Some kernels exceed that plateau (decide_z at 542 GB/s, z-space at 507–521 GB/s). My notes attribute this to L2 residency, but the cause of the plateau hasn't been characterized. It could be the access pattern, a firmware limit on this mining SKU, or something else. Help pinning it down is welcome.
 
-### Also measured
+---
 
-- **KLS kernel:** replacing 64 arithmetic compares with a single u64 L1 gather gave **3.82×**, reaching **2.43 trillion checks/s** with zero shared-memory spills.
-- **Fleet runs:** cluster pipeline 4.3 M/s (one CPU) → 24.7 M/s (3 CPUs) → 197.8 M/s (+ RTX 4050). The full-fleet kernel aggregate across 4 GPUs + CPU reached 1.252 trillion rows/s (108.2 quadrillion/day). The pipeline and kernel figures measure different paths, so don't compare them directly.
+## The Design: Lanes, Tables, and the Verdict Word
+
+- **State:** Trust (256) × Risk (256) × Nu (2) × Un (2) = 2¹⁸ = 262,144 cells.
+- **One expert lane** at 2 bits per cell = **64 KB**. `00` approve, `01` deny, `10` escalate.
+- **The verdict word:** 32 lanes × 2 bits = one u64 (4³² = 2⁶⁴). A joint table mapping every state to its full 32-lane word is 262,144 × 8 B = **2 MB**. That fits in L2/L3 on every part tested, but not in GPU shared memory.
+- **Fitting:** each lane is a linear score z = w·x + b fit by IRLS logistic regression, with an escalation band (lo, hi) in u8 z-space. Per-lane Neyman-Pearson / Fisher LDA derivation is the planned refinement; under Gaussian class-conditionals, the linear z is the log-likelihood ratio.
+- **Expert-0, `readonly_recon`:** w = (0, −1, 0, 0, 0), b = +2.3, a pure anti-risk projection that escalates on z ∈ [118, 170). Built and verified. **The other 31 lanes follow the same template and are not built yet.**
+- **Learning loop:** each lane refits only on outcome receipts from rows it fired on.
+- **Wave 1 / Wave 2 tool schema:** the agent LLM first classifies intent into four states (recon / read / write / test), then fills closed arguments for that intent only. The table then gates the call.
 
 ---
 
 ## Where This Goes
 
-These are next experiments, not results yet.
+These are next experiments, not results.
 
-- **AI agent guardrails.** Check every tool call against a fixed, signed, diffable policy in nanoseconds. Text in a prompt can't rewrite the table.
-- **FPGA build.** 64 KB = 512 Kbit fits in the block RAM of a ~$150 Artix-7 (XC7A35T: 1,800 Kbit). Lookups take one cycle at ~400–500 MHz, giving fixed nanosecond latency at around a watt. Feeding inputs fast enough is the expected bottleneck.
-- **Line-rate network policy.** The table as an eBPF/XDP map for firewall and DDoS decisions before the kernel network stack.
-- **Pre-trade risk checks.** The same shape as the FPGA build, aimed at a market that already pays for fixed nanosecond latency.
-- **Mining + LUT on one card.** Run a mining kernel and the LUT kernel together on the CMP 170HX and measure each alone vs together. Both stream through HBM, so contention is expected. The test is how much.
-- **AVX-512 wide verdicts.** 256 lanes × 2 bits in one 512-bit register. The consensus AND is one instruction; the 256 lookups feeding it are the real cost, so measure end to end.
-- **Side-channel hardening.** A cache-resident table leaks through timing: which cell gets read reveals the input state. Planned mitigations are L3 partitioning (Intel CAT / AMD L3 QoS), dedicated cores with SMT off (`isolcpus`), and a constant-time variant that touches every line.
-
----
+- **Build the other 31 lanes** and benchmark the 2 MB joint table end to end on live traffic.
+- **AI agent guardrails.** Check every tool call against a fixed, signed, diffable policy in nanoseconds.
+- **FPGA build.** One 64 KB lane is 512 Kbit and fits the block RAM of a ~$150 Artix-7 (XC7A35T: 1,800 Kbit). Expect single-cycle lookups at ~400–500 MHz with fixed latency. Feeding inputs fast enough is the expected bottleneck.
+- **Line-rate network policy.** The table as an eBPF/XDP map, deciding before the kernel network stack.
+- **Mining + decisions on one card.** Run both on the CMP 170HX and measure each alone vs together. Both stream through HBM, so contention is expected; the question is how much.
+- **AVX-512 wide verdicts.** 256 lanes × 2 bits in one register. The AND is one instruction; the lookups feeding it are the cost.
+- **Side-channel hardening.** Cache timing can reveal which cell was read, which leaks the input state. Plan: L3 partitioning (Intel CAT / AMD L3 QoS), isolated cores with SMT off, and a constant-time variant.
 
 ## Design Properties and Limits
 
-- **State, not history.** The router needs no context window: each verdict depends only on the current 18-bit state. The flip side is that it sees nothing outside those 18 bits. Verdict quality depends entirely on how well Trust, Risk, Nu and Un are computed upstream, and whoever controls those features controls the verdict.
-- **Little headroom left in hand-tuned assembly.** The DRAM-regime kernels already run at 97–98.5% of the measured wall, so PTX/SASS can't speed them up much. Any remaining gains are in the L2-resident kernels and in bytes per decision.
-- **A router, not a generator.** The table answers small, closed decisions. It complements an LLM; it doesn't replace one.
+- **State, not history.** Each verdict depends only on the current state, so no context window is needed. The table also sees nothing outside that state, so verdict quality depends on how Trust, Risk, Nu and Un are computed upstream. Whoever controls those features controls the verdict.
+- **Deterministic is not the same as correct.** The table can't make up an answer, but it can be consistently wrong. Coverage (64.4% today) and accuracy are measured, not assumed.
+- **Little headroom in hand-tuned assembly.** Kernels already run at 70–97% of spec bandwidth, so PTX/SASS can't buy much.
+- **A router, not a generator.** It answers small, closed decisions. It complements an LLM; it doesn't replace one.
 
 ---
 
 ## Evidence
 
-Photos of live terminal sessions on the hardware above.
+Photos of live terminal sessions.
 
-**Gap decomposition: arithmetic 1.01×, output removal 1.53×**
+**Gap table: arithmetic 1.00–1.02×, output removal 1.24–1.99×, five cards**
+![Gap table](images/gap-table.jpg)
+
+**Arithmetic decision kernel on every card, verified 0/65,536**
+![Arithmetic kernel](images/arithmetic-kernel.jpg)
+
+**Packing 2 → 1 B/dec per card**
+![Packing](images/packing.jpg)
+
+**Grid tuning: CMP 1.74× from fewer atomics; other cards 1.00–1.01×**
+![Grid tuning](images/grid-tuning.jpg)
+
+**Live workload: LLM 259 ms vs compiled table 10.7 M/s**
+![Decision path](images/decision-path.jpg)
+
+**One-card gap decomposition (V100)**
 ![Gap decomposition](images/gap-decomposition.jpg)
 
 **CPU kernels, interfaces, convergent finding**
@@ -167,7 +194,7 @@ Photos of live terminal sessions on the hardware above.
 **Expert-0 bit-exact verification on 100k live records**
 ![Expert verification](images/expert-verification.jpg)
 
-**RECONCILIATION.md: L2 vs DRAM regimes, 98.5% of the 184 GB/s wall**
+**RECONCILIATION.md: bandwidth per kernel on the CMP 170HX**
 ![Reconciliation](images/reconciliation.jpg)
 
 ---
@@ -176,15 +203,11 @@ Photos of live terminal sessions on the hardware above.
 
 | Repo | What it shows |
 |---|---|
-| [`CMP100-210xFULLTENSORSxGEN3x1`](https://github.com/mintoriakamoto/CMP100-210xFULLTENSORSxGEN3x1) | CMP tensor-core and PCIe Gen3 unlock work, 87.0 TFLOP/s |
-| [`hercules`](https://github.com/mintoriakamoto/hercules) | 855.6 tok/s prefill, 357.5 tok/s aggregate (8 slots) |
+| [`CMP100-210xFULLTENSORSxGEN3x1`](https://github.com/mintoriakamoto/CMP100-210xFULLTENSORSxGEN3x1) | CMP tensor-core and PCIe Gen3 unlock work |
+| [`hercules`](https://github.com/mintoriakamoto/hercules) | LLM serving: 855.6 tok/s prefill, 357.5 tok/s aggregate (8 slots) |
 | [`tenselerate`](https://github.com/mintoriakamoto/tenselerate) | llama.cpp fork |
 | [`vecpool-sha3-256t-miner`](https://github.com/mintoriakamoto/vecpool-sha3-256t-miner) | SHA3-256T CUDA miner |
 | [`Strata`](https://github.com/mintoriakamoto/Strata) | RDNA3 WMMA GEMM, MTP kernel stack |
-
-## Paper
-
-[CORETEX: Cache-Only Real-Time Execution of Tabular Experts](https://claude.ai/artifact/KRfchNvUH1j7yiHXcr8wT8)
 
 ## License
 
