@@ -142,6 +142,15 @@ These are next experiments, not results yet.
 - **Pre-trade risk checks.** The same shape as the FPGA build, aimed at a market that already pays for fixed nanosecond latency.
 - **Mining + LUT on one card.** Run a mining kernel and the LUT kernel together on the CMP 170HX and measure each alone vs together. Both stream through HBM, so contention is expected. The test is how much.
 - **AVX-512 wide verdicts.** 256 lanes × 2 bits in one 512-bit register. The consensus AND is one instruction; the 256 lookups feeding it are the real cost, so measure end to end.
+- **Side-channel hardening.** A cache-resident table leaks through timing: which cell gets read reveals the input state. Planned mitigations are L3 partitioning (Intel CAT / AMD L3 QoS), dedicated cores with SMT off (`isolcpus`), and a constant-time variant that touches every line.
+
+---
+
+## Design Properties and Limits
+
+- **State, not history.** The router needs no context window: each verdict depends only on the current 18-bit state. The flip side is that it sees nothing outside those 18 bits. Verdict quality depends entirely on how well Trust, Risk, Nu and Un are computed upstream, and whoever controls those features controls the verdict.
+- **Little headroom left in hand-tuned assembly.** The DRAM-regime kernels already run at 97–98.5% of the measured wall, so PTX/SASS can't speed them up much. Any remaining gains are in the L2-resident kernels and in bytes per decision.
+- **A router, not a generator.** The table answers small, closed decisions. It complements an LLM; it doesn't replace one.
 
 ---
 
