@@ -178,3 +178,10 @@ TRANSPORT,S4 HTTP/1.1 JSON,7948,ns,856x direct,1.14x over S3,bench/ipc_ladder.c,
 TRANSPORT,JSON share of total cost,2,%,log-space,syscall is 49%,notes/TRANSPORT_DECOMPOSED.md,derived
 TRANSPORT,kernel boundary share,86,%,log-space,syscall + TCP,notes/TRANSPORT_DECOMPOSED.md,derived
 TRANSPORT,S4 to S1 available gain,69,x,derived,7948/116,notes/TRANSPORT_DECOMPOSED.md,derived
+HETERO,GPU stream bandwidth alone,163.53e9,B/s,RTX 4050 GDDR6,512MiB fixed job,bench/hetero_split.cu,measured median 7
+HETERO,CPU stream bandwidth alone,27.24e9,B/s,i5-13420H 12thr,6.0x slower than GPU,bench/hetero_split.cu,measured median 7
+HETERO,optimal CPU share,10,%,derived,predicted 14.3%,bench/hetero_split.cu,measured
+HETERO,best heterogeneous speedup,1.11,x,at 10% CPU share,predicted 1.167x,bench/hetero_split.cu,measured
+HETERO,50/50 split penalty,0.29,x,vs GPU alone,3.4x worse,bench/hetero_split.cu,measured
+HETERO,CPU bandwidth loss under GPU load,23,%,27.6 to 21.3 GB/s,one-way contention,bench/hetero_bw.cu,measured
+HETERO,GPU bandwidth loss under CPU load,1,%,163.5 to 161.9,no contention,bench/hetero_bw.cu,measured
