@@ -162,3 +162,11 @@ RATIO TRAP,CPU ladder 32KiB,1.09,ns,single-cycle chase,pure latency,bench/cpu_la
 RATIO TRAP,CPU ladder 128MiB,98.27,ns,single-cycle chase,pure latency,bench/cpu_ladder.c,measured
 RATIO TRAP,CPU pure latency ratio,90.2,x,derived,at 0.010 G/s,bench/cpu_ladder.c,derived
 RATIO TRAP,ratio-vs-throughput inversion,3.8,x throughput for 0.45x ratio,derived,the trap,notes/RATIO_TRAP.md,derived
+BOUNDARY LADDER,PCIe pinned H2D bandwidth,6.11e9,B/s,RTX 4050 PCIe,vs 192 GB/s HBM,bench/pcie_cliff.cu,measured
+BOUNDARY LADDER,PCIe pinned D2H bandwidth,6.70e9,B/s,RTX 4050 PCIe,,bench/pcie_cliff.cu,measured
+BOUNDARY LADDER,PCIe pageable H2D bandwidth,5.42e9,B/s,RTX 4050 PCIe,pinned is 1.13x,bench/pcie_cliff.cu,measured
+BOUNDARY LADDER,A memcpy round trip 4B,9.50e3,ns,design A,49.2x DRAM,bench/zerocopy_cliff.cu,measured
+BOUNDARY LADDER,B zero-copy + launch 4B,5.10e3,ns,design B,26.4x DRAM,bench/zerocopy_cliff.cu,measured
+BOUNDARY LADDER,C persistent + mapped flag 4B,1.70e3,ns,design C,"8.8x DRAM, 5.5x better than A",bench/zerocopy_cliff.cu,measured
+BOUNDARY LADDER,"design spread, same hardware",5.5,x,derived,C vs A,notes/BOUNDARY_LADDER.md,derived
+BOUNDARY LADDER,HTTP JSON vs proper crossing,870,x,derived,1560us vs 1.7us,notes/BOUNDARY_LADDER.md,derived
