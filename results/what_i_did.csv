@@ -149,3 +149,8 @@ V irreducible,+ persistent grid + L2 policy,24.67,Gdec/s,RTX 4050,1.01x - nothin
 V irreducible,best available on irreducible set,1.01,x,RTX 4050,vs 5.75x when shrunk,bench/irreducible.cu,measured clean
 W classifier,workloads correctly classified,8,of 8,derived,all within 25%,bench/classify.py,validated
 W classifier,branches that say stop or 1.01x,5,of 7,derived,most workloads have nothing available,bench/classify.py,derived
+X unit crossover,CPU gather N=1000,6580000000.0,gather/s,i5-13420H 12thr,persistent parallel region,bench/cpu_gather.c,measured clean
+X unit crossover,GPU gather N=1000,350000000.0,gather/s,RTX 4050,CPU wins 19x,bench/gpu_gather.cu,measured clean
+X unit crossover,CPU gather N=16000,17020000000.0,gather/s,i5-13420H,CPU peak,bench/cpu_gather.c,measured clean
+X unit crossover,GPU gather N=4M,97600000000.0,gather/s,RTX 4050,GPU wins 31x,bench/gpu_gather.cu,measured clean
+X unit crossover,crossover point,57377,gathers,derived,set by 2.8 us launch,bench/cpu_gather.c,derived
