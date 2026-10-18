@@ -1,0 +1,2 @@
+# CORETEX
+The NEW AI. 
