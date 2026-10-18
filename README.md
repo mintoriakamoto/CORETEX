@@ -216,8 +216,11 @@ nvcc -O3 -arch=sm_89 -Xptxas -v -c <file>.cu -o /tmp/o.o
 
 ## Unverified / open
 
-- **Kernel launch cost (2.7 µs) and the 91× fusion ratio** were measured while the card was
-  contended. Void until re-run clean.
+- ~~Kernel launch cost and fusion ratio~~ — **re-measured clean: 1.404 µs launch, 79.81× chain
+  vs fused, 5.7× cliff at the 16→24 MB crossing.** See `notes/CLEAN_RERUN.md`.
+- **phi-2 decode: 85.73 tok/s = 153 GB/s = 80% of DRAM peak.** Decode is at the memory wall;
+  headroom is ~20%, not 8×. The contended figure (12.87) was 6.7× low and inverted the
+  conclusion.
 - **The ladder's GPU rows** are from one device at one clock state. The cliff *positions* are
   hardware-specific; the *law* should not be.
 - **The accuracy wall** used synthetic data with a known nonlinear boundary. Real tasks may
