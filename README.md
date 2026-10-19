@@ -18,7 +18,7 @@ But most decisions are **compilable**. Domain knowledge → compiler → L1 kern
 
 No runtime. No boundaries. **12.9ns.**
 
-**We measured it: 38,759,690× faster for AI agents.**
+**Projected: ~38,759,690× for AI agent routing, if the LLM step is replaced by a table lookup.** The LLM figure is an assumed constant (500 ms), not a measurement. See the note in *The Proof*.
 
 Same methodology applies to everything that decides at runtime.
 
@@ -30,7 +30,7 @@ Same methodology applies to everything that decides at runtime.
 
 ### Boundary Ladder
 
-Every operation crosses boundaries. Each boundary has a measured cost.
+Every operation crosses boundaries. The cache, DRAM, syscall and HTTP rows are measured. The neural-forward row is an **assumed constant** (500 ms), not measured, so every ratio that uses it is a projection.
 
 ```
 Operation              Latency       vs L1 Cache
@@ -41,7 +41,7 @@ L2 cache               78 ns         6×
 DRAM                   193 ns        15×
 Syscall                ~9,500 ns     736×
 HTTP/JSON              7,948 ns      616×
-Neural forward         500,000,000 ns  38,759,690×
+Neural forward (assumed) 500,000,000 ns  38,759,690× (projection)
 ```
 
 **Measured on:** RTX 4050 Laptop + i5-13420H  
@@ -100,12 +100,12 @@ Compilers can:
 
 | System | Current (Runtime) | Compiled (L1) | Speedup |
 |--------|-------------------|---------------|---------|
-| **AI Agent routing** | 500,000,000 ns | 12.9 ns | **38,759,690×** ✓ |
+| **AI Agent routing** | 500,000,000 ns (assumed) | 12.9 ns | **38,759,690×** (projection, not measured) |
 | **Network routing** | 193 ns (DRAM) | 12.9 ns (L1) | **15×** ✓ |
 | **OS context switch** | 5,000 ns | 100 ns | **50×** (calculated) |
 | **DB query planner** | 1,000,000 ns | 1,000 ns | **1,000×** (calculated) |
 
-**✓ = Measured and proven**  
+**✓ = Measured (cache/DRAM/syscall rows only)**  
 *Calculated = Derived from boundary elimination*
 
 ---
@@ -361,7 +361,7 @@ Everything in L1
 
 **CORETEX has been applied to:**
 
-1. ✅ **AI Agents** — 38,759,690× speedup (measured, proven)
+1. ⚠️ **AI Agents** — 38,759,690× is a projection built on an assumed 500 ms LLM latency; not yet measured end to end
 2. ✅ **Network Routing** — 15× speedup (measured, proven)
 3. 🔲 **Operating Systems** — ~50× context switch (calculated from boundary ladder)
 4. 🔲 **Databases** — ~1,000× query planning (calculated from boundary ladder)
@@ -412,7 +412,7 @@ That's:
 
 ## The One-Paragraph Summary
 
-Every operation crosses boundaries (register → cache → memory → network). Each boundary has a measured cost. The product of boundaries crossed equals total cost (approximately). Maximum speedup = cost with all boundaries / cost with zero boundaries. This number is computable before writing code. Any claim above this ceiling is false. We measured 38,759,690× speedup for AI agents by eliminating the neural network from deterministic routing. Same methodology applies to every system that makes runtime decisions: OS, databases, networks, compilers. This is how we replace Von Neumann.
+Every operation crosses boundaries (register → cache → memory → network). Each boundary has a measured cost. The product of boundaries crossed equals total cost (approximately). Maximum speedup = cost with all boundaries / cost with zero boundaries. This number is computable before writing code. Any claim above this ceiling is false. We project a 38,759,690× speedup for AI agents by eliminating the neural network from deterministic routing; the neural-side latency is assumed, not measured. Same methodology applies to every system that makes runtime decisions: OS, databases, networks, compilers. This is how we replace Von Neumann.
 
 ---
 
