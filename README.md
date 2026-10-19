@@ -82,7 +82,7 @@ User input → LLM router (500ms, once) → Decision kernel (12.9ns) → Tool
 
 That was true in 1945.
 
-Not true in 2024.
+Not true in OCTOBER 2026. 
 
 **We have compilers now.**
 
