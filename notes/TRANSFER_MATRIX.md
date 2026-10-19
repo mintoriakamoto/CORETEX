@@ -32,10 +32,14 @@ Cross-checked with a pure gather (`bench/coretex_table_size.py`), same boundary:
 | 1 MiB | 102.3 |
 | 4 MiB | 99.0 |
 
-### The two-cliff law
+### The two-cliff rule
 
 > **Speedup requires BOTH:** the input working set fits **L2 (24 MiB)** *and* the
 > lookup table fits **L1 (64 KiB)**. Miss either one and you get 1.0x.
+
+**Status: measured on one RTX 4050.** The 24 MiB and 64 KiB numbers are that card's cache
+sizes. The *rule* — two cliffs, not one — is the transferable part; the *positions* are not.
+Do not quote 24 MiB or 64 KiB for another GPU without re-measuring.
 
 Confirmed both directions:
 

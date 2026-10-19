@@ -1,5 +1,9 @@
 # The third cliff: kernel boundaries obey the same law
 
+> **Status: rule, not law.** Everything below is measured on one RTX 4050 + i5-13420H. "Law"
+> here means "behaviour measured on this box". Three reasons it does not qualify as a law are in
+> `notes/PREDICTIVE_LAW.md`; the price-list correction is in `notes/RATIO_TRAP.md`.
+
 ## The unseen thing
 
 A kernel boundary is not a launch. It is a **memory round-trip**.

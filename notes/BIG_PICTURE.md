@@ -1,5 +1,9 @@
 # The bigger picture — what was actually discovered
 
+> **Status: rule, not law.** Everything below is measured on one RTX 4050 + i5-13420H. "Law"
+> here means "behaviour measured on this box". Three reasons it does not qualify as a law are in
+> `notes/PREDICTIVE_LAW.md`; the price-list correction is in `notes/RATIO_TRAP.md`.
+
 Not the manifesto. The thing that survives audit and is worth keeping.
 
 ---
@@ -27,7 +31,7 @@ budget is data placement.**
 
 ---
 
-## The two-cliff law (the actual intellectual contribution)
+## The two-cliff rule (the part worth keeping)
 
 A LUT gather only wins if **both** conditions hold:
 

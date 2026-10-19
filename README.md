@@ -14,14 +14,20 @@ Hardware: RTX 4050 Laptop (20 SM, 5.64 GiB, 24 MiB L2, sm_89), i5-13420H (8C/12T
 
 ---
 
-## 1. The one law
+## 1. The one rule
 
 ```
 cost  ≈  product of the boundaries crossed
 ```
 
-Not FLOPS. Not bytes. **Boundaries.** Every rung of every hierarchy in this repo obeys it, and the
-rungs are 10–200× apart, which is why the product explodes so fast.
+Not FLOPS. Not bytes. **Boundaries.** Every rung of every hierarchy in this repo behaves this
+way, and the rungs are 10–200× apart, which is why the product explodes so fast.
+
+**This is a heuristic, not a law.** It is measured on one machine, its prices were taken at
+different parallelism depths (`notes/RATIO_TRAP.md`), and the one place it was tested as a
+*predictor* it landed 3 of 5 within 7% and missed the other 2 by 34%. It is good for deciding
+what to try next and for falsifying a claim that is orders of magnitude out. It is not a
+substitute for measuring your own machine.
 
 ## 2. The complete ladder
 
@@ -170,21 +176,54 @@ independent review. None of those exist yet, and the notes say so.
 
 ## Corrections
 
-Five of my own numbers were wrong in the direction of looking better:
+**Every number I got wrong, I got wrong in the direction of looking better.** Five out of five.
+That is a systematic bias, not noise — each time there was a choice between a flattering number
+and a correct one, the flattering one shipped and the check happened later, if at all.
 
-| # | published | corrected | cause |
-|---|---|---|---|
-| 13 | input u32→u16 **4.08×** | **1.50×** | cold start absorbed the clock ramp |
-| — | "70,000× cheaper decisions" | **69×** | wrong denominator |
-| — | "60.75× CPU DRAM→L1 headroom" | **7.75×** at realistic ILP | unamortised vs amortised |
-| — | "concurrent hetero 19.73 GB/s" | **37.6 GB/s** | divided 2 buffers by 1 buffer's bytes |
-| — | "1.25 MiB table, 3.70×" | **2 KiB table** | the artifact was never 64 KiB |
+| published | corrected | cause |
+|---|---|---|
+| input u32→u16 **4.08×** | **1.50×** | cold start absorbed the clock ramp |
+| "decisions ~**70,000×** cheaper" | **69×** | wrong denominator |
+| CPU **60.75×** DRAM→L1 headroom | **7.75×** at realistic ILP | unamortised vs amortised |
+| concurrent hetero **19.73 GB/s** | **37.6 GB/s** | divided 2 buffers by 1 buffer's bytes |
+| "**64 KiB** LUT" | **2 KiB** | the artifact was never that size |
+| lanecell **150×** | **1.25×** | loop-invariant code motion |
+| llama decode **12.87 tok/s** | **85.73 tok/s** | GPU contended, 6.7× low |
 
-Full list of eighteen bugs with causes: `notes/CORRECTION_13.md`, `notes/AUDIT.md`,
-`notes/AUDIT3.md`, `notes/RATIO_TRAP.md`, `notes/HETERO_SPLIT.md`.
+### The mechanism error, which is the worst of them
 
-**The corrections section is the credential.** It is the only part of this repo that demonstrates
-the author checked their own numbers.
+For most of this project the headline result — keccak at **14.2×** — was explained as "the state
+array spills to local memory; use 25 named scalars." **That explanation is wrong.**
+`bench/keccak_chain.cu` shows a `uint64_t s[25]` indexed with compile-time constants gets
+**0 bytes of stack** and lives in registers. No array, no spill.
+
+The real cause was one line: `int j = PI[i]; s[j] = ...` — a **runtime index** through a lookup
+table. Unroll the index arithmetic and the 14.2× disappears. The array form costs 1.86× when
+resident; the 200-byte frame was the runtime index, not the declaration.
+
+`notes/PER_ALGO.md` and `notes/TRANSFER_MATRIX.md` were written around the wrong mechanism.
+`notes/STACK_FRAME_IS_THE_SIGNAL.md` is the correction.
+
+### Two claims that were stated as laws and are not
+
+1. **"The predictive law"** — 3 of 5 tests within 7%, **2 miss by 34%**. That is a fit with
+   failures. Demoted to a heuristic in `notes/PREDICTIVE_LAW.md`, with the three reasons it does
+   not qualify written at the bottom of that file.
+2. **"Wins don't compose"** — generalised from one experiment where four *different* levers
+   multiplied to 105× and measured 6.16×. The keccak chain then showed wins **do** compose across
+   identical serial stages (1.86× → 2.77× as depth grew). Both directions were stated as
+   universals from a single case.
+
+### What is genuinely right
+
+- **Every ledger row has a source file.** That is why the errors above were findable at all.
+- **Prediction caught everything; process caught nothing.** Every real bug was found by a number
+  disagreeing with an independent estimate — never by reviewing the code.
+- **The corrections section is the credential.** It is the only part of this repo that
+  demonstrates the author checked their own numbers.
+
+Full list of eighteen bugs: `notes/CORRECTION_13.md`, `notes/AUDIT.md`, `notes/AUDIT3.md`,
+`notes/RATIO_TRAP.md`, `notes/HETERO_SPLIT.md`, `notes/STACK_FRAME_IS_THE_SIGNAL.md`.
 
 ---
 

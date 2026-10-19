@@ -1,7 +1,13 @@
-# The predictive law: a gain equals the latency ratio of the cliff it crosses
+# A gain is roughly the latency ratio of the cliff it crosses — a heuristic, not a law
 
-Everything measured in this repo reduces to one quantity. Not throughput, not bytes, not FLOPS —
-**the latency ratio between the level your data is in and the level it could be in.**
+> **STATUS: HEURISTIC, NOT VALIDATED.** Three of five tests land within 7%; two miss by 34%.
+> That is a fit with two failures, not a law. It was called "the predictive law" for most of
+> this project and should not have been. Two further problems are recorded at the bottom of
+> this file. Use it to *generate* an estimate, never to *settle* a question.
+
+The idea: everything measured in this repo reduces to one quantity. Not throughput, not bytes,
+not FLOPS — **the latency ratio between the level your data is in and the level it could be
+in.**
 
 ## The test
 
@@ -138,3 +144,27 @@ python3 predictive_law.py     # the prediction table, from measured latencies on
 machine has exactly four cliffs, so the entire optimisation space is four numbers: 14.98×,
 6.05×, 2.48×, 5.7×. And for a 1–24 MB working set the CPU has 21.8× of headroom against the
 GPU's 2.48×, which is the opposite of where the industry is looking.**
+
+
+---
+
+## Why this is not a law
+
+**1. Two of five tests miss by a third.** The two that miss are the ones where the benchmark
+changed the *arithmetic* as well as the placement, so they are not pure cliff crossings. That
+is the excuse, and it is also the reason the rule cannot be applied without already knowing the
+answer: you have to judge whether your change is "pure" before you can trust the prediction.
+
+**2. The prices are measured at different ILP depths and were compared anyway.**
+`RATIO_TRAP.md` found this: the CPU DRAM→L1 figure here (60.75×) is a **single-miss-in-flight
+latency ratio**, while the GPU figures are measured at the GPU's fixed massive parallelism. At
+realistic CPU ILP the same crossing is **7.75×**. So the comparison "CPU has 21.81× of headroom,
+GPU 2.48×, the CPU is the better target by 8.8×" compared an unamortised number to an amortised
+one. The direction is probably right; the magnitude is not.
+
+**3. One machine.** Every price is from one RTX 4050 and one i5-13420H. The *positions* of the
+cliffs are properties of those cache sizes. Nothing here establishes that the *rule* transfers,
+and no attempt was made to test it.
+
+**What it is still good for:** predicting whether a placement change is worth trying, to within
+an order of magnitude, on hardware of this class. That is useful. It is not a law.

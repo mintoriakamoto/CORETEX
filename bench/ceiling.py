@@ -105,6 +105,8 @@ def main():
         print("measured boundaries (achievable gain if eliminated):\n")
         for k, (g, src, note) in sorted(BOUNDARIES.items(), key=lambda kv: -kv[1][0]):
             print(f"  {k:10s} {g:9.2f}x   {note}\n{'':14s}src: {src}")
+        print("\nNOTE: every price above is measured on ONE machine (RTX 4050 + i5-13420H).")
+        print("The method transfers; the table does not. Re-measure before using it elsewhere.")
         print("\nhardware throughput ceilings:")
         for k, (v, note) in CEILINGS.items():
             print(f"  {k:14s} {v:10.1f}   {note}")

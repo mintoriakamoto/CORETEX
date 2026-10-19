@@ -1,5 +1,9 @@
 # The ratio trap: the cliff price and the throughput move in opposite directions
 
+> **Status: rule, not law.** Everything below is measured on one RTX 4050 + i5-13420H. "Law"
+> here means "behaviour measured on this box". Three reasons it does not qualify as a law are in
+> `notes/PREDICTIVE_LAW.md`; the price-list correction is in `notes/RATIO_TRAP.md`.
+
 ## What I got wrong
 
 `PREDICTIVE_LAW.md` states the biggest available win on this machine is **CPU DRAM → L1 at
@@ -88,7 +92,7 @@ much smaller than stated.
 
 ---
 
-## The law that actually holds, and it explains every result in this repo
+## The rule that survives this correction
 
 A cliff's price is set by **how much independent work the algorithm has to hide the latency
 with**. Not by the hardware, not by the cache size, not by the byte width.
