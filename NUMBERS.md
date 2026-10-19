@@ -52,6 +52,20 @@ All variants: 0 / 65,536 mismatches. The reduced form `5t − 4r ≥ 143` (the t
 
 **Finding:** the "decision = copy (1.00×)" result holds on the GPUs but **not on a 4-vCPU part.** Throughput scales linearly with threads, so this box is compute-limited before it hits its bandwidth wall. Expect the CPU ratio to approach 1.00× only on core counts high enough to saturate DRAM (the Ryzen 9950X at 53e9 is ~59% of peak bus).
 
+**Limits pushed on the same container** (`bench/dec_limits.c`, `bench/dec_mask512.c`, 2026-10-19):
+
+| form | decisions/s | note |
+|---|---|---|
+| AVX-512 compare → mask, 1-bit packed out | **16.6e9** (35 GB/s) | **= copy baseline 16.9e9 (0.98×)**; 1.59× the previous best |
+| AVX-512 mask, count-only | 16.3–16.7e9 | |
+| fused (states generated in-register, no memory) | 15.6e9 | ALU ceiling of the scalar-vectorized form |
+| threshold table T[r] (128 B, approve iff t ≥ T[r]) | 3.78e9 | exact, but byte gathers are slow on CPU |
+
+All forms: 0 / 65,536 exhaustive and 0 stream mismatches over 4e8 random states.
+
+**Finding:** emitting decisions as compare masks (1 bit each, no widen/narrow step) removes the CPU compute gap. The decision kernel reaches copy speed on a CPU too.
+**Hypothesis, not measured:** the same kernel on the Ryzen 9950X (16 cores, AVX-512, 89.6 GB/s) would reach the bus limit at about 42e9 decisions/s if counted the same way (2.125 B/dec). Its existing 53.27e9 at 1 B/dec already counts reads differently. Run `dec_mask512` on zues to settle this.
+
 **Historical multi-model kernels** (V100): multimodel 991.2e9 /s, zspace 546–586e9. **Units warning:** these count *decisions* at M models per row, not rows. In rows/s, V100 M=32 is ≈31.0e9. Never compare a multi-model decisions/s number with a single-model one.
 
 ## 3. Why it's that fast: it's a copy
