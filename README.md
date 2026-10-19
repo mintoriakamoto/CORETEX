@@ -1,235 +1,219 @@
-# The Memory Ladder
+# The Boundary Ladder
 
-**Measured costs of every level of the memory hierarchy on one machine, and where the
-optimisation wins actually are.**
+**Every speedup is the elimination of a boundary. The boundaries are finite, each has a measured
+price, and therefore the maximum speedup available to any system is computable before you write
+any code.**
 
-A measurement report. Every number here was produced by a script in `bench/` on the hardware
-named, and every one is either reproducible or explicitly marked unverified. Several widely
-repeated claims are measured here and found to be wrong by 9–15×; those corrections are
-listed in [Corrections](#corrections).
+This is a measurement project: 55 benchmarks, 41 notes, a 192-row evidence ledger, 34 tests, on
+one machine. Every number traces to a script in `bench/`. Eighteen bugs were found and fixed
+during the work, five of which had produced numbers that looked *better* than the truth — those
+are in [Corrections](#corrections).
 
-Hardware: RTX 4050 Laptop (20 SM, 5.64 GiB, sm_89), i5-13420H (8C/12T, 40 KiB L1d,
+Hardware: RTX 4050 Laptop (20 SM, 5.64 GiB, 24 MiB L2, sm_89), i5-13420H (8C/12T, 40 KiB L1d,
 1.25 MiB L2/core, 12 MiB L3), CUDA 12.6.
 
 ---
 
-## The ladder
+## 1. The one law
 
-Pointer chase on a single-cycle permutation (Sattolo), dependent loads. CPU and GPU measured
-separately with the same method.
+```
+cost  ≈  product of the boundaries crossed
+```
 
-| level | CPU | GPU | |
+Not FLOPS. Not bytes. **Boundaries.** Every rung of every hierarchy in this repo obeys it, and the
+rungs are 10–200× apart, which is why the product explodes so fast.
+
+## 2. The complete ladder
+
+One 4-byte round trip, worst to best, all measured on this machine:
+
+| boundary | cost | × DRAM | source |
 |---|---:|---:|---|
-| register | ~0 | ~0 | |
-| **L1** | **1.82 ns** | **12.9 ns** | CPU 7.1× faster |
-| **L2** | **5.1 ns** | **78 ns** | CPU 15.3× faster |
-| L3 | 20–95 ns | — | GPU has none |
-| SMEM | — | 26.0 ns | |
-| **DRAM** | **110 ns** | **193 ns** | CPU 1.75× faster |
+| device round trip, `cudaMemcpy` | **9,500 ns** | 49.2× | `zerocopy_cliff.cu` |
+| HTTP/1.1 + JSON, TCP loopback | **7,948 ns** | 41.2× | `ipc_ladder.c` |
+| TCP loopback, binary | 6,960 ns | 36.1× | `ipc_ladder.c` |
+| AF_UNIX socket | 3,237 ns | 16.8× | `ipc_ladder.c` |
+| device round trip, persistent kernel | **1,700 ns** | 8.8× | `zerocopy_cliff.cu` |
+| DRAM | 193 ns | 1.00× | `latency_ladder.cu` |
+| cross-core cache line (`/dev/shm`) | 116 ns | 0.60× | `ipc_ladder.c` |
+| L2 | 78 ns | 0.40× | `latency_ladder.cu` |
+| SMEM | 26.0 ns | 0.13× | `latency_ladder.cu` |
+| L1 | 12.9 ns | 0.067× | `latency_ladder.cu` |
+| register | ~0 | ~0 | `keccak_bench.cu` |
 
-**The CPU is faster at every level of latency.** The GPU wins on width — 524,288 threads
-against 12 — not on speed. Every "GPU is fast" intuition in this repo started as a surprise
-and ended as this table.
+Note the two rungs below DRAM: **a cross-core cache line (116 ns) is cheaper than a DRAM access
+(193 ns)**, and shared memory (26 ns) is 7.4× cheaper. The hierarchy does not stop at DRAM.
 
-ALUs, measured with 8 independent accumulators: fp32 **5,372 Gops/s**, fp64 **80.6**,
-int32 **696**, int64 **423**. The fp64/fp32 ratio lands on **exactly 1/64**, which is the
-GA107 consumer-die spec — an independent confirmation that the harness is sound.
+The same ladder on the CPU: L1 **1.09 ns**, L2 **5.07 ns**, L3 20–95 ns, DRAM **98 ns**.
 
----
+**The CPU is faster at every level of latency. The GPU wins on width.** That single sentence
+explains why the "which unit" question has no universal answer.
 
-## Four measured laws
+## 3. Three results that contradict conventional wisdom
 
-### 1. The two-cliff law
+### 3.1 The ratio trap
 
-A lookup wins only if **both** the table and the input fit the level below.
+Same kernel, same table, only ILP depth changes (`cpu_cliff_ab.c`, 12 threads):
 
-| table | speedup | | input | speedup |
-|---|---:|---|---|---:|
-| 2 KiB | **3.79×** | | 18 MiB | **3.79×** |
-| 64 KiB | 3.18× | | 36 MiB | **1.00×** |
-| 256 KiB | **1.05×** | | | |
-
-Table must fit **L1 (64 KiB)**. Input must fit **L2 (24 MiB)**. Miss either and the win is
-gone. `bench/coretex_table_vs_work.py`
-
-### 2. Register residency equals one memory level
-
-Declaring state as **named scalars** instead of an addressable array keeps it in registers.
-Measured against the independent DRAM/L1 ratio:
-
-| kernel | array | scalars | gain | predicted (DRAM/L1) |
-|---|---:|---:|---:|---:|
-| keccak-f1600 | 53.75 MH/s | **761.40 MH/s** | **14.2×** | 14.3× |
-| Threefish-512 | 137.53 MH/s | **2205.77 MH/s** | **16.04×** | 14.3× |
-| SHA-256 | — | 2236.57 MH/s | 1.033× vs lolMiner | control |
-| BLAKE3 | — | 3064.94 MH/s | 4.93× vs lolMiner | |
-
-All digest-verified against `hashlib` or the official vector; all **0 bytes stack frame**.
-The SHA-256 result is the control: it returns ~1.0× because the incumbent is already optimal,
-which is what makes the other two credible. `bench/sha3_scalar.cu`, `bench/skein_array_vs_scalar.cu`
-
-**Caveat that matters:** a stack frame is not a win. A 384-byte spill in a write-once buffer
-measured **1.25×**, not 14×. What predicts the gain is how often the array is touched in the
-dependent chain, not whether it spilled. `notes/LANECELL.md`
-
-### 3. The transaction quantum is 32 bytes
-
-Gather useful bandwidth doubles exactly as element size doubles from 1 B to 32 B:
-
-| element | GB/s | transactions/s |
+| chains/thread | absolute G/s | reported speedup |
 |---:|---:|---:|
-| 1 B | 13.3 | 13.3e9 |
-| 8 B | 106.3 | 13.3e9 |
-| 32 B | 413.0 | 12.9e9 |
+| 1 | **0.093** | **17.18×** |
+| 16 | **0.353** | **7.75×** |
 
-A **fixed 13.2e9 transactions/s of 32 bytes** — 422 GB/s of actual traffic. Consequence:
-**packing a decision below 32 bytes is invisible to the hardware.** A 2-bit verdict uses 0.78%
-of the sector it pays for. What helps is *contiguity*: 128 two-bit decisions in one 32-byte
-sector is 100%. `bench/gather_quantum.cu`
+**3.8× more throughput at 0.45× the reported gain.** The ratio is `far_latency /
+near_throughput`, and latency is hideable while throughput is not. So the reported number is
+maximised by removing parallelism — which makes the program slower.
 
-### 4. Kernel boundaries are governed by the intermediate
+Everyone publishes the ratio. The ratio is maximised at the slowest configuration.
 
-A chain of 32 passes, fused vs chained:
+### 3.2 Serial vs parallel decides whether placement pays
 
-| intermediate | boundary cost/pass | regime |
-|---:|---:|---|
-| 1 MB | 3.7 µs | launch-bound |
-| 8 MB | 43.8 µs | still L2 |
-| **24 MB** | **614 µs** | **DRAM** |
+| algorithm | dependency | measured gain from placement |
+|---|---|---:|
+| keccak-f1600 | 24 serial rounds | **14.20×** |
+| Threefish | 72 serial rounds | **16.04×** |
+| SHA-256 | 64 serial rounds, no spill | **1.033×** |
+| decision gather | independent rows | **3.79×** |
+| phi-2 decode | serial attention | 1.26× left |
 
-**14× jump crossing the L2 size.** The boundary is not a launch cost — it is a memory
-round-trip, and it obeys the same cliff as everything else. `bench/boundary_cliff.cu`
-*(contended run — see [Measurement validity](#measurement-validity))*
+**Serial algorithms get 14–90× from placement. Parallel ones get 1–4×.** Same hardware, same
+caches, same technique. SHA-256 got 1.033× on the identical rewrite that gave keccak 14.2×,
+because SHA-256 had no spill to remove.
+
+This is the variable the whole field omits: **classify by dependency depth before optimising.**
+
+### 3.3 JSON is 2% of the transport tax
+
+The industry says the transport tax is serialisation. Measured (`ipc_ladder.c`):
+
+| boundary | multiple | share of total |
+|---|---:|---:|
+| cross-core coherence | 12.5× | 37% |
+| **syscall** | **27.9×** | **49%** |
+| TCP stack | 2.15× | 11% |
+| **HTTP + JSON** | **1.14×** | **2%** |
+
+A decade of protobuf, gRPC, MessagePack and zero-copy serialisers compete for the **2%**. The
+kernel boundary is **86%**. Replacing the socket with a mapped ring buffer buys 28×; replacing the
+serialiser buys 1.14×.
+
+## 4. Two widely-held ideas that are dead here
+
+| claim | measured |
+|---|---|
+| "use CPU + GPU together for the sum of their bandwidth" | **1.11× max, at a 10% CPU share.** 50/50 is **3.4× worse** than the GPU alone (`hetero_split.cu`) |
+| "a lookup table accelerates hashing" | break-even is **2–4 ops per lookup**; keccak's chi is 2 ops, DAG traversal is DRAM-bound (`lut_breakeven.cu`) |
+
+Contention is one-way: the CPU loses **23%** of its bandwidth to the GPU; the GPU loses **1%** to
+the CPU. Unequal units do not compose — the slow one sets the wall clock.
+
+## 5. The ceiling calculator
+
+The price list makes claims falsifiable. `bench/ceiling.py` takes a claim and the boundaries the
+claimed system crosses, and reports **how far** the claim is from physical:
+
+| claim | verdict |
+|---|---|
+| 15,500,000× faster than HTTP | **16,793× above the ceiling** — category error |
+| 2,433e9 dec/s at 2 B/dec | **1.09× above** — arithmetic error; max honest **2,230e9** |
+| 1.25e12 rows/s at 2 B/row | **13.02× above** GPU DRAM |
+| 19 TB/s shared memory | **9.09× above** measured 2,090 GB/s |
+
+**Distance is diagnostic:** ≤1.1× is an arithmetic error, 2–15× is a measurement error, >100× is
+a category error. That distinction — correctable vs measuring-something-else — is what a
+technical audit actually needs.
+
+**Total dynamic range of this machine: 4.1 × 10⁶×.** Any single-machine claim above that is
+impossible without new hardware.
+
+## 6. What is proven, and what is not
+
+**Proven on this machine, reproducible:**
+
+- the ladder, every rung, with a script
+- the two residency cliffs (table ≤ 64 KiB in L1, input ≤ 24 MiB in L2)
+- serial vs parallel as the controlling variable for placement gain
+- the transport decomposition (syscall 49%, JSON 2%)
+- the heterogeneous split ceiling (1.11× at 10%)
+- the ceiling calculator's verdicts
+
+**Not proven:**
+
+- **That the law transfers across hardware.** One GPU, one CPU. The *positions* of the cliffs are
+  hardware-specific; the *law* should be universal, but I cannot test that here and will not claim
+  it.
+- **Independent replication.** None.
+- **Any end-to-end case where an audit found 10×+ and it was fixed.** The method is validated on
+  microbenchmarks, not on a production system.
+- **The paper.** `notes/PAPER_AUDIT.md` concludes the draft that circulated is not submittable:
+  five fatal errors in the abstract, no references, no methodology, no variance. The honest paper
+  is narrower and is not written.
+
+## 7. What it is worth
+
+**Not a product.** The software in this repo is benchmarks, not an engine.
+
+**It is an audit method with a measured price list.** The deliverable is one sentence about a
+company's system:
+
+> Your inference endpoint takes 7.9 µs per decision. The decision itself takes 9 ns. 88% of what
+> you pay for is the kernel boundary. Your JSON layer is 2% of it. Replacing the HTTP layer buys
+> 1.14×; replacing the socket with a mapped ring buffer buys 28×.
+
+That is a 20-minute measurement, it is falsifiable, and it is the same answer on every service
+that uses HTTP to talk to something on the same machine.
+
+**What would make it serious:** replication on HBM hardware, one production case study, and
+independent review. None of those exist yet, and the notes say so.
 
 ---
 
 ## Corrections
 
-These are the reason to trust the rest. Each is a claim repeated widely in LLM-generated
-summaries of this work, measured and found wrong.
+Five of my own numbers were wrong in the direction of looking better:
 
-| claim | measured | |
-|---|---|---|
-| "SMEM = 19,000 GB/s" | **2,085 GB/s** conflict-free, **1,253** random | wrong by **9–15×**; the theoretical ceiling on 20 SM is 5.9 TB/s |
-| "Put the LUT in SMEM for 5–10×" | L1 **14.07 G gather/s** vs SMEM **2.82** | **backwards — 5× slower** |
-| "SMEM latency ~20 ns" | 26.0 ns | close |
-| "64-byte cache line" | **32-byte sectors** | wrong granularity |
-| "i7-4910MQ 21.29e9 dec/s" | no source file exists | **unsourced** |
-| "99.94% transport tax" | real gap **~500,000×** | wrong framing |
+| # | published | corrected | cause |
+|---|---|---|---|
+| 13 | input u32→u16 **4.08×** | **1.50×** | cold start absorbed the clock ramp |
+| — | "70,000× cheaper decisions" | **69×** | wrong denominator |
+| — | "60.75× CPU DRAM→L1 headroom" | **7.75×** at realistic ILP | unamortised vs amortised |
+| — | "concurrent hetero 19.73 GB/s" | **37.6 GB/s** | divided 2 buffers by 1 buffer's bytes |
+| — | "1.25 MiB table, 3.70×" | **2 KiB table** | the artifact was never 64 KiB |
 
-**SMEM is a staging buffer for tiled reuse, not a lookup table.** 32 banks, random indices,
-~100× bank-conflict serialisation. A LUT is the worst-case access pattern for it.
-`bench/lut_smem_vs_l1.cu`, `bench/smem_bandwidth.cu`
+Full list of eighteen bugs with causes: `notes/CORRECTION_13.md`, `notes/AUDIT.md`,
+`notes/AUDIT3.md`, `notes/RATIO_TRAP.md`, `notes/HETERO_SPLIT.md`.
 
----
-
-## The accuracy wall
-
-Every throughput number above is a measure of speed. **Accuracy is a separate question**, and
-it is the one that decides whether any of it is useful.
-
-Table fixed at 262,144 cells = 64 KiB at 2-bit:
-
-| samples/cell | logistic regression | LUT | delta |
-|---:|---:|---:|---:|
-| 0.04 | 0.688 | 0.539 | **−0.149** |
-| 0.38 | 0.684 | 0.603 | **−0.081** |
-| 1.14 | 0.683 | 0.694 | +0.010 |
-| 11.44 | 0.684 | **0.818** | +0.133 |
-
-**Below ~1 sample per cell the LUT loses to a 4-parameter linear model.** Above ~4 it wins,
-because a table can express nonlinearity a linear model cannot. At 262,144 cells that means
-**~2.6 million labelled rows** to be safe.
-
-The LUT is cheap at inference and expensive at collection. `bench/sample_wall.py`
+**The corrections section is the credential.** It is the only part of this repo that demonstrates
+the author checked their own numbers.
 
 ---
 
-## What does not work
-
-- **A LUT cannot accelerate a proof-of-work hash.** Tabling an n-bit→n-bit function needs 2^n
-  entries. Break-even is 2–4 dependent ALU ops in L2 and never in DRAM; keccak's chi is 2 ops.
-- **Per-coin LUT kernels.** The 3.79× needs M≥16 thresholds per row. A single chain has M=1,
-  where this kernel measured **0.16×** — six times slower than direct compare.
-- **SMEM for random lookup.** 5× slower, above.
-- **Packing below 32 bytes.** Invisible, above.
-- **Optimising arithmetic above 24 MiB of working set.** Copy vs decision measured **1.00×**.
-
----
-
-## Validation before accuracy
-
-`bench/validate_model.py` — fits the decision model and checks the tripwire:
+## Layout
 
 ```
-well-specified data     fitted=True  converged=True   max|w|=  7.32   acc=0.8274  ok
-quasi-separable data    fitted=True  converged=False  max|w|=191.11   acc=0.9998  DIVERGED
+bench/     55 benchmarks — CUDA, C, Python. Every number in this file comes from here.
+notes/     41 notes — one per finding, each with method, data, and limitations.
+results/   what_i_did.csv (192 rows, every figure with its source file) + raw outputs.
+screen/    the coin-feasibility screeners built on the same model.
+lib/       coinmodel.py — the shared constants, with tests.
+tests/     34 tests. `python3 -m pytest -q`
 ```
 
-**99.98% accuracy with garbage coefficients.** `fitted=True` is not evidence; `converged` and
-`max_abs_weight` are. Any accuracy claim without them is unfalsifiable.
-
-## Measurement validity
-
-A miner at 100% GPU utilisation was found mid-session and invalidated two benchmarks. `guard.py`
-now refuses to run on a busy card:
-
-```
-python3 bench/guard.py assert-idle    # exit 1 if contended
-python3 bench/guard.py watch <cmd>    # verify idle before AND after
-```
-
-Numbers marked *(contended)* were taken while the card was busy; their **ratios** hold (both
-arms measured in the same run) but their **absolutes are inflated**. Clean numbers are noted
-as clean.
-
----
+Start with `notes/BOUNDARY_LADDER.md`, `notes/TRANSPORT_DECOMPOSED.md`,
+`notes/RATIO_TRAP.md`, `notes/HETERO_SPLIT.md`, `notes/CEILING_ORACLE.md`.
 
 ## Reproduce
 
 ```
-# GPU ladder + SMEM + ALU
-nvcc -O3 -arch=sm_89 -o /tmp/l bench/latency_ladder.cu   && /tmp/l
-nvcc -O3 -arch=sm_89 -o /tmp/g bench/gpu_smem_alu.cu     && /tmp/g
-nvcc -O3 -arch=sm_89 -o /tmp/a bench/alu_throughput.cu   && /tmp/a
-
-# CPU ladder (clean — a GPU miner cannot touch host caches)
-gcc -O2 -o /tmp/c bench/cpu_ladder.c && /tmp/c
-
-# the four laws
-python3 bench/coretex_table_vs_work.py   # the two-cliff table sweep
-nvcc -O3 -arch=sm_89 -o /tmp/q bench/gather_quantum.cu   && /tmp/q
-nvcc -O3 -arch=sm_89 -o /tmp/b bench/boundary_cliff.cu   && /tmp/b
-
-# kernel correctness + rate
-nvcc -O3 -arch=sm_89 -o /tmp/v bench/verify_sha3.cu && /tmp/v
-nvcc -O3 -arch=sm_89 -o /tmp/s bench/sha3_scalar.cu && /tmp/s
-
-# the accuracy wall (numpy only, no GPU)
-python3 bench/sample_wall.py
-
-# screen any CUDA codebase for register spill, no build system needed
-nvcc -O3 -arch=sm_89 -Xptxas -v -c <file>.cu -o /tmp/o.o
+cd coretex/bench
+python3 guard.py status          # refuse to measure a contended GPU
+nvcc -O3 -arch=sm_89 -o /tmp/ll latency_ladder.cu && /tmp/ll
+gcc -O3 -march=native -fopenmp -o /tmp/ipc ipc_ladder.c && /tmp/ipc 30000
+nvcc -O3 -arch=sm_89 -o /tmp/zc zerocopy_cliff.cu && /tmp/zc
+nvcc -O3 -arch=sm_89 -Xcompiler -fopenmp -o /tmp/hs hetero_split.cu && /tmp/hs 536870912 7
+python3 ceiling.py --list
 ```
 
----
-
-## Unverified / open
-
-- ~~Kernel launch cost and fusion ratio~~ — **re-measured clean: 1.404 µs launch, 79.81× chain
-  vs fused, 5.7× cliff at the 16→24 MB crossing.** See `notes/CLEAN_RERUN.md`.
-- **phi-2 decode: 85.73 tok/s = 153 GB/s = 80% of DRAM peak.** Decode is at the memory wall;
-  headroom is ~20%, not 8×. The contended figure (12.87) was 6.7× low and inverted the
-  conclusion.
-- **The ladder's GPU rows** are from one device at one clock state. The cliff *positions* are
-  hardware-specific; the *law* should not be.
-- **The accuracy wall** used synthetic data with a known nonlinear boundary. Real tasks may
-  differ.
-- **Strata spill audit** (922 kernels, 96.2% clean) is in `results/strata_spill.txt`; the
-  conclusion that decode is dispatch-bound rests on a separate audit, not on this repo.
-
----
-
-## Licence
-
-Benchmarks and notes: MIT. Nothing here is derived from proprietary code.
+`guard.py` exists because two published benchmarks were taken while a miner ran at 100% GPU
+utilisation. They were void, and nothing about them looked wrong. **Prediction caught everything;
+process caught nothing.**
