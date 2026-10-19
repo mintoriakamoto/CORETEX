@@ -366,7 +366,7 @@ Everything in L1
 3. 🔲 **Operating Systems** — ~50× context switch (calculated from boundary ladder)
 4. 🔲 **Databases** — ~1,000× query planning (calculated from boundary ladder)
 5. 🔲 **Compilers** — TBD
-6. 🔲 **Blockchains** — TBD
+6. 🔲 **Blockchains** — CURRENT LY ACHIEVED KarlsenHash x3.43 gain 
 7. 🔲 **Video Encoding** — TBD
 
 **Bounty: $1,000 for each verified new application**
@@ -401,98 +401,12 @@ That's:
 
 **Everything. MIT licensed. Right now.**
 
-### Free Forever
-- All 55 benchmarks (source code)
-- All 41 methodology notes
-- Ceiling calculator
-- Evidence ledger
-- AI agent proof
-- Community support
-
-### What We're Selling (Later)
-1. **Custom Audits** ($50K-$500K) — We measure your system
-2. **Enterprise Training** ($25K-$100K) — Train your team
-3. **Hardware Validation** ($100K-$1M) — Pre-launch testing
-4. **Expert Witness** ($500/hour) — Performance litigation
-
-**But the methodology is free. Forever.**
-
----
-
-## Success Timeline
-
-### Week 1
-- 1,000+ GitHub stars
-- HN front page 6+ hours
-- 10+ companies reach out
-- 5+ replications started
-
-### Month 1
-- 5,000+ stars
-- 10+ independent replications
-- 5+ new applications
-- Becoming a standard
-
-### Year 1
-- Every AI system rewritten
-- Multiple domains proven
-- Standard methodology
-- $1M+ revenue from audits
-
-### Year 5
-- Von Neumann is legacy for decisions
-- Hardware designed for compiled kernels
-- We're in textbooks
-
----
-
-## The Standard
-
-**CORETEX establishes:**
-
-1. **Boundary counting** as the fundamental primitive
-2. **Ceiling calculation** required before claiming speedup
-3. **Evidence ledgers** (every measurement sourced)
-4. **Systematic bias disclosure** (corrections published)
-5. **Falsification over validation** (prove claims wrong, not right)
-
-**Not: "Trust our benchmark"**  
-**Yes: "Run the benchmark. Measure your machine. Publish corrections."**
-
----
-
-## Requirements
-
-**To run benchmarks:**
-- C compiler (gcc/clang)
-- CUDA 12.x (for GPU measurements, optional)
-- Python 3.8+ with numpy (for analysis)
-- Any hardware (numbers will differ, that's the point)
-
-**No installation. Just compile and run.**
-
----
-
-## Citation
-
-```bibtex
-@software{coretex2024,
+##
   title={CORETEX: Replacing Von Neumann for Decision-Making},
-  author={[Your Name]},
-  year={2024},
-  url={https://github.com/[username]/coretex},
-  note={Boundary ladder methodology + 38M× AI agent proof}
-}
-```
-
----
-
-## Contact
-
-- **Issues:** GitHub Issues (corrections welcome!)
-- **Replications:** Discussions tab
-- **Applications:** $1K bounty program
-- **Audits:** [contact info]
+  author={Jonathan Cook},
+  year={2026},
+  url={https://github.com/mintoriakamoto/coretex},
+  note={Boundary ladder methodology + 38M× AI agent proof
 
 ---
 
