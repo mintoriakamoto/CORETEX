@@ -39,6 +39,19 @@ integer    : Z = 1270·z = −1143 + 40t − 32r           (1270·4/127 = 40, 12
 
 **This repo's container** (4-core cloud Xeon @ 2.1 GHz, 2026-10-19): 9.37e9 /s, 28.1 GB/s, 0/65,536.
 
+**CPU suite on this repo's container** (4 vCPU Intel Xeon @ 2.1 GHz, AVX-512, 2026-10-19, `bench/dec_cpu_suite.c`, `bench/dec_cpu_int16.c`, n = 4e8, best of 7):
+
+| threads | copy (3 B) | decide u8 out | decide ÷ copy |
+|---|---|---|---|
+| 1 | 4.42e9 | 2.81e9 | 1.57× |
+| 2 | 8.76e9 | 5.44e9 | 1.61× |
+| 4 | 16.39e9 | 10.46e9 | 1.57× |
+| 4, int16 lanes, 512-bit vectors | 17.1e9 | **12.37e9** (37 GB/s) | **1.39×** |
+
+All variants: 0 / 65,536 mismatches. The reduced form `5t − 4r ≥ 143` (the threshold divided by 8) is also exact but no faster.
+
+**Finding:** the "decision = copy (1.00×)" result holds on the GPUs but **not on a 4-vCPU part.** Throughput scales linearly with threads, so this box is compute-limited before it hits its bandwidth wall. Expect the CPU ratio to approach 1.00× only on core counts high enough to saturate DRAM (the Ryzen 9950X at 53e9 is ~59% of peak bus).
+
 **Historical multi-model kernels** (V100): multimodel 991.2e9 /s, zspace 546–586e9. **Units warning:** these count *decisions* at M models per row, not rows. In rows/s, V100 M=32 is ≈31.0e9. Never compare a multi-model decisions/s number with a single-model one.
 
 ## 3. Why it's that fast: it's a copy

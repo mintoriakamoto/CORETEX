@@ -13,7 +13,7 @@
 | Fleet best (CMP 170HX, Triton, integer) | **522.23e9 decisions/s** |
 | Best CPU (Ryzen 9950X, AVX-512) | **53.27e9 decisions/s** |
 | Correctness | **0 / 65,536** states mismatched vs the float spec, on every device, plus a proof (below) |
-| Kernel cost vs a plain memory copy | **1.00×–1.02×**: the arithmetic is free, every kernel is bus-bound |
+| Kernel cost vs a plain memory copy | **1.00×–1.02× on all 5 GPUs** (bus-bound); 1.39× on a 4-vCPU Xeon (compute-bound) |
 | Same decision via LLM call | 64 /s → the compiled kernel is **8.16e9×** that rate |
 | Same decision via HTTP+JSON | 640 /s; binary endpoint 504e6 /s (786× the JSON batch path) |
 
