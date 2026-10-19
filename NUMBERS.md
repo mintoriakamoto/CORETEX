@@ -97,6 +97,19 @@ GPU L1 12.9 ns · L2 78 ns · DRAM 193 ns. CPU L1 1.82 ns. These are **access la
 
 ---
 
+## 5b. GPU: DRAM vs SMEM vs ALU (prediction, run `bench/gpu_ballot_ceiling.cu`)
+
+- **SMEM doesn't help this kernel.** It has no table to hold. Your notes measure SMEM at 26 ns and 2.8 G/s for lookups, 5× slower than L1 (`notes/SMEM_VS_L1.md`). Reusing inputs staged in SMEM means re-deciding the same states, which is exactly the "different program" trap in `notes/IRREDUCIBLE.md`.
+- **The ALU is the real ceiling.** One decision costs about 8–12 integer instructions: two field extracts, one or two multiply-adds, two compares, an AND, the warp vote, and loop overhead (not yet counted from compiled code). Estimated against each card's INT32 issue rate:
+
+| card | measured DRAM rate | est. INT32 issue | est. ALU ceiling | headroom |
+|---|---|---|---|---|
+| Tesla V100 | 381e9 | ~7.8e12 ops/s | ~0.65–1.0e12 | ~1.7–2.6× |
+| RTX 3060 | 164e9 | ~3.2e12 | ~0.27–0.40e12 | ~1.6–2.4× |
+| CMP 170HX | 522e9 | unknown (mining SKU, may be capped) | ? | measure |
+
+**Implication (hypothesis):** the fleet's DRAM numbers already sit within ~2× of the ALU ceiling. Fusing alone buys roughly 2×, not orders of magnitude. Going further means cutting instructions per decision: compute two 16-bit decisions per 32-bit register (`__vcmpges2`-style packed math), or precompute `5t − 4r` in the producer. Run the .cu on V100 and 3060 to replace these estimates.
+
 ## 6. Retracted — do not use
 
 | claim | why it's wrong |
