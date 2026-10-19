@@ -1,5 +1,9 @@
 # Heterogeneous compute is worth 1.11×, and only at a 10% CPU share
 
+> **Status: rule, not law.** Everything below is measured on one RTX 4050 + i5-13420H. "Law"
+> here means "behaviour measured on this box". Three reasons it does not qualify as a law are in
+> `notes/PREDICTIVE_LAW.md`; the price-list correction is in `notes/RATIO_TRAP.md`.
+
 ## The premise nobody measures
 
 "Use the CPU and the GPU together." It is in every heterogeneous-computing paper and every

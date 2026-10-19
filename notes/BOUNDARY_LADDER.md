@@ -1,5 +1,9 @@
 # The complete ladder: cost is the product of the boundaries crossed
 
+> **Status: rule, not law.** Everything below is measured on one RTX 4050 + i5-13420H. "Law"
+> here means "behaviour measured on this box". Three reasons it does not qualify as a law are in
+> `notes/PREDICTIVE_LAW.md`; the price-list correction is in `notes/RATIO_TRAP.md`.
+
 ## The rung that was missing
 
 `THE_LADDER.md` stops at DRAM: register ~0, L1 12.9 ns, L2 78 ns, DRAM 193 ns. Every one of those

@@ -1,5 +1,9 @@
 # The complete ladder: every level, both processors
 
+> **Status: rule, not law.** Everything below is measured on one RTX 4050 + i5-13420H. "Law"
+> here means "behaviour measured on this box". Three reasons it does not qualify as a law are in
+> `notes/PREDICTIVE_LAW.md`; the price-list correction is in `notes/RATIO_TRAP.md`.
+
 Everything measured. GPU numbers from a **contended** card (miner at 100%) — shapes and
 ratios hold, absolutes are inflated. CPU numbers are **clean** (a GPU miner cannot touch
 the host cache).

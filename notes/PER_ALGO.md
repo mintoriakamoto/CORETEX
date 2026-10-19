@@ -9,8 +9,8 @@ algorithm's own hot loop, and every number is verified for correctness first.
 
 | implementation | stack | regs | rate | verified? |
 |---|---:|---:|---:|:--:|
-| array state, rounds rolled | 200 B | 78 | 53.75 MH/s | yes |
-| array state, rounds unrolled | 200 B | 74 | 76.80 MH/s | yes |
+| array state, rounds rolled, **runtime index** | 200 B | 78 | 53.75 MH/s | yes |
+| array state, rounds unrolled, **runtime index** | 200 B | 74 | 76.80 MH/s | yes |
 | **25 named scalars, unrolled** | **0 B** | **111** | **761.40 MH/s** | **yes** |
 | lolMiner 1.98a, Sha3x | — | — | 256.58 MH/s | vendor |
 
@@ -33,12 +33,42 @@ Same algorithm, same silicon, same card. `nvcc -Xptxas -v`:
 | array `uint64_t s[25]` | **200 bytes** — exactly 25 x 8, the state on the stack |
 | 25 named `uint64_t` scalars | **0 bytes** |
 
-A named scalar cannot be indexed, so nvcc has no addressable object to spill. The
-array form is *addressable*, so ptxas puts it in local memory and every round does
-25 local loads and stores.
+### CORRECTION — the cause is the runtime index, not the declaration
 
-**761.40 / 53.75 = 14.2x from a change of declaration style.** Not a better algorithm —
-a better memory class.
+This section originally said "the array form is addressable, so ptxas puts it in local
+memory." **That is wrong**, and `bench/keccak_chain.cu` disproves it: a local
+`uint64_t s[25]` indexed with *compile-time constants* gets **0 bytes stack frame** and is
+scalarised into registers by ptxas. No array, no spill.
+
+What actually forced local memory is one line in this implementation:
+
+```cuda
+int j = PI[i];  bc[0] = s[j];  s[j] = ROTL64(t, RHO[i]);   // runtime index
+```
+
+The permutation was written with `PI[24]`/`RHO[24]` lookup tables, so the state is indexed
+by a value read from constant memory at run time. The compiler cannot assign a register to
+`s[j]` when `j` is unknown, so all 25 words go to local memory. **That** is the 200-byte
+frame — not the declaration.
+
+| formulation | stack frame | rate |
+|---|---:|---:|
+| `s[25]`, **runtime** index via `PI[]`/`RHO[]` | **200 B** | 53.75 MH/s |
+| `s[25]`, **compile-time** index (unrolled) | **0 B** | 1,928.66 MH/s |
+| 25 named scalars | 0 B | **3,583.06 MH/s** |
+
+So the 14.2× decomposes into two separate penalties:
+
+| state | penalty |
+|---|---:|
+| local memory (runtime-indexed) | **14.2×** |
+| registers, fixed `s[0..24]` mapping | **1.86×** |
+
+**The actionable rule is not "use scalars."** It is: *unroll the index arithmetic so every
+index is a compile-time constant, then check `nvcc -Xptxas -v` for a non-zero stack frame.*
+If it reads `0 bytes`, you are already resident and rewriting to scalars buys 1.86×, not 14×.
+
+Full analysis: `notes/STACK_FRAME_IS_THE_SIGNAL.md`.
 
 ### Two bugs I hit, and why correctness ran before the speed claim
 
