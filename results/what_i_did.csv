@@ -196,3 +196,11 @@ STACK FRAME,keccak chain depth 8 gain,2.77,x,derived,penalty compounds,bench/kec
 STACK FRAME,sha3_bench stack frame,200,B,runtime-indexed PI/RHO,the 14.2x case,bench/sha3_bench.cu,measured
 STACK FRAME,sha3_scalar stack frame,0,B,named scalars 111 regs,,bench/sha3_scalar.cu,measured
 STACK FRAME,array penalty when resident,1.86,x,0B stack,register shuffling not memory,notes/STACK_FRAME_IS_THE_SIGNAL.md,measured
+X11 SCREEN,components screened,11,of 11,gcc -fstack-usage,all have addressable state,bench/stackscreen.sh,measured
+X11 SCREEN,shavite frame,2048,B,largest,28.1% of total,bench/stackscreen.sh,measured
+X11 SCREEN,simd frame,1248,B,2nd,,bench/stackscreen.sh,measured
+X11 SCREEN,blake frame,1088,B,3rd,,bench/stackscreen.sh,measured
+X11 SCREEN,groestl frame,800,B,4th,,bench/stackscreen.sh,measured
+X11 SCREEN,total X11 stack,7296,B,11 components,100%,bench/stackscreen.sh,measured
+X11 SCREEN,top-3 share,60.1,%,4384/7296,3 of 11 carry 60%,notes/X11_SCREEN_ALL_ELEVEN.md,derived
+X11 SCREEN,top-4 share,71.1,%,5184/7296,,notes/X11_SCREEN_ALL_ELEVEN.md,derived
