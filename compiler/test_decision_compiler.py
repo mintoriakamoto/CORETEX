@@ -1,3 +1,6 @@
+# Copyright © 2026 Jonathan Cook. All rights reserved.
+# CORETEX Decision Compiler - Patent Pending
+
 """Unit tests for decision compiler and GPU kernel.
 
 Tests cover:

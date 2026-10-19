@@ -1,3 +1,7 @@
+# Copyright © 2026 Jonathan Cook. All rights reserved.
+# CORETEX Decision Compiler - Patent Pending
+# First Published: October 19, 2026
+
 # Sales Strategy
 
 **Go-to-Market for Deterministic Medical AI | October 2026**

@@ -1,3 +1,6 @@
+# Copyright © 2026 Jonathan Cook. All rights reserved.
+# CORETEX Decision Compiler - Patent Pending
+
 """Production Decision Compiler with GPU acceleration and REST API.
 
 Core modules:

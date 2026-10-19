@@ -1,3 +1,6 @@
+# Copyright © 2026 Jonathan Cook. All rights reserved.
+# CORETEX Decision Compiler - Patent Pending
+
 """Benchmark harness for decision compiler.
 
 Measures:

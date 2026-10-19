@@ -1,3 +1,6 @@
+# Copyright © 2026 Jonathan Cook. All rights reserved.
+# CORETEX Decision Compiler - Patent Pending
+
 """DecisionCompiler: Feature selection, boundary derivation, LUT enumeration, packing.
 
 Converts domain knowledge into compiled decision kernels optimized for L1 cache residency.

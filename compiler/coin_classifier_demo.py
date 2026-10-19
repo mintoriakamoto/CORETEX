@@ -1,3 +1,6 @@
+# Copyright © 2026 Jonathan Cook. All rights reserved.
+# CORETEX Decision Compiler - Patent Pending
+
 """Coin classifier demo: 1,358 coins classification using decision compiler.
 
 This is the first production application of the decision compiler system.

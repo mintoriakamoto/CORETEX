@@ -1,3 +1,6 @@
+# Copyright © 2026 Jonathan Cook. All rights reserved.
+# CORETEX Decision Compiler - Patent Pending
+
 """Flask REST API for decision compiler deployment.
 
 Provides HTTP endpoints for:

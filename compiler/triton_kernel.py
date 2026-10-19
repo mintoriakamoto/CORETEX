@@ -1,3 +1,6 @@
+# Copyright © 2026 Jonathan Cook. All rights reserved.
+# CORETEX Decision Compiler - Patent Pending
+
 """Triton CUDA kernel for GPU-accelerated decision evaluation.
 
 Implements high-performance decision boundary evaluation with:

@@ -1,3 +1,7 @@
+# Copyright © 2026 Jonathan Cook. All rights reserved.
+# CORETEX Decision Compiler - Patent Pending
+# First Published: October 19, 2026
+
 # CORETEX: Deterministic AI for High-Stakes Decisions
 
 **Strategic Business Plan | October 2026**
