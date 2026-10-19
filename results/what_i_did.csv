@@ -190,3 +190,9 @@ CEILING ORACLE,15.5M x claim vs ceiling,16793,x above,bench/ceiling.py,category 
 CEILING ORACLE,2433e9 dec/s vs L2 ceiling,1.09,x above,max honest 2230e9,arithmetic error,bench/ceiling.py,derived
 CEILING ORACLE,1.25e12 rows/s vs DRAM,13.02,x above,2500 GB/s vs 192,measurement error,bench/ceiling.py,derived
 CEILING ORACLE,19 TB/s SMEM vs measured,9.09,x above,19000 vs 2090 GB/s,spec-sheet error,bench/ceiling.py,derived
+STACK FRAME,keccak chain depth 1 array,1928.66e6,H/s,0B stack 70 regs,vs scalars,bench/keccak_chain.cu,measured
+STACK FRAME,keccak chain depth 1 scalars,3583.06e6,H/s,0B stack 72 regs,1.86x over array,bench/keccak_chain.cu,measured
+STACK FRAME,keccak chain depth 8 gain,2.77,x,derived,penalty compounds,bench/keccak_chain.cu,measured
+STACK FRAME,sha3_bench stack frame,200,B,runtime-indexed PI/RHO,the 14.2x case,bench/sha3_bench.cu,measured
+STACK FRAME,sha3_scalar stack frame,0,B,named scalars 111 regs,,bench/sha3_scalar.cu,measured
+STACK FRAME,array penalty when resident,1.86,x,0B stack,register shuffling not memory,notes/STACK_FRAME_IS_THE_SIGNAL.md,measured
