@@ -34,5 +34,5 @@ All publications, code derivatives, or references must include:
 ---
 
 **First Published:** October 19, 2026  
-**Status:** Patent Pending  
+**Status:** No patent application filed yet  
 **Jurisdiction:** United States (and international)

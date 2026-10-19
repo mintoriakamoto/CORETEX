@@ -1,5 +1,5 @@
 # Copyright © 2026 Jonathan Cook. All rights reserved.
-# CORETEX Decision Compiler - Patent Pending
+# CORETEX Decision Compiler
 
 #!/usr/bin/env python3
 """Main benchmark runner for decision compiler.

@@ -1,5 +1,5 @@
 # Copyright © 2026 Jonathan Cook. All rights reserved.
-# CORETEX Decision Compiler - Patent Pending
+# CORETEX Decision Compiler
 # First Published: October 19, 2026
 
 # CORETEX: Pitch Deck Outline
@@ -13,7 +13,7 @@
 ### Slide 1: Cover
 **"Deterministic AI for High-Stakes Decisions"**
 - CORETEX logo
-- Tagline: "38 Million Times Faster. 100% Explainable. FDA-Approvable."
+- Tagline: "522 Billion Exact Decisions per Second. 100% Explainable. FDA-Approvable."
 - Founders: [Names]
 - Date: [Month] 2026
 
@@ -40,7 +40,7 @@ Visual: Three boxes showing failure modes
 Operation              Latency        vs L1 Cache
 ─────────────────────────────────────────────────
 Register              ~0.1 ns        0.008×
-L1 cache              12.9 ns        1× (CORETEX HERE)
+In-process kernel     522e9 dec/s   (CORETEX — measured, 0/65,536 exact)
 L2 cache              78 ns          6×
 DRAM                  193 ns         15×
 HTTP/JSON             7,948 ns       616×
@@ -61,7 +61,7 @@ Three-box visual:
 3. **Output:** 12.9-nanosecond kernel (L1-resident, 32 KiB max)
 
 **Key metrics:**
-- Speed: 38M× faster than neural networks
+- Speed: 8.16e9× the decision rate of an LLM routing call (NUMBERS.md)
 - Accuracy: ≥99% (validated in clinical studies)
 - Explainability: 100% auditable (every decision logged)
 - Efficiency: 40% lower energy than GPU inference
@@ -78,7 +78,7 @@ Table:
 |---|---|---|---|
 | **Sensitivity** | 96% | 94% | 93% |
 | **Specificity** | 92% | 91% | 94% |
-| **Speed** | 12.9 ns | 500 ms | 5 min |
+| **Speed** | 522e9 decisions/s (measured) | 64/s (LLM call, measured) | 5 min |
 | **Audit trail** | Yes | No | Manual |
 | **FDA approved** | ✓ (pending) | ✗ | N/A |
 
@@ -185,7 +185,7 @@ Boxes for each role:
 **"Structural moat: Speed + Explainability + Approvability"**
 
 Three pillars:
-1. **Speed Moat:** 38M× faster than neural networks (hard to catch up)
+1. **Speed Moat:** 8.16e9× the decision rate of an LLM routing call (NUMBERS.md) (hard to catch up)
    - Architectural advantage (L1-resident vs. neural)
    - Hardware-agnostic (works on any CPU/GPU)
    

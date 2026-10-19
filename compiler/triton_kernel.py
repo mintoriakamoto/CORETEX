@@ -1,5 +1,5 @@
 # Copyright © 2026 Jonathan Cook. All rights reserved.
-# CORETEX Decision Compiler - Patent Pending
+# CORETEX Decision Compiler
 
 """Triton CUDA kernel for GPU-accelerated decision evaluation.
 
@@ -286,7 +286,7 @@ class TritonVerification:
 
         is_parity = error_rate < 1e-6  # Allow 1 in 1M error rate
 
-        return is_parity, error_rate
+        return bool(is_parity), float(error_rate)
 
     @staticmethod
     def cross_platform_test(compiler, test_features: np.ndarray,

@@ -1,0 +1,94 @@
+# CORETEX — Measured Numbers (single source of truth)
+
+© 2026 Jonathan Cook. All rights reserved.
+Compiled: 2026-10-19. Fleet measurements logged 2026-10-01 (terminal captures, `~/kerv/RECONCILIATION.md`, `~/kerv/AGENT.md` on nitro).
+
+Every public number must come from this file. If a number isn't here, it hasn't been measured. Don't publish it.
+
+---
+
+## 1. The kernel
+
+A decision is one 16-bit state → approve/deny:
+
+```
+t = bits 0-6, r = bits 7-13, blk = bits 14-15 (flags)
+float spec : z = -0.9 + 4.0·(t/127) − 3.2·(r/127),  approve iff z > 0 and blk == 0
+integer    : Z = 1270·z = −1143 + 40t − 32r           (1270·4/127 = 40, 1270·3.2/127 = 32, exact)
+```
+
+**Why it's exact (proof, not just test):** `40t − 32r` is always even and 1143 is odd, so Z is never 0. The smallest |Z| is 1, which corresponds to |z| = 1/1270 ≈ 7.9e-4, many orders of magnitude above double-precision rounding. The integer sign therefore equals the float sign on every state.
+
+**Why it's exact (test):** all 65,536 states checked against the float reference → **0 / 65,536 mismatches**, on every card and CPU in the fleet. Reproduce: `bench/dec_int_repro.c`.
+
+> Flag semantics in the repro (`blk ≠ 0 → deny`) are a stand-in. The fleet kernel's flag handling isn't in this repo; copy `dec_int.c` from nitro to make the repro byte-identical.
+
+## 2. Throughput — in-process, verified exact
+
+**GPU, Triton, integer, no table, no gather** (2026-10-01):
+
+| card | u8 out (3 B/dec) | count-only (2 B/dec) |
+|---|---|---|
+| CMP 170HX | 413.80e9 /s | **522.23e9 /s** ← fleet best |
+| Tesla V100 | 246.50e9 | 381.38e9 |
+| RTX 3060 | 109.81e9 | 163.99e9 |
+| GTX 1660 Ti | 82.54e9 | 130.41e9 |
+| RTX 2080 Ti | 6.85e9 | — (faulty card, stuck at 645 MHz) |
+
+**CPU, packed 1 B/dec** (2026-10-01): Ryzen 9950X 53.27e9 · i5-13420H 32.28e9 · Xeon E5-2699 v4 28.55e9 (2 B/dec) · i7-4910MQ 21.29e9.
+
+**This repo's container** (4-core cloud Xeon @ 2.1 GHz, 2026-10-19): 9.37e9 /s, 28.1 GB/s, 0/65,536.
+
+**Historical multi-model kernels** (V100): multimodel 991.2e9 /s, zspace 546–586e9. **Units warning:** these count *decisions* at M models per row, not rows. In rows/s, V100 M=32 is ≈31.0e9. Never compare a multi-model decisions/s number with a single-model one.
+
+## 3. Why it's that fast: it's a copy
+
+| measure | result |
+|---|---|
+| decision kernel ÷ byte-identical copy kernel | **1.00× – 1.02×** on all five cards |
+| CMP 170HX at 2 B/dec | ≈1,227 GB/s of a 1,332 GB/s bus (92%) |
+| removing the output byte | +26% to +58% on four architectures |
+
+The arithmetic is free. Every kernel is bus-bound, so speed equals bytes moved per decision. The only remaining lever is writing fewer output bytes.
+
+## 4. The real bottleneck: how the kernel is called
+
+| path | rate |
+|---|---|
+| POST /v1/decide (HTTP+JSON) | 640 /s (1,560 µs around ~1 µs of work) |
+| POST /v1/decide/batch (JSON) | 0.98e6 /s |
+| POST /v1/decide/binary (2 B/row) | 504e6 /s (786× the JSON batch path) |
+| API rate limit | 3.33e6 rows/s |
+| reflex model call (LLM) | 64 /s |
+| in-process kernel | 9e9 – 522e9 /s |
+
+**The claim you can defend:** the kernel is 297× to 15,500,000× faster than every interface currently used to call it, and **8.16e9×** the decision rate of a model call (522.23e9 ÷ 64). That last figure compares *routing a deterministic decision through an LLM* with *compiling it*. It is not a comparison with a neural network doing the same task.
+
+## 5. GPU memory hierarchy (pointer chase, `notes/`)
+
+GPU L1 12.9 ns · L2 78 ns · DRAM 193 ns. CPU L1 1.82 ns. These are **access latencies**, not time per decision. A streaming kernel overlaps millions of accesses.
+
+---
+
+## 6. Retracted — do not use
+
+| claim | why it's wrong |
+|---|---|
+| "38M× faster than neural networks (12.9 ns vs 500 ms)" | 500 ms was assumed and 12.9 ns is the GPU L1 latency; neither is a measured decision time. Use §4. |
+| "522B decisions/s on Ryzen" | 522.23e9 is the CMP 170HX GPU. Ryzen is 53.27e9. |
+| "12.9 ns per decision / LUT in L1" | The champion kernel uses no table. Per-decision cost ≈ 1/522e9 ≈ 2 ps amortized. |
+| "1000× / 31.5M× more energy efficient" | Power was never measured. |
+| "Verified on Apple Silicon / NEON" | Not run. |
+| "CMP bus 682 GB/s" | 682 was a historical decisions/s figure (M=64). The bus is 1,332 GB/s as logged. |
+| "Xeon E5-2699 v4 = 18 cores" | It's 22 cores. Per-core division is meaningless for a bus-bound kernel anyway. |
+| "Patent Pending" | No application has been filed. Don't mark this until a provisional is on file. |
+
+## 7. Unreconciled — investigate before publishing
+
+- An older capture lists "CMP 682e9/s at M=64 = 98.5% of the 184 GB/s wall", but the 2026-10-01 run puts the CMP bus at 1,332 GB/s. One of these walls is mislabeled.
+- The 4-bit packing result is inconsistent: 2 B → 1 B gives 0.85× on CMP (slower), 1.12× on V100, and 1.35× on 3060. Cause unknown.
+- Accuracy against a neural network on a real dataset (fraud, medical) **has not been measured**. Until it is, "same accuracy as NNs" stays a hypothesis.
+
+## 8. Business figures are projections
+
+Everything in `business/` (ARR, CAC, LTV, valuations) is an assumption, not a measurement. The payback math there uses revenue instead of gross margin; recompute it before showing to investors.

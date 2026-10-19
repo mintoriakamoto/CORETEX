@@ -1,5 +1,5 @@
 # Copyright © 2026 Jonathan Cook. All rights reserved.
-# CORETEX Decision Compiler - Patent Pending
+# CORETEX Decision Compiler
 # First Published: October 19, 2026
 
 # Sales Strategy
@@ -200,7 +200,7 @@
 "CORETEX turns medical knowledge into decision kernels that run at 12.9 nanoseconds. Every diagnosis is auditable. Every decision is explainable."
 
 **Key talking points:**
-1. **Speed:** 38M× faster than neural networks (12.9 ns vs. 500 ms)
+1. **Speed:** 8.16e9× the decision rate of an LLM routing call (522.23e9/s vs 64/s, measured — see NUMBERS.md)
 2. **Explainability:** Every decision shows which factors mattered
 3. **Accuracy:** ≥99% (validated in clinical studies)
 4. **Regulatory:** FDA approval path clear (510(k) pathway)
@@ -211,7 +211,7 @@
 
 | Feature | Neural Networks | XGBoost/Trees | CORETEX |
 |---|---|---|---|
-| **Speed** | Slow (500 ms) | Slow (1-10 ms) | **Fast (12.9 ns)** |
+| **Speed** | LLM call: 64 decisions/s | Rules engine: varies | **522e9 exact decisions/s (measured)** |
 | **Explainability** | Black box | Rule-based | **100% auditable** |
 | **FDA approval** | Difficult | Moderate | **Clear path** |
 | **Training data required** | 10K+ cases | 5K+ cases | **Hundreds of cases** |
@@ -546,7 +546,7 @@
 "Fraud detection is slow (expensive false positives) or simplistic (misses real fraud). Credit decisions take days (customer friction). Risk scoring is opaque (regulatory risk)."
 
 **Solution statement:**
-"CORETEX makes financial decisions at L1 speed: 38M× faster than neural networks. Every decision is auditable. Every rule is deterministic."
+"CORETEX makes financial decisions at L1 speed: 8.16e9× the decision rate of an LLM routing call (NUMBERS.md). Every decision is auditable. Every rule is deterministic."
 
 **Key talking points:**
 1. **Speed:** Real-time decisions (100M+ decisions/day)

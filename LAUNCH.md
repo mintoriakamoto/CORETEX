@@ -1,3 +1,5 @@
+> **DRAFT — NOT FOR PUBLICATION.** Contains retracted figures (38M×, 12.9 ns/decision). Rewrite against [NUMBERS.md](NUMBERS.md) before posting.
+
 # CORETEX Launch Plan
 
 **Release Date: Tomorrow (Oct 20, 2024)**

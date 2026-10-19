@@ -1,5 +1,5 @@
 # Copyright © 2026 Jonathan Cook. All rights reserved.
-# CORETEX Decision Compiler - Patent Pending
+# CORETEX Decision Compiler
 # First Published: October 19, 2026
 
 # CORETEX Financial Model
@@ -499,7 +499,7 @@
 
 ## Investment Highlights
 
-✓ **Proven technology:** Benchmarks reproducible on standard hardware (12.9 ns, 77M decisions/sec)  
+✓ **Proven technology:** Benchmarks reproducible on standard hardware (0/65,536 exact; 522.23e9 decisions/s — NUMBERS.md)  
 ✓ **Addressable market:** $500B+ in high-stakes decisions  
 ✓ **Clear go-to-market:** FDA pathway clear, customers asking  
 ✓ **Unit economics:** 18-22× LTV:CAC, 2-month payback  

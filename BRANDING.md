@@ -2,7 +2,7 @@
 
 **Brand Owner:** Jonathan Cook  
 **First Published:** October 19, 2026  
-**Status:** Protected IP - Patent Pending
+**Status:** Copyrighted. No patent application filed yet.
 
 ---
 
@@ -63,7 +63,7 @@ Transform decision-making from approximation to exactness through deterministic 
 ```
 CORETEX Decision Compiler
 © 2026 Jonathan Cook. All rights reserved.
-Patent Pending. Confidential Technology.
+Confidential Technology.
 
 This technology represents breakthrough research in deterministic inference,
 decision compilation architecture, and neuroscience applications.
@@ -77,7 +77,7 @@ When writing about CORETEX:
 
 ✅ DO: "CORETEX's decision compilation technology"  
 ✅ DO: "Founder Jonathan Cook"  
-✅ DO: Cite measured results (522B decisions/sec, 0/65K mismatches)  
+✅ DO: Cite measured results from NUMBERS.md (522.23e9 decisions/s on CMP 170HX, 0/65,536 mismatches)
 ✅ DO: Emphasize determinism, exactness, portability  
 
 ❌ DON'T: Claim faster than "all neural networks"  

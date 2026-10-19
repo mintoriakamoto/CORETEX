@@ -1,5 +1,5 @@
 # Copyright © 2026 Jonathan Cook. All rights reserved.
-# CORETEX Decision Compiler - Patent Pending
+# CORETEX Decision Compiler
 # First Published: October 19, 2026
 
 # CORETEX: Deterministic AI for High-Stakes Decisions
@@ -240,7 +240,7 @@ CORETEX is a deterministic AI compiler that transforms domain knowledge into exp
 | **Symbolic AI (Expert Systems)** | Hand-coded rules | Variable | Fully explainable | Some approvals | Outdated, manual updates |
 
 **Our competitive moat:**
-1. Speed: 38M× faster than neural networks
+1. Speed: 8.16e9× the decision rate of an LLM routing call (NUMBERS.md)
 2. Explainability: Every decision can be audited
 3. Fairness: No hidden bias (deterministic)
 4. Efficiency: 40% lower energy than GPU inference
@@ -344,7 +344,7 @@ Neural networks approximate. Approximation is unacceptable for decisions where l
 
 We proved that decision compilation (transforming domain knowledge into deterministic kernels) is:
 
-1. **38 million times faster** than neural networks (12.9 ns vs 500 ms)
+1. **8.16e9×** the decision rate of an LLM routing call (measured, NUMBERS.md)
 2. **100% explainable** — every decision can be audited
 3. **Provably fair** — no hidden bias, no optimization tricks
 4. **Thermally efficient** — 40% lower energy than GPU inference
@@ -397,7 +397,7 @@ This capital funds:
 | **Burn rate** | $200K/month | $50K/month | CFO |
 | **Cash runway** | 12+ months | TBD | CFO |
 | **Decision accuracy** | ≥99% | TBD | Chief Scientist |
-| **Decision latency** | <1 µs | 12.9 ns ✓ | VP Engineering |
+| **Decision latency** | <1 µs | ~1.9 ps amortized (522e9/s) ✓ | VP Engineering |
 
 ---
 

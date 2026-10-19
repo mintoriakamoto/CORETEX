@@ -1,5 +1,5 @@
 # Copyright © 2026 Jonathan Cook. All rights reserved.
-# CORETEX Decision Compiler - Patent Pending
+# CORETEX Decision Compiler
 # First Published: October 19, 2026
 
 # CORETEX Business Plan
@@ -42,7 +42,7 @@ This directory contains CORETEX's complete Series A business strategy across six
 - **Total:** $500B+ addressable market
 
 ### Competitive Advantage
-1. **Speed:** 38M× faster than neural networks (12.9 ns vs. 500 ms)
+1. **Speed:** 8.16e9× the decision rate of an LLM routing call (522.23e9/s vs 64/s, measured — see NUMBERS.md)
 2. **Explainability:** 100% auditable decisions (vs. black-box neural networks)
 3. **Fairness:** Deterministic = no hidden bias
 4. **Efficiency:** 40% lower energy than GPU inference

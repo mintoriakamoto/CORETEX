@@ -1,258 +1,78 @@
-# CORETEX: Decision Compiler Architecture
+# CORETEX — Compiled Decisions
 
-**©2026 Jonathan Cook. All rights reserved. Patent Pending.**
+© 2026 Jonathan Cook. All rights reserved. · Updated 2026-10-19 · Every number below comes from [NUMBERS.md](NUMBERS.md).
 
----
-
-## Overview
-
-CORETEX is a breakthrough in how artificial intelligence should work:
-
-**Intelligence = Deterministic State Routing, Not Approximation**
-
-Instead of slow neural network approximations (500ms latency), CORETEX compiles exact decision boundaries into fast lookup tables (12.9ns latency).
-
-**Result: 522 billion decisions per second. Zero error. Universal hardware compatibility.**
+**A deterministic decision, compiled to integer arithmetic, runs at 522 billion per second with zero errors. The bottleneck was never the math. It was how we call it.**
 
 ---
 
-## Quick Facts
+## The result
 
-| Metric | Value |
-|--------|-------|
-| **Throughput** | 522B decisions/sec (verified) |
-| **Latency** | 12.9ns (L1 cache resident) |
-| **Accuracy** | Exact (0/65,536 mismatches) |
-| **Energy** | 1000× lower than GPU inference |
-| **Portability** | Bit-identical across CPU/GPU/ARM |
-| **Explainability** | 100% auditable (every decision) |
+| | |
+|---|---|
+| Fleet best (CMP 170HX, Triton, integer) | **522.23e9 decisions/s** |
+| Best CPU (Ryzen 9950X, AVX-512) | **53.27e9 decisions/s** |
+| Correctness | **0 / 65,536** states mismatched vs the float spec, on every device, plus a proof (below) |
+| Kernel cost vs a plain memory copy | **1.00×–1.02×**: the arithmetic is free, every kernel is bus-bound |
+| Same decision via LLM call | 64 /s → the compiled kernel is **8.16e9×** that rate |
+| Same decision via HTTP+JSON | 640 /s; binary endpoint 504e6 /s (786× the JSON batch path) |
 
----
-
-## Repository Structure
+## The kernel
 
 ```
-CORETEX/
-├── compiler/                 # Production decision compiler
-│   ├── decision_compiler.py  # Core algorithm
-│   ├── triton_kernel.py      # GPU optimization
-│   ├── benchmark.py          # Performance measurement
-│   ├── rest_api.py           # Production API
-│   └── test_decision_compiler.py
-├── business/                 # Company strategy
-│   ├── COMPANY_PLAN.md
-│   ├── FINANCIAL_MODEL.md
-│   ├── FDA_ROADMAP.md
-│   ├── SALES_STRATEGY.md
-│   └── PITCH_DECK.md
-├── LICENSE.md                # Copyright & IP protection
-├── BRANDING.md               # Brand guidelines
-└── README.md                 # This file
+float  : z = -0.9 + 4.0·(t/127) − 3.2·(r/127)      approve iff z > 0
+integer: Z = −1143 + 40t − 32r                      (= 1270·z, coefficients exact)
 ```
 
----
+**Proof of exactness:** `40t − 32r` is even and 1143 is odd, so Z ≠ 0 always, and min |Z| = 1. The integer sign equals the float sign on every one of the 65,536 states. The exhaustive check agrees.
 
-## Technology Overview
+Reproduce on any machine with gcc:
 
-### The Core Insight
-
-For 50 years, AI approximated decisions with neural networks. That was a mistake.
-
-For **bounded decision problems** (fraud detection, medical diagnosis, security classification), you don't need approximation. You need **exact integer routing**.
-
-### How It Works
-
-```
-Input features → Boundary comparison (32 exact comparisons) 
-                → u64 verdict word (64-bit parallel)
-                → Output (one 64-bit integer)
-```
-
-**Cost:** One L1 cache hit (~12.9ns)  
-**Accuracy:** Exact (no floating-point error)  
-**Hardware:** CPU, GPU, ARM, ASIC (identical code)
-
-### The Math (Neyman-Pearson Lemma)
-
-For each feature, find the threshold that maximizes likelihood ratio:
-
-```
-boundary[i] = argmax(P(positive|feature>t) / P(negative|feature>t))
-```
-
-IRLS (Iteratively Reweighted Least Squares) converges in <10 iterations.
-
-**Result:** Optimal decision boundaries. Exact coefficients. No approximation.
-
----
-
-## Applications
-
-### Healthcare (FDA Approvable)
-- Melanoma diagnosis
-- Breast cancer risk
-- Sepsis detection
-- Coma prognosis
-
-### Financial Services
-- Real-time fraud detection
-- Credit scoring (fair, explainable)
-- Risk assessment
-
-### Cybersecurity
-- Malware classification
-- Intrusion detection
-- Anomaly detection
-
-### Autonomous Vehicles
-- Safety-critical decisions
-- Obstacle classification
-- NHTSA certification ready
-
----
-
-## Performance
-
-### Measured Results (October 19, 2026)
-
-**GPU (Tesla V100, M=32):**
-```
-991.2e9 decisions/sec
-Verified exact: 0/65,536 mismatches
-```
-
-**CPU (Ryzen 9950X, AVX-512):**
-```
-53.27e9 decisions/sec
-Verified exact: 0/65,536 mismatches
-```
-
-**CPU (Xeon E5-2699 v4):**
-```
-28.55e9 decisions/sec
-Verified exact: 0/65,536 mismatches
-```
-
-### Cross-Platform Verification
-
-Same code executes on:
-- ✅ Intel CPU (AVX-512)
-- ✅ AMD CPU (AVX-512)
-- ✅ NVIDIA GPU (Triton kernel)
-- ✅ Apple Silicon (NEON)
-- ✅ ARM (scalar)
-
-**Result: Identical output, bit-for-bit, on every platform.**
-
----
-
-## Neuroscience Connection
-
-This architecture maps directly to how brains actually work:
-
-- **Gamma oscillations** (30-100 Hz) bind features into u64-like compressed representations
-- **Synaptic weights** implement Neyman-Pearson decision boundaries
-- **Sleep/REM** drives IRLS convergence (neuroplasticity)
-- **Consciousness** = deterministic state compression at gamma frequency
-
-**This is testable science, not philosophy.**
-
----
-
-## IP Protection
-
-### Copyright
-**© 2026 Jonathan Cook. All rights reserved.**
-
-All CORETEX technology, code, documentation, and research is protected intellectual property.
-
-### Patents (Filed/Pending)
-- Decision compilation architecture
-- Hardware portability framework
-- Neuroscience integration methods
-- Clinical application protocols
-
-### Confidentiality
-This technology is proprietary. Unauthorized disclosure or commercial use is prohibited.
-
----
-
-## Publication & Research
-
-### First Publications (October 2026)
-1. "Boundary-Driven Optimization: Cache Residency as Fundamental Limit" → ASPLOS
-2. "Deterministic Lookup-Table Compilation" → NeurIPS
-3. "Hardware Physics of Inference" → MICRO
-4. "Consciousness as State Compression" → Nature Neuroscience
-
-### Timeline
-- **Month 1-3:** arXiv preprints + journal submissions
-- **Month 3-6:** Conference presentations
-- **Month 6-12:** First acceptances
-- **Month 12+:** Media + commercial launch
-
----
-
-## Getting Started
-
-### For Researchers
 ```bash
-git clone https://github.com/mintoriakamoto/CORETEX
-cd CORETEX/compiler
-python -m pytest test_decision_compiler.py
-python benchmark.py
+gcc -O3 -march=native -fopenmp bench/dec_int_repro.c -o dec && ./dec
+# exhaustive: 0 / 65536 mismatches ...
+# 9.37e9 decisions/s on a 4-core cloud Xeon (this repo's CI box)
 ```
 
-### For Business/Partnerships
-See `business/COMPANY_PLAN.md` and `business/PITCH_DECK.md`
+## Fleet results (2026-10-01)
 
-### For Licensing
-Contact: jonathan@coretex.ai (coming soon)
+| device | decisions/s | bytes/decision |
+|---|---|---|
+| CMP 170HX | 522.23e9 | 2 (count-only) |
+| CMP 170HX | 413.80e9 | 3 (u8 out) |
+| Tesla V100 | 381.38e9 / 246.50e9 | 2 / 3 |
+| RTX 3060 | 163.99e9 / 109.81e9 | 2 / 3 |
+| GTX 1660 Ti | 130.41e9 / 82.54e9 | 2 / 3 |
+| Ryzen 9950X | 53.27e9 | 1 |
+| i5-13420H | 32.28e9 | 1 |
+| Xeon E5-2699 v4 | 28.55e9 | 2 |
+| i7-4910MQ | 21.29e9 | 1 |
 
----
+## What this means
 
-## Citation
+1. **Compute isn't the limit.** The decision kernel matches a byte-identical copy kernel within 2% on all five GPUs. The speed of a compiled decision equals your memory bandwidth divided by bytes per decision.
+2. **The interface is the limit.** HTTP+JSON wastes 99.94% of each request. Binary transport recovers 786×. Calling an LLM for a deterministic routing decision costs ~10 orders of magnitude.
+3. **The application:** any decision that's actually a fixed rule over a bounded state (routing, gating, policy checks, thresholds) should be compiled, not inferred.
 
-If you reference CORETEX technology:
+## Open questions (not yet measured)
 
-```bibtex
-@software{cook2026coretex,
-  author = {Cook, Jonathan},
-  title = {CORETEX: Decision Compiler Architecture},
-  year = {2026},
-  month = {October},
-  url = {https://github.com/mintoriakamoto/CORETEX}
-}
+- Accuracy compared with a neural network on a real-world dataset. Not done; until then it's a hypothesis.
+- Energy per decision. Not measured.
+- Neuroscience mappings (gamma binding, plasticity) are **hypotheses** for future experiments, not results.
+- Two figures in the historical logs disagree (see NUMBERS.md §7).
+
+## Repository
+
+```
+NUMBERS.md               single source of truth for every figure
+bench/dec_int_repro.c    reproduction of the exact integer kernel
+bench/, notes/           research history (latency ladder, cliffs, corrections)
+compiler/                Python decision compiler + tests (19 pass, 2 skip without Triton)
+business/                plans and projections (assumptions, not measurements)
 ```
 
-**Required attribution:** "Based on CORETEX Decision Compiler © 2026 Jonathan Cook"
+Run the tests: `python -m pytest -q compiler/test_decision_compiler.py`
 
----
+## License & citation
 
-## Contact & Social
-
-**Founder:** Jonathan Cook  
-**GitHub:** mintoriakamoto  
-**Email:** jonathan@coretex.ai (incoming)  
-
----
-
-## License
-
-See `LICENSE.md` for full terms.
-
-**Quick Summary:**
-- ✅ Academic use with attribution
-- ✅ Non-commercial evaluation  
-- ❌ Commercial use requires license
-- ❌ Redistribution requires permission
-
----
-
-**First Published:** October 19, 2026  
-**Status:** Patent Pending, Actively Developed  
-**Next Milestone:** Series A Fundraising (Q1 2027)
-
----
-
-*"How Intelligence Actually Works" — CORETEX, 2026*
+See [LICENSE.md](LICENSE.md). Cite as: Cook, J. (2026). *CORETEX: Compiled Decisions.* https://github.com/mintoriakamoto/CORETEX

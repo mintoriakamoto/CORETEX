@@ -1,3 +1,5 @@
+> **DRAFT — NOT FOR PUBLICATION.** Contains retracted figures (38M×, 12.9 ns/decision). Rewrite against [NUMBERS.md](NUMBERS.md) before posting.
+
 # I Measured Every Boundary. Here's What I Found.
 
 **Or: How I discovered AI agents are 38 million times slower than necessary**

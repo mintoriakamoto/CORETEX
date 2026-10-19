@@ -1,5 +1,5 @@
 # Copyright © 2026 Jonathan Cook. All rights reserved.
-# CORETEX Decision Compiler - Patent Pending
+# CORETEX Decision Compiler
 
 """DecisionCompiler: Feature selection, boundary derivation, LUT enumeration, packing.
 

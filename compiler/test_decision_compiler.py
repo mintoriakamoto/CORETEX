@@ -1,5 +1,5 @@
 # Copyright © 2026 Jonathan Cook. All rights reserved.
-# CORETEX Decision Compiler - Patent Pending
+# CORETEX Decision Compiler
 
 """Unit tests for decision compiler and GPU kernel.
 
@@ -16,7 +16,7 @@ import numpy as np
 from typing import Tuple
 
 from .decision_compiler import DecisionCompiler, Feature, Boundary, LUTEntry
-from .triton_kernel import TritonKernel, TritonVerification
+from .triton_kernel import TritonKernel, TritonVerification, HAS_TRITON
 
 
 @pytest.fixture
@@ -229,6 +229,7 @@ class TestCompilerPipeline:
         assert "decision" in kernel_code.lower()
 
 
+@pytest.mark.skipif(not HAS_TRITON, reason="triton not installed")
 class TestTritonKernel:
     """Tests for Triton GPU kernel."""
 
