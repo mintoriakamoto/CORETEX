@@ -1,0 +1,6 @@
+rule: Z = 1268 + -40*t + -12*r  (approve iff Z>0), N=114 test rows, rows=100000000
+correctness: scalar C == numpy on 114 test rows; positives over 100000000 rows = 65789473 (numpy 65789473)
+avx512 threads=1  best 5.194e+09 dec/s  median 5.1e+09  worst 4.706e+09  (best 0.0193 s, worst 0.0212 s)  bitmap == reference: OK
+avx512 threads=4  best 2.762e+10 dec/s  median 2.289e+10  worst 1.708e+10  (best 0.0036 s, worst 0.0059 s)  bitmap == reference: OK
+copy-1B/row threads=1  best 9.107e+09 rows/s  median 7.069e+09  worst 3.338e+08
+copy-1B/row threads=4  best 4.5e+10 rows/s  median 4.206e+10  worst 1.982e+10

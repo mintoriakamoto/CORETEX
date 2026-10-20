@@ -1,0 +1,4 @@
+MLP fold0 test accuracy 95.61% on 114 rows
+correctness: batch predictions on 1000000 tiled rows == per-row predictions: OK
+MLP predict batch  : best 1.724e+06 rows/s  median 1.186e+06  worst 9.471e+05  (0.580 us/row best)
+MLP predict 1 row  : best 3365 calls/s  median 3291  worst 2620  (297.2 us/call best)

@@ -1,0 +1,94 @@
+== correctness (mismatches vs float64 reference; must be 0) ==
+  inproc_c_u8_n1048576     exhaustive=0 random=0 bits_vs_u8=0 checked=1048576
+  inproc_c_bits1_n1048576  exhaustive=0 random=0 bits_vs_u8=0 checked=1048576
+  inproc_c_u8_n67108864    exhaustive=0 random=0 bits_vs_u8=0 checked=67108864
+  inproc_c_bits1_n67108864 exhaustive=0 random=0 bits_vs_u8=0 checked=67108864
+  py_percall_function      exhaustive=0 random=0 bits_vs_u8=- checked=1114112
+  py_numpy_vectorized      exhaustive=0 random=0 bits_vs_u8=- checked=16842752
+  http_per_request         exhaustive=0 random=0 bits_vs_u8=- checked=165536
+  http_batch_1000          exhaustive=None random=0 bits_vs_u8=- checked=5000000
+  http_batch_10000         exhaustive=0 random=0 bits_vs_u8=- checked=5065536
+  http_batch_100000        exhaustive=None random=0 bits_vs_u8=- checked=5000000
+  tcp_binary_py_n1000      exhaustive=0 random=0 bits_vs_u8=- checked=42008576
+  tcp_binary_py_n10000     exhaustive=0 random=0 bits_vs_u8=- checked=42008576
+  tcp_binary_py_n100000    exhaustive=0 random=0 bits_vs_u8=- checked=42008576
+  tcp_binary_py_n1000000   exhaustive=0 random=0 bits_vs_u8=- checked=42008576
+  tcp_binary_py_n4000000   exhaustive=0 random=0 bits_vs_u8=- checked=42008576
+  tcp_binary_c_n1000       exhaustive=0 random=0 bits_vs_u8=- checked=42008576
+  tcp_binary_c_n10000      exhaustive=0 random=0 bits_vs_u8=- checked=42008576
+  tcp_binary_c_n100000     exhaustive=0 random=0 bits_vs_u8=- checked=42008576
+  tcp_binary_c_n1000000    exhaustive=0 random=0 bits_vs_u8=- checked=42008576
+  tcp_binary_c_n4000000    exhaustive=0 random=0 bits_vs_u8=- checked=42008576
+  CONTROL neg_control_blk_ignored: exhaustive mismatches=18525 (expected nonzero)
+  CONTROL neg_control_const_minus1135: exhaustive mismatches=25 (expected nonzero)
+  CONTROL equiv_control_const_minus1141: exhaustive mismatches=0 (expected zero (equivalent))
+  CONTROL inproc const=-1135 inproc_c_u8_n1048576: exhaustive=25 random=404 (expected nonzero)
+  CONTROL inproc const=-1135 inproc_c_bits1_n1048576: exhaustive=25 random=404 (expected nonzero)
+  CONTROL inproc const=-1135 inproc_c_u8_n67108864: exhaustive=25 random=25703 (expected nonzero)
+  CONTROL inproc const=-1135 inproc_c_bits1_n67108864: exhaustive=25 random=25703 (expected nonzero)
+
+== throughput (decisions/s; spread = worst/best over reps) ==
+  path                          best dec/s   median dec/s  spread  us/req (best)
+  inproc_c_u8_n1048576           5.501e+09      5.442e+09    1.07          190.6
+  inproc_c_bits1_n1048576        8.707e+08      8.481e+08    1.07           1204
+  inproc_c_u8_n67108864          2.626e+09      2.546e+09    1.49      2.556e+04
+  inproc_c_bits1_n67108864       8.539e+08      8.089e+08    1.19      7.859e+04
+  py_percall_function            5.182e+06      4.193e+06    1.26          0.193
+  py_numpy_vectorized            9.115e+07      8.816e+07    1.10      1.841e+05
+  http_per_request                    4669           4365    1.11          214.2
+  http_batch_1000                1.874e+06      1.802e+06    1.23          533.5
+  http_batch_10000               4.135e+06      3.907e+06    1.22           2418
+  http_batch_100000              4.769e+06      4.638e+06    1.09      2.097e+04
+  tcp_binary_py_n1000            1.509e+07      1.498e+07    1.12          66.27
+  tcp_binary_py_n10000           1.196e+08      1.052e+08    1.30          83.58
+  tcp_binary_py_n100000          1.186e+08      1.135e+08    1.09          843.3
+  tcp_binary_py_n1000000          1.56e+08      1.533e+08    1.42           6410
+  tcp_binary_py_n4000000         1.462e+08       1.23e+08    2.03      2.735e+04
+  tcp_binary_c_n1000              5.67e+07      2.756e+07    2.50          17.64
+  tcp_binary_c_n10000            1.821e+08      1.617e+08    1.37          54.91
+  tcp_binary_c_n100000           3.913e+08      3.891e+08    1.25          255.6
+  tcp_binary_c_n1000000          4.204e+08      3.653e+08    1.26           2379
+  tcp_binary_c_n4000000          3.637e+08      3.182e+08    1.30        1.1e+04
+
+== ladder: ratio of in-process C u8 (2.626e+09 dec/s, n=67108864) to each path ==
+  inproc_c_u8_n1048576             0.4774x slower   (5.501e+09 dec/s)
+  inproc_c_bits1_n1048576           3.016x slower   (8.707e+08 dec/s)
+  inproc_c_u8_n67108864                 1x slower   (2.626e+09 dec/s)
+  inproc_c_bits1_n67108864          3.075x slower   (8.539e+08 dec/s)
+  py_percall_function               506.8x slower   (5.182e+06 dec/s)
+  py_numpy_vectorized               28.81x slower   (9.115e+07 dec/s)
+  http_per_request              5.624e+05x slower   (4669 dec/s)
+  http_batch_1000                    1401x slower   (1.874e+06 dec/s)
+  http_batch_10000                    635x slower   (4.135e+06 dec/s)
+  http_batch_100000                 550.6x slower   (4.769e+06 dec/s)
+  tcp_binary_py_n1000                 174x slower   (1.509e+07 dec/s)
+  tcp_binary_py_n10000              21.95x slower   (1.196e+08 dec/s)
+  tcp_binary_py_n100000             22.15x slower   (1.186e+08 dec/s)
+  tcp_binary_py_n1000000            16.83x slower   (1.56e+08 dec/s)
+  tcp_binary_py_n4000000            17.96x slower   (1.462e+08 dec/s)
+  tcp_binary_c_n1000                46.32x slower   (5.67e+07 dec/s)
+  tcp_binary_c_n10000               14.42x slower   (1.821e+08 dec/s)
+  tcp_binary_c_n100000              6.711x slower   (3.913e+08 dec/s)
+  tcp_binary_c_n1000000             6.246x slower   (4.204e+08 dec/s)
+  tcp_binary_c_n4000000              7.22x slower   (3.637e+08 dec/s)
+
+== per-request overhead: linear fit t_request(n) = a + b*n, best times ==
+  http_batch     a (per-request overhead) =     340.7 us   b (per-state) =   206.28 ns  points=[(1000, 533.5), (10000, 2418.3), (100000, 20967.4)]
+  tcp_binary_py  a (per-request overhead) =     -20.4 us   b (per-state) =     6.82 ns  points=[(1000, 66.3), (10000, 83.6), (100000, 843.3), (1000000, 6409.6), (4000000, 27353.5)]
+  tcp_binary_c   a (per-request overhead) =     -68.2 us   b (per-state) =     2.75 ns  points=[(1000, 17.6), (10000, 54.9), (100000, 255.6), (1000000, 2378.5), (4000000, 10998.2)]
+  http_per_request   1 state/request: 4669 dec/s = 214.2 us/request (best)
+
+== fleet ladder (NUMBERS.md section 4) for shape comparison ==
+  POST /v1/decide (1/request)                          640/s
+  POST /v1/decide/batch (JSON)                     9.8e+05/s  step x1,531
+  POST /v1/decide/binary (2 B/row)                5.04e+08/s  step x514
+  in-process kernel (CMP 170HX, count-only)      5.222e+11/s  step x1,036
+  fleet (JSON batch)/(per-request) = 1531x, (binary)/(JSON batch) = 514x (as stated in NUMBERS.md)
+
+== this repo's ladder, same steps ==
+  1 state/request, JSON                               4669/s
+  10k states/request, JSON                       4.135e+06/s  step x886
+  1M states/request, binary, Python server        1.56e+08/s  step x38
+  1M states/request, binary, C server            4.204e+08/s  step x3
+  in-process C loop, u8 out, n=64M array         2.626e+09/s  step x6
+  in-process C loop, u8 out, n=1M (cache)        5.501e+09/s  step x2

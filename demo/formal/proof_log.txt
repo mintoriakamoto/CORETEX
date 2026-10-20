@@ -1,0 +1,210 @@
+==============================================================================
+CORETEX decision kernel: exhaustive formal check over all 65,536 states
+spec : z = -0.9 + 4.0*(t/127) - 3.2*(r/127), approve iff z>0 and blk==0
+impl : Z = -1143 + 40t - 32r,                 approve iff Z>0 and blk==0
+==============================================================================
+
+--- REAL KERNEL: properties P1..P6 ---
+[PASS] P1a  integer Z == 1270*z exactly, same sign (all 65,536 states)
+       checked=65536  failures=0
+[PASS] P1b  kernel decision == float spec (z>0 and blk==0), all 65,536
+       checked=65536  failures=0
+[PASS] P1c  float64 spec sign == exact sign on all 16,384 (t,r) pairs
+       checked=16384  failures=0
+       note: min |z_float| = 0.0007874015748026153 (exact min |z| = 1/1270 = 0.0007874015748031496)
+[PASS] P2  monotone non-decreasing in t (approve(t,r) => approve(t+1,r))
+       checked=65024  failures=0
+[PASS] P3  monotone non-increasing in r (approve(t,r) => approve(t,r-1))
+       checked=65024  failures=0
+[PASS] P4  any flag set => deny (blk in {1,2,3})
+       checked=49152  failures=0
+       note: non-trivial: 18525 flagged states have Z>0 and would approve without the flag test
+[PASS] P5  decision == threshold table T[r] and == (5t-4r >= 143), blk=0
+       checked=16384  failures=0
+[PASS] P6  approval count (brute force vs table) over all 65,536 states
+       checked=65536  failures=0
+       note: approvals = 6175 (table-derived 6175, spec 6175); blk=0 states = 16384
+       T[r] (least t approved, blk=0; 128 = never approved):
+           0: 29   1: 30   2: 31   3: 31   4: 32   5: 33   6: 34   7: 35   8: 35   9: 36  10: 37  11: 38  12: 39  13: 39  14: 40  15: 41
+          16: 42  17: 43  18: 43  19: 44  20: 45  21: 46  22: 47  23: 47  24: 48  25: 49  26: 50  27: 51  28: 51  29: 52  30: 53  31: 54
+          32: 55  33: 55  34: 56  35: 57  36: 58  37: 59  38: 59  39: 60  40: 61  41: 62  42: 63  43: 63  44: 64  45: 65  46: 66  47: 67
+          48: 67  49: 68  50: 69  51: 70  52: 71  53: 71  54: 72  55: 73  56: 74  57: 75  58: 75  59: 76  60: 77  61: 78  62: 79  63: 79
+          64: 80  65: 81  66: 82  67: 83  68: 83  69: 84  70: 85  71: 86  72: 87  73: 87  74: 88  75: 89  76: 90  77: 91  78: 91  79: 92
+          80: 93  81: 94  82: 95  83: 95  84: 96  85: 97  86: 98  87: 99  88: 99  89:100  90:101  91:102  92:103  93:103  94:104  95:105
+          96:106  97:107  98:107  99:108 100:109 101:110 102:111 103:111 104:112 105:113 106:114 107:115 108:115 109:116 110:117 111:118
+         112:119 113:119 114:120 115:121 116:122 117:123 118:123 119:124 120:125 121:126 122:127 123:127 124:128 125:128 126:128 127:128
+
+--- P7: robustness margin (float-spec coefficients) ---
+[PASS] P7a  min |Z| over all states = 1
+       states achieving min |Z|: [(31, 3), (35, 8), (39, 13), (43, 18), (47, 23), (51, 28)] ... (count 25)
+       float z at min |Z|: |z| = 1/1270 = 7.874016e-04; approximately 7.87e-4
+[PASS] P7b  float base decision == exact on 16,384 blk=0 pairs, mismatches = 0
+[PASS] P7c  closed form |Z|/(10(127+t+r)) == |z|/(1+x+y) on all blk=0 states, mismatches = 0
+       exact eps* = min |z|/(1+x+y) over blk=0 states = 1/3770 = 2.652519893899e-04
+       attained at (t,r) = [(127, 123)]  (state s = t | r<<7)
+       bisection (float, vertex check, 200 iters) eps = 2.652519893898e-04
+[PASS] P7d  bisection agrees with exact eps* to relative 1e-9: |diff| = 1.618e-16
+[PASS] P7e  exhaustive vertex check passes at 0.999999*eps*
+       witness at 1.000001*eps*: state s=15871 (t=127, r=123), perturbation vertex (dc,da,db)=(-1.0, -1.0, -1.0), flipped states at this eps=1
+       exact z there = 7.874016e-04, Z = 1
+       random interior perturbations at 0.999*eps*: flips = 0 (of 2000 draws x 16384 states)
+
+--- MUTANT BATTERY (the checker must catch broken kernels) ---
+
+MUTANT M1_threshold_one_step_low: constant -1143 -> -1103 (boundary moves one t-step earlier)   expected: CAUGHT
+[FAIL] P1a  integer Z == 1270*z exactly, same sign (all 65,536 states)
+       checked=65536  failures=65536
+       - s=0 (t=0, r=0) Z=-1103 1270z=-1143
+       - s=1 (t=1, r=0) Z=-1063 1270z=-1103
+       - s=2 (t=2, r=0) Z=-1023 1270z=-1063
+       - s=3 (t=3, r=0) Z=-983 1270z=-1023
+       ... 65532 more
+[FAIL] P1b  kernel decision == float spec (z>0 and blk==0), all 65,536
+       checked=65536  failures=125
+       - s=28 (t=28, r=0, blk=0) Z=17 got_dec=1 spec_dec=0
+       - s=157 (t=29, r=1, blk=0) Z=25 got_dec=1 spec_dec=0
+       - s=286 (t=30, r=2, blk=0) Z=33 got_dec=1 spec_dec=0
+       - s=414 (t=30, r=3, blk=0) Z=1 got_dec=1 spec_dec=0
+       ... 121 more
+[PASS] P2  monotone non-decreasing in t (approve(t,r) => approve(t+1,r))
+       checked=65024  failures=0
+[PASS] P3  monotone non-increasing in r (approve(t,r) => approve(t,r-1))
+       checked=65024  failures=0
+[PASS] P4  any flag set => deny (blk in {1,2,3})
+       checked=49152  failures=0
+       note: non-trivial: 18900 flagged states have Z>0 and would approve without the flag test
+[FAIL] P5  decision == threshold table T[r] and == (5t-4r >= 143), blk=0
+       checked=16384  failures=250
+       - table: t=28 r=0 T[r]=29 got_dec=1
+       - reduced: t=28 r=0 5t-4r=140 got_dec=1
+       - table: t=29 r=1 T[r]=30 got_dec=1
+       - reduced: t=29 r=1 5t-4r=141 got_dec=1
+       ... 246 more
+[FAIL] P6  approval count (brute force vs table) over all 65,536 states
+       checked=65536  failures=1
+       note: approvals = 6300 (table-derived 6175, spec 6175); blk=0 states = 16384
+       - brute count 6300 != spec count 6175
+  verdict: CAUGHT (failing properties: ['P1a', 'P1b', 'P5', 'P6']) -> as expected
+
+MUTANT M2_threshold_one_step_high: constant -1143 -> -1183 (boundary moves one t-step later)   expected: CAUGHT
+[FAIL] P1a  integer Z == 1270*z exactly, same sign (all 65,536 states)
+       checked=65536  failures=65536
+       - s=0 (t=0, r=0) Z=-1183 1270z=-1143
+       - s=1 (t=1, r=0) Z=-1143 1270z=-1103
+       - s=2 (t=2, r=0) Z=-1103 1270z=-1063
+       - s=3 (t=3, r=0) Z=-1063 1270z=-1023
+       ... 65532 more
+[FAIL] P1b  kernel decision == float spec (z>0 and blk==0), all 65,536
+       checked=65536  failures=124
+       - s=29 (t=29, r=0, blk=0) Z=-23 got_dec=0 spec_dec=1
+       - s=158 (t=30, r=1, blk=0) Z=-15 got_dec=0 spec_dec=1
+       - s=287 (t=31, r=2, blk=0) Z=-7 got_dec=0 spec_dec=1
+       - s=415 (t=31, r=3, blk=0) Z=-39 got_dec=0 spec_dec=1
+       ... 120 more
+[PASS] P2  monotone non-decreasing in t (approve(t,r) => approve(t+1,r))
+       checked=65024  failures=0
+[PASS] P3  monotone non-increasing in r (approve(t,r) => approve(t,r-1))
+       checked=65024  failures=0
+[PASS] P4  any flag set => deny (blk in {1,2,3})
+       checked=49152  failures=0
+       note: non-trivial: 18153 flagged states have Z>0 and would approve without the flag test
+[FAIL] P5  decision == threshold table T[r] and == (5t-4r >= 143), blk=0
+       checked=16384  failures=248
+       - table: t=29 r=0 T[r]=29 got_dec=0
+       - reduced: t=29 r=0 5t-4r=145 got_dec=0
+       - table: t=30 r=1 T[r]=30 got_dec=0
+       - reduced: t=30 r=1 5t-4r=146 got_dec=0
+       ... 244 more
+[FAIL] P6  approval count (brute force vs table) over all 65,536 states
+       checked=65536  failures=1
+       note: approvals = 6051 (table-derived 6175, spec 6175); blk=0 states = 16384
+       - brute count 6051 != spec count 6175
+  verdict: CAUGHT (failing properties: ['P1a', 'P1b', 'P5', 'P6']) -> as expected
+
+MUTANT M3_ge_zero_equivalent: Z > 0 -> Z >= 0 (true equivalent mutant: Z is odd, never 0)   expected: NOT CAUGHT
+[PASS] P1a  integer Z == 1270*z exactly, same sign (all 65,536 states)
+       checked=65536  failures=0
+[PASS] P1b  kernel decision == float spec (z>0 and blk==0), all 65,536
+       checked=65536  failures=0
+[PASS] P2  monotone non-decreasing in t (approve(t,r) => approve(t+1,r))
+       checked=65024  failures=0
+[PASS] P3  monotone non-increasing in r (approve(t,r) => approve(t,r-1))
+       checked=65024  failures=0
+[PASS] P4  any flag set => deny (blk in {1,2,3})
+       checked=49152  failures=0
+       note: non-trivial: 18525 flagged states have Z>0 and would approve without the flag test
+[PASS] P5  decision == threshold table T[r] and == (5t-4r >= 143), blk=0
+       checked=16384  failures=0
+[PASS] P6  approval count (brute force vs table) over all 65,536 states
+       checked=65536  failures=0
+       note: approvals = 6175 (table-derived 6175, spec 6175); blk=0 states = 16384
+  verdict: NOT CAUGHT (failing properties: []) -> as expected
+
+MUTANT M4_flag_bit14_only: flag test checks only bit 14, ignores bit 15   expected: CAUGHT
+[PASS] P1a  integer Z == 1270*z exactly, same sign (all 65,536 states)
+       checked=65536  failures=0
+[FAIL] P1b  kernel decision == float spec (z>0 and blk==0), all 65,536
+       checked=65536  failures=6175
+       - s=32797 (t=29, r=0, blk=2) Z=17 got_dec=1 spec_dec=0
+       - s=32798 (t=30, r=0, blk=2) Z=57 got_dec=1 spec_dec=0
+       - s=32799 (t=31, r=0, blk=2) Z=97 got_dec=1 spec_dec=0
+       - s=32800 (t=32, r=0, blk=2) Z=137 got_dec=1 spec_dec=0
+       ... 6171 more
+[PASS] P2  monotone non-decreasing in t (approve(t,r) => approve(t+1,r))
+       checked=65024  failures=0
+[PASS] P3  monotone non-increasing in r (approve(t,r) => approve(t,r-1))
+       checked=65024  failures=0
+[FAIL] P4  any flag set => deny (blk in {1,2,3})
+       checked=49152  failures=6175
+       note: non-trivial: 18525 flagged states have Z>0 and would approve without the flag test
+       - t=29 r=0 blk=2
+       - t=30 r=0 blk=2
+       - t=31 r=0 blk=2
+       - t=32 r=0 blk=2
+       ... 6171 more
+[PASS] P5  decision == threshold table T[r] and == (5t-4r >= 143), blk=0
+       checked=16384  failures=0
+[FAIL] P6  approval count (brute force vs table) over all 65,536 states
+       checked=65536  failures=1
+       note: approvals = 12350 (table-derived 6175, spec 6175); blk=0 states = 16384
+       - brute count 12350 != spec count 6175
+  verdict: CAUGHT (failing properties: ['P1b', 'P4', 'P6']) -> as expected
+
+MUTANT M5_r_slope_31: r coefficient -32 -> -31   expected: CAUGHT
+[FAIL] P1a  integer Z == 1270*z exactly, same sign (all 65,536 states)
+       checked=65536  failures=65024
+       - s=128 (t=0, r=1) Z=-1174 1270z=-1175
+       - s=129 (t=1, r=1) Z=-1134 1270z=-1135
+       - s=130 (t=2, r=1) Z=-1094 1270z=-1095
+       - s=131 (t=3, r=1) Z=-1054 1270z=-1055
+       ... 65020 more
+[FAIL] P1b  kernel decision == float spec (z>0 and blk==0), all 65,536
+       checked=65536  failures=186
+       - s=1574 (t=38, r=12, blk=0) Z=5 got_dec=1 spec_dec=0
+       - s=2089 (t=41, r=16, blk=0) Z=1 got_dec=1 spec_dec=0
+       - s=2218 (t=42, r=17, blk=0) Z=10 got_dec=1 spec_dec=0
+       - s=2733 (t=45, r=21, blk=0) Z=6 got_dec=1 spec_dec=0
+       ... 182 more
+[PASS] P2  monotone non-decreasing in t (approve(t,r) => approve(t+1,r))
+       checked=65024  failures=0
+[PASS] P3  monotone non-increasing in r (approve(t,r) => approve(t,r-1))
+       checked=65024  failures=0
+[PASS] P4  any flag set => deny (blk in {1,2,3})
+       checked=49152  failures=0
+       note: non-trivial: 19083 flagged states have Z>0 and would approve without the flag test
+[FAIL] P5  decision == threshold table T[r] and == (5t-4r >= 143), blk=0
+       checked=16384  failures=372
+       - table: t=38 r=12 T[r]=39 got_dec=1
+       - reduced: t=38 r=12 5t-4r=142 got_dec=1
+       - table: t=41 r=16 T[r]=42 got_dec=1
+       - reduced: t=41 r=16 5t-4r=141 got_dec=1
+       ... 368 more
+[FAIL] P6  approval count (brute force vs table) over all 65,536 states
+       checked=65536  failures=1
+       note: approvals = 6361 (table-derived 6175, spec 6175); blk=0 states = 16384
+       - brute count 6361 != spec count 6175
+  verdict: CAUGHT (failing properties: ['P1a', 'P1b', 'P5', 'P6']) -> as expected
+
+==============================================================================
+REAL KERNEL RESULT: ALL PROPERTIES HOLD
+==============================================================================
