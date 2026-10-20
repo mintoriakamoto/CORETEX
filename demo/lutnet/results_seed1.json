@@ -1,0 +1,15 @@
+{
+ "dataset": "sklearn digits, 64 binary pixels, 10 classes, 70/30 split (n_test=540)",
+ "architecture": "LUT layers [64, 512, 256, 100], K=4 inputs per neuron, table entries 16",
+ "soft_training_acc": 0.9463,
+ "compiled_hard_acc": 0.9444,
+ "mlp_64_acc": 0.9278,
+ "mlp_params": 4810,
+ "lut_table_bits": 13888,
+ "lut_table_bytes": 1736,
+ "scalar_vs_vector_rows_checked": 60,
+ "scalar_vs_vector_mismatches": 0,
+ "lut_rows_per_s_numpy": 6443,
+ "mlp_rows_per_s_numpy": 2265443,
+ "train_seconds": 26.3
+}
