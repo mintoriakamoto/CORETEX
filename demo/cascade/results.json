@@ -1,0 +1,63 @@
+{
+ "features": [
+  21,
+  10
+ ],
+ "A": -4,
+ "B": -16,
+ "C": 459,
+ "exact_mismatches_128x128": 0,
+ "cheap_only_acc": 0.848,
+ "expensive_standin_acc": 0.9591,
+ "n_test": 171,
+ "sweep": [
+  {
+   "tau": 0.6,
+   "escalated_frac": 0.0702,
+   "cheap_kept_acc": 0.8805,
+   "cheap_kept_errors": 19,
+   "combined_acc": 0.883,
+   "big_only_acc": 0.9591
+  },
+  {
+   "tau": 0.7,
+   "escalated_frac": 0.1988,
+   "cheap_kept_acc": 0.9051,
+   "cheap_kept_errors": 13,
+   "combined_acc": 0.9064,
+   "big_only_acc": 0.9591
+  },
+  {
+   "tau": 0.8,
+   "escalated_frac": 0.3801,
+   "cheap_kept_acc": 0.934,
+   "cheap_kept_errors": 7,
+   "combined_acc": 0.9181,
+   "big_only_acc": 0.9591
+  },
+  {
+   "tau": 0.9,
+   "escalated_frac": 0.6199,
+   "cheap_kept_acc": 0.9692,
+   "cheap_kept_errors": 2,
+   "combined_acc": 0.9474,
+   "big_only_acc": 0.9591
+  },
+  {
+   "tau": 0.95,
+   "escalated_frac": 0.8012,
+   "cheap_kept_acc": 0.9706,
+   "cheap_kept_errors": 1,
+   "combined_acc": 0.9532,
+   "big_only_acc": 0.9591
+  },
+  {
+   "tau": 0.99,
+   "escalated_frac": 0.9298,
+   "cheap_kept_acc": 1.0,
+   "cheap_kept_errors": 0,
+   "combined_acc": 0.9591,
+   "big_only_acc": 0.9591
+  }
+ ]
+}
