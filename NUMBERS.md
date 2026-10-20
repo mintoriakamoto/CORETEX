@@ -132,3 +132,22 @@ GPU L1 12.9 ns · L2 78 ns · DRAM 193 ns. CPU L1 1.82 ns. These are **access la
 ## 8. Business figures are projections
 
 Everything in `business/` (ARR, CAC, LTV, valuations) is an assumption, not a measurement. The payback math there uses revenue instead of gross margin; recompute it before showing to investors.
+
+## 9. Retracted cluster and latency claims (System One screens, 2026-10-19)
+
+| claim | status | why |
+|---|---|---|
+| 4.3M, 24.7M, 197.8M decisions/s "cluster" | **Retracted** | Per-node Python script output; two nodes show "STANDBY (waiting for network)" in the same capture as "ONLINE"; 2,033,850-row counts do not reach the stated rates. `notes/AUDIT.md:42-43`. |
+| "Xander 22 cores + RTX 4050, 94.6M/s" | **Retracted** | The RTX 4050 in this repo is the nitro laptop (`BLOG_POST.md:35`), not Xander. |
+| 13,652× / 50,000–260,000× faster than AWS Lambda, Stripe Radar, Google Cloud ML | **Retracted** | Compares 115 ns in-process with 30–100 ms cloud round trips. Network latency, not decision speed. |
+| "95%+ accuracy across all decision types" | **Unsupported** | No test in the repo. |
+| "$120 per 1B decisions" | **Unsupported** | Built on the retracted throughput. |
+
+## 10. Block-size tuning (CMP 170HX, count kernel)
+
+| config | rate | status |
+|---|---|---|
+| default (1024,4,3) | 401.315e9 /s | Measured in the 2026-10-01 capture. Conflicts with 522.23e9 in §2 for the same card and kernel. Unreconciled. |
+| (8192,1,1) | 697.524e9 /s | Measured in the capture (1.74× over default). No raw log in this repo. Reproduce with `bench/gpu_ballot_ceiling.cu` (block size must be made a parameter first). |
+
+Mechanism (from the capture and `notes/AUDIT2.md:65`): at block 1024 the grid is 146,000 programs and each issues an atomic add; at 8192 it is 18,300. Status: **reproducible only after a logged rerun.**
