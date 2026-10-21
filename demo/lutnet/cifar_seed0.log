@@ -1,1 +1,2 @@
 data: train (50000, 1024) test (10000, 1024)
+lut epoch 1/8 loss 2.0848 t=437s
