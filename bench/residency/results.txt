@@ -1,0 +1,6 @@
+lookups=2^27 reps=5
+size=     4096 B  lookup_ns=1.315  seq_ns=0.579  checksum=17016880094
+size=    32768 B  lookup_ns=1.346  seq_ns=0.471  checksum=17088772383
+size=   524288 B  lookup_ns=1.424  seq_ns=0.467  checksum=17127028997
+size=  8388608 B  lookup_ns=10.427  seq_ns=0.492  checksum=17113664843
+size=134217728 B  lookup_ns=20.334  seq_ns=0.514  checksum=17113130601

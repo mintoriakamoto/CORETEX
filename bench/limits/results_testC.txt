@@ -1,0 +1,1 @@
+threads=4 n=268435456  stored-state 8.86e9/s  precomputed 12.23e9/s  ratio 1.38x  disagreements 0
