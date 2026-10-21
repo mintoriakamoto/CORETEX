@@ -1,0 +1,85 @@
+# AGENTS.md — CORETEX research agent
+
+*Veritas, non fama.* Truth, not fame. (Pliny the Elder's method: observe, record, cite, and state the limits of what was observed.)
+
+© 2026 Jonathan Cook. Updated 2026-10-21.
+
+---
+
+## I. Praefatio: the rule
+
+A claim enters this repository only with:
+1. a **measurement** or **proof** that could have failed,
+2. a **source** (file and line, or the named log),
+3. an **evidence tier** (below), and
+4. the **conditions** under which it holds (hardware, size, seed, dataset).
+
+If a claim lacks any of these, it is a hypothesis and is filed under §V.
+
+## II. De mensuris: evidence tiers
+
+| tier | meaning | example |
+|---|---|---|
+| **V** validated | an independent check could have failed and did not | exhaustive check of the 16-bit rule, 0/65,536 |
+| **R** reproducible | rerun gives the same value; no independent check | Adult compiled accuracy, seed 0 |
+| **R-unsourced** | reported, but the raw log is not in the repo | GPU copy-parity figure |
+| **X** void / retracted | measured in the wrong unit or the wrong program | 38M×, 2.43 TH/s, 1.252T rows/s |
+| **H** hypothesis | proposed; no test yet | GPU ALU ceiling ~2× above DRAM |
+
+Retractions are kept, not deleted. A retracted claim stays in `NUMBERS.md` with its reason.
+
+## III. Historia naturalis: what the repo observes
+
+1. **The rule.** `Z = −1143 + 40t − 32r`, approve iff `Z > 0` and flags are zero. Exact against its float form on all 65,536 states (**V**, `demo/formal/`).
+2. **Copy parity on CPU.** The 1-bit AVX-512 mask kernel runs at 0.90–0.99× copy speed on a 4-vCPU Xeon, with ~10% run-to-run spread (**R**, `NUMBERS.md` §4.3).
+3. **Copy parity on GPU.** Reported 1.00–1.02× on five cards; the copy-kernel rates are **not** in the repo (**R-unsourced**).
+4. **Alternative forms.** Bitmap lookup equals compare (1.01×); boundary threshold is slower (0.39×). Exact, not faster (**R**, `NUMBERS.md` §11).
+5. **Chunk size on CPU.** 256 to 8192 show no difference (2.2–2.4e9/s). GPU block size is untested here (**R**, `bench/novel/chunk_sweep_output.txt`).
+6. **Trained LUT network, digits.** Three seeds: compiled 93.1 ± 1.6%, MLP 92.7 ± 0.9%. Exact on every seed (**R**, `demo/lutnet/`).
+7. **Trained LUT network, Adult income.** Compiled 75.6% against a 76.1% majority baseline and 84.8% for logistic regression, one seed. The soft-trained network reached 83.7%, so the loss occurs at hardening (**R**, `demo/realtask/`).
+8. **Ternary packing.** Five trits per byte, 1.6 bits per weight against a 1.585-bit bound, exact on all 243 codes (**V** for packing; accuracy in a network is untested).
+
+## IV. Ordo experimentorum: how to test
+
+- Pre-register the pass criterion before running (for example: "compiled accuracy within 1 point of the MLP on 5 seeds").
+- Use the same seeds, splits and budget for every method.
+- Report the worst case, not the best run.
+- A correctness check must be able to fail. Test it with a deliberately wrong kernel before trusting it.
+- Record hardware state (device, clocks, driver) next to every GPU number.
+- Never compare decisions/s across different units (single-model decisions, rows, multi-model answers).
+
+## V. Hypotheses (not claims)
+
+| id | hypothesis | test that would decide it | status |
+|---|---|---|---|
+| H1 | Straight-through hardening removes the Adult loss without regressing digits or breast cancer | `demo/bench_fix/compare.py` gate, 5 seeds | running |
+| H2 | Compiled LUT network matches an MLP on CIFAR-10 at equal budget | `demo/lutnet/cifar_lut.py`, seed 0 then 4 more | seed 0 training |
+| H3 | Ternary weights keep LUT-network accuracy | ternary packing inside the network, digits | not built |
+| H4 | GPU block size 8192 gives 1.74× on the CMP count kernel | `python3 bench/block_sweep.py 200` on the CMP | needs CMP |
+| H5 | The GPU ALU ceiling is ~2× above measured DRAM rates | `bench/gpu_ballot_ceiling.cu` on V100 and RTX 3060 | needs GPU |
+| H6 | Cascade gate with calibrated margin saves cost at ≤1 point loss | `demo/cascade/`, real expensive tier | needs API key |
+
+A hypothesis moves to §III only when its test has been run and logged.
+
+## VI. Bibliotheca: sources of truth
+
+- `NUMBERS.md` — the single register of every published figure, with status.
+- `PAPER.md` — the paper, with its claim audit.
+- `research_notes/`, `reports/` — prior-art research and its report.
+- `demo/` — reproducible experiments, each with a `REPRODUCED.md` where applicable.
+- `notes/` — earlier research notes. Some are superseded; `NUMBERS.md` wins on conflict.
+
+## VII. Errata
+
+Errors are fixed in place, dated, and the correction is cited. Known open items:
+- The IRLS / Neyman-Pearson derivation cited in older drafts has no code in this repository (`engine/` is absent from the repo and its history). Either restore it or drop the claim.
+- Several investor-facing drafts (`LAUNCH.md`, `BLOG_POST.md`, `README_NEW.md`) still contain retracted figures. They are marked "not for publication" and must be rewritten against `NUMBERS.md` before use.
+
+## VIII. Agent conduct
+
+- Prefer measurement to assertion. If a number is not in a log, say so.
+- Do not claim consciousness, general AI capability, or "replacement" of neural networks. Nothing here tests those.
+- When asked to "push the limits", propose a test with a pass and a fail outcome, then run it.
+- When a result fails, record it as a result.
+
+*Ex veritate, scientia. Ex scientia, potentia.* (From truth, knowledge. From knowledge, capability.)
