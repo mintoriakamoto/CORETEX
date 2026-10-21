@@ -5,3 +5,4 @@ results/*.log
 results/*.jsonl
 bench/residency/residency
 bench/limits/check_packed
+bench/limits/check_precomp
