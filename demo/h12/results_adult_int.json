@@ -1,0 +1,42 @@
+[
+ {
+  "seed": 0,
+  "float_acc": 0.8148,
+  "int_acc": 0.8147,
+  "delta_points": -0.01,
+  "int_vs_float_disagreements": 215,
+  "n_test": 14653
+ },
+ {
+  "seed": 1,
+  "float_acc": 0.8143,
+  "int_acc": 0.8158,
+  "delta_points": 0.15,
+  "int_vs_float_disagreements": 234,
+  "n_test": 14653
+ },
+ {
+  "seed": 2,
+  "float_acc": 0.8126,
+  "int_acc": 0.8138,
+  "delta_points": 0.12,
+  "int_vs_float_disagreements": 177,
+  "n_test": 14653
+ },
+ {
+  "seed": 3,
+  "float_acc": 0.8098,
+  "int_acc": 0.8113,
+  "delta_points": 0.15,
+  "int_vs_float_disagreements": 276,
+  "n_test": 14653
+ },
+ {
+  "seed": 4,
+  "float_acc": 0.8151,
+  "int_acc": 0.8141,
+  "delta_points": -0.1,
+  "int_vs_float_disagreements": 207,
+  "n_test": 14653
+ }
+]
