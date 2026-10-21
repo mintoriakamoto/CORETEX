@@ -1,0 +1,6 @@
+sampled threads=1  mean cpu MHz=2800 over 4 cpus
+threads=1  ops/s=7.868e+08  time=2.729
+sampled threads=2  mean cpu MHz=2800 over 4 cpus
+threads=2  ops/s=1.597e+09  time=1.345
+sampled threads=4  mean cpu MHz=2800 over 4 cpus
+threads=4  ops/s=3.050e+09  time=0.704

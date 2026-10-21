@@ -8,7 +8,7 @@ Discoveries are retained here with their source; a hypothesis moves up only when
 2. **The arithmetic is free; speed = bytes moved.** copy-parity on CPU (0.98x) and 5 GPUs (1.00-1.02x).
 3. **Fusion = 3.2x** (no input read) on CPU; it lowers the constant, not the asymptote. (RESULT_pipeline, RESULT_scaling)
 4. **1 ALU op/decision** consumer (precomputed L); exact. (RESULT_precomputed)
-5. **The 4-thread ceiling is hardware** (all-core clock), not code: register-only kernels collapse too. (RESULT_vecprod)
+5. **The 4-thread collapse (~0.6 eff) is UNEXPLAINED.** Earlier attributed to all-core clock; NOT supported: an integer compute workload scales 0.97 at 4 threads (bench/clock/RESULT_clock.md). Cause open.
 6. **CANDIDATE LAW (n=1 CPU, n=1 ISA): lane-expressible bounded decisions run near copy speed.** R2 (nonlinear, 2 mults) 1.16x;
    R3 (per-lane popcount) 12x. Observed on one AVX-512 CPU only; a hypothesis until tested on other ISAs. (RESULT_generality)
 
