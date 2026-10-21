@@ -1,0 +1,42 @@
+[
+ {
+  "seed": 0,
+  "lut_acc": 0.8889,
+  "auc_purity": 0.524,
+  "auc_mlp_conf": 0.855,
+  "auc_random": 0.4777,
+  "zero_support_frac": 0.9537
+ },
+ {
+  "seed": 1,
+  "lut_acc": 0.8944,
+  "auc_purity": 0.528,
+  "auc_mlp_conf": 0.8789,
+  "auc_random": 0.4646,
+  "zero_support_frac": 0.9481
+ },
+ {
+  "seed": 2,
+  "lut_acc": 0.9,
+  "auc_purity": 0.5195,
+  "auc_mlp_conf": 0.8436,
+  "auc_random": 0.4449,
+  "zero_support_frac": 0.9648
+ },
+ {
+  "seed": 3,
+  "lut_acc": 0.8926,
+  "auc_purity": 0.5239,
+  "auc_mlp_conf": 0.856,
+  "auc_random": 0.5235,
+  "zero_support_frac": 0.9574
+ },
+ {
+  "seed": 4,
+  "lut_acc": 0.8926,
+  "auc_purity": 0.5259,
+  "auc_mlp_conf": 0.8456,
+  "auc_random": 0.5027,
+  "zero_support_frac": 0.9519
+ }
+]
