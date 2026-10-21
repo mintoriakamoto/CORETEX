@@ -13,3 +13,4 @@ bench/limits/vecprod
 bench/limits/generality
 bench/limits/generality2
 bench/autotune/vp_*
+bench/limits/predict
