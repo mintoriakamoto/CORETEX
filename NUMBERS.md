@@ -174,5 +174,7 @@ Result: neither alternative beats compare on this scalar path. The boundary form
 | precomputed consumer vs stored-state kernel, 4 threads | 12.23e9 vs 8.86e9 /s (1.38x) | at least 1.5x: FAIL | same, `results_testC.txt` |
 | random lookup latency by table size (H9) | 1.32 ns (4 KiB), 1.42 (512 KiB), 10.4 (8 MiB), 20.3 (128 MiB) | overall FAIL (rule 2) | `demo/residency/RESULT.md` |
 
-The 1.38x covers the consumer only; the producer's cost is not included. The whole-pipeline test
-(`bench/limits/PREREG_pipeline.md`) is pre-registered and not yet run.
+The 1.38x covers the consumer only. Whole pipeline (`bench/limits/RESULT_pipeline.md`, 4 threads, n = 2^28):
+stored state 5.81e9/s; precomputed 6.30e9/s (0.92x time, FAIL vs 0.8x); **fused 18.57e9/s (0.31x time, PASS vs 0.5x)**,
+0 disagreements, must-fail check fires. The fused figure is the decision inside its producer; do not compare it
+with stored-state decisions/s.
