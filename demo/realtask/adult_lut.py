@@ -82,7 +82,7 @@ lr = LogisticRegression(max_iter=2000).fit(Xtr, ytr); lr_acc = float(lr.score(Xt
 mlp = MLPClassifier(hidden_layer_sizes=(64,), max_iter=60, random_state=SEED).fit(Xtr, ytr)
 mlp_acc = float(mlp.score(Xte, yte)); mlp_params = int(sum(c.size for c in mlp.coefs_) + sum(b.size for b in mlp.intercepts_))
 
-out = dict(seed=SEED, task="UCI Adult income (OpenML 'adult' v2), 30% test, binary bits=%d" % N_IN,
+out = dict(seed=SEED, task=f"UCI Adult income (OpenML adult v2), 30% test, binary bits={N_IN}",
            base_rate_positive=round(float(y.mean()), 4), soft_lut_acc=round(soft_acc, 4),
            compiled_lut_acc=round(compiled_acc, 4), logistic_acc=round(lr_acc, 4), mlp64_acc=round(mlp_acc, 4),
            mlp_params=mlp_params, lut_table_bytes=int(sum(t.size for _, t in layers) // 8),
