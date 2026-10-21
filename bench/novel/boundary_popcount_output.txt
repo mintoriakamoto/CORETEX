@@ -1,0 +1,5 @@
+exhaustive mismatches vs float spec: compare=0 bitmap=0 boundary=0 (approvals=6175)
+stream n=200000000  counts A=18847022 B=18847022 C=18847022  AGREE
+compare    2.267 e9/s
+bitmap     2.195 e9/s  (0.97x compare)
+boundary   0.781 e9/s  (0.34x compare)

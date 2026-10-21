@@ -151,3 +151,15 @@ Everything in `business/` (ARR, CAC, LTV, valuations) is an assumption, not a me
 | (8192,1,1) | 697.524e9 /s | Measured in the capture (1.74× over default). No raw log in this repo. Reproduce with `bench/gpu_ballot_ceiling.cu` (block size must be made a parameter first). |
 
 Mechanism (from the capture and `notes/AUDIT2.md:65`): at block 1024 the grid is 146,000 programs and each issues an atomic add; at 8192 it is 18,300. Status: **reproducible only after a logged rerun.**
+
+## 11. Alternative evaluation forms (CPU, 4 vCPU container, 2026-10-21)
+
+Source: `bench/novel/boundary_popcount.c`, output in `bench/novel/boundary_popcount_output.txt`. n = 2e8 random states, best of 5.
+
+| form | exhaustive vs float spec | rate | vs compare |
+|---|---|---|---|
+| compare (integer rule) | 0 / 65,536 | 2.23e9 /s | 1.00× |
+| bitmap (65,536-bit table, 8 KB) | 0 / 65,536 | 2.24e9 /s | 1.01× |
+| boundary (128-entry threshold T[r]) | 0 / 65,536 | 0.87e9 /s | 0.39× |
+
+Result: neither alternative beats compare on this scalar path. The boundary form is a compressed representation (128 numbers in place of 65,536 outputs), not a speed-up. Mask-based compare (section 4.3) remains the fastest CPU form in this repo.
