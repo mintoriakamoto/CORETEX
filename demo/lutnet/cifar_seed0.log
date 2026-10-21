@@ -4,3 +4,4 @@ lut epoch 2/8 loss 1.7371 t=774s
 lut epoch 3/8 loss 1.5233 t=1089s
 lut epoch 4/8 loss 1.4833 t=1392s
 lut epoch 5/8 loss 1.2255 t=1710s
+lut epoch 6/8 loss 1.2062 t=2023s
