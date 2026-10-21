@@ -10,3 +10,5 @@ bench/limits/time_precomp
 bench/limits/pipeline
 bench/limits/pipeline2
 bench/limits/vecprod
+bench/limits/generality
+bench/limits/generality2

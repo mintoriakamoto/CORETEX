@@ -1,0 +1,4 @@
+threads=4 n=268435456
+R1   mism 0/65536  copy 11.48e9/s  decide 0.96e9/s  ratio 11.990x copy
+R2   mism 0/65536  copy 11.42e9/s  decide 0.72e9/s  ratio 15.965x copy
+R3   mism 0/65536  copy 11.07e9/s  decide 0.75e9/s  ratio 14.725x copy

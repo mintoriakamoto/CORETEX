@@ -1,0 +1,4 @@
+threads=4 n=268435456  (each rule inlined, auto-vectorizable)
+R1   mism 0/65536  copy 10.61e9/s  decide 9.18e9/s  ratio 1.156x copy
+R2   mism 0/65536  copy 10.62e9/s  decide 9.19e9/s  ratio 1.156x copy
+R3   mism 0/65536  copy 11.12e9/s  decide 0.94e9/s  ratio 11.890x copy
