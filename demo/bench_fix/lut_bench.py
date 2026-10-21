@@ -49,9 +49,13 @@ class LUTLayer(nn.Module):
     def forward(self, x):
         if METHOD == "soft":
             return self.soft(x)
-        s = self.soft(x)                                   # value: exact hard lookup when x is hard
+        s = self.soft(x)
+        if METHOD == "anneal":
+            a = ANNEAL[0]
+            hard = (s.detach() > 0.5).float()
+            return (1 - a) * s + a * (hard + s - s.detach())
         hard = (s.detach() > 0.5).float()
-        return hard + s - s.detach()                       # forward = hard bit, backward = soft gradient
+        return hard + s - s.detach()
 
 class Net(nn.Module):
     def __init__(self):
@@ -69,10 +73,12 @@ def hard_forward(layers, bits):
         h = table[np.arange(conn.shape[0])[None, :], idx]
     return h
 
+ANNEAL = [0.0]
 net = Net(); opt = torch.optim.Adam(net.parameters(), lr=LR)
 Xt, yt = torch.tensor(Xtr), torch.tensor(ytr)
 t0 = time.time()
 for ep in range(EPOCHS):
+    ANNEAL[0] = ep / max(1, EPOCHS - 1)
     perm = torch.randperm(len(Xt))
     for i in range(0, len(Xt), BATCH):
         idx = perm[i:i + BATCH]
