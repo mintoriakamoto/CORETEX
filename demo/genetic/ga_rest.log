@@ -1,2 +1,5 @@
 {"seed": 1, "task": "digits", "method": "genetic", "val_acc": 0.3651, "test_acc": 0.3, "mismatches": 0, "checked": 27, "table_bytes": 1736, "gens": 400, "pop": 60, "seconds": 1931.5}
 {"seed": 2, "task": "digits", "method": "genetic", "val_acc": 0.3056, "test_acc": 0.3148, "mismatches": 0, "checked": 27, "table_bytes": 1736, "gens": 400, "pop": 60, "seconds": 943.6}
+{"seed": 3, "task": "digits", "method": "genetic", "val_acc": 0.381, "test_acc": 0.35, "mismatches": 0, "checked": 27, "table_bytes": 1736, "gens": 400, "pop": 60, "seconds": 888.7}
+{"seed": 4, "task": "digits", "method": "genetic", "val_acc": 0.3651, "test_acc": 0.3333, "mismatches": 0, "checked": 27, "table_bytes": 1736, "gens": 400, "pop": 60, "seconds": 837.1}
+GA_DONE
