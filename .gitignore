@@ -4,3 +4,4 @@ __pycache__/
 results/*.log
 results/*.jsonl
 bench/residency/residency
+bench/limits/check_packed
