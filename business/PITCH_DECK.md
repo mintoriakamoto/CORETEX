@@ -13,7 +13,7 @@
 ### Slide 1: Cover
 **"Deterministic AI for High-Stakes Decisions"**
 - CORETEX logo
-- Tagline: "522 Billion Exact Decisions per Second. 100% Explainable. FDA-Approvable."
+- Tagline: "Exact integer decisions at memory speed (measured; see NUMBERS.md)."
 - Founders: [Names]
 - Date: [Month] 2026
 
@@ -303,7 +303,7 @@ Three visions:
 - Autonomous vehicles: $30B safety decisions (liability is existential)"
 
 **Solution (1.5 min):**
-"We built a compiler that turns domain knowledge (medical protocols, fraud rules) into decision kernels that run at 12.9 nanoseconds. That's 38 million times faster than neural networks. Every decision is auditable. Every decision is explainable. And FDA approves deterministic systems."
+"We built a compiler that turns a bounded decision rule into an integer kernel. We verified it exactly against its specification on all 65,536 states, and it reaches 522 billion decisions per second on a single GPU (count only, measured; see NUMBERS.md). A neural network decision through an LLM call runs at 64 per second. Whether a compiled rule is accurate enough for a given task is measured per task, not assumed."
 
 **Proof (0.5 min):**
 "We validated melanoma diagnosis on 500 cases. We achieved 96% sensitivity, 92% specificity. That's better than neural networks, better than human experts, and fast enough for real-time medical workflow."

@@ -12,7 +12,7 @@
 
 CORETEX is a deterministic AI compiler that transforms domain knowledge into explainable, high-speed decision kernels for high-stakes environments.
 
-**What we do:** Compile domain knowledge (medical protocols, fraud rules, safety constraints) into L1-resident decision kernels that execute at 12.9 nanoseconds—38 million times faster than neural networks, with 100% explainability and proven fairness.
+**What we do:** Compile bounded decision rules (for example a scope gate or a fraud threshold) into integer kernels that we verify exhaustively against their specification. Speed is measured, not assumed (see NUMBERS.md). Accuracy against a neural network is measured per task; it is not a general claim.
 
 **Why it matters:** Neural networks approximate. For healthcare (lives), finance (fairness), and safety-critical systems (liability), approximation is unacceptable. We've proven deterministic compilation is faster, safer, and approvable.
 

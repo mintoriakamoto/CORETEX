@@ -197,7 +197,7 @@
 "Diagnostic AI that doctors can trust is hard to find. Neural networks are accurate but unexplainable. We built something faster and more explainable."
 
 **Solution statement:**
-"CORETEX turns medical knowledge into decision kernels that run at 12.9 nanoseconds. Every diagnosis is auditable. Every decision is explainable."
+"CORETEX turns bounded decision rules into integer kernels that we verify exhaustively against their specification. Every diagnosis is auditable. Every decision is explainable."
 
 **Key talking points:**
 1. **Speed:** 8.16e9× the decision rate of an LLM routing call (522.23e9/s vs 64/s, measured — see NUMBERS.md)
