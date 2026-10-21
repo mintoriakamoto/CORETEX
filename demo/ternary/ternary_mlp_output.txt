@@ -1,0 +1,8 @@
+{'seed': 1, 'float_mlp': 0.9278, 'ternary_mlp': 0.7981, 'nonzero_fraction': 0.621, 'bits_per_weight': 1.6}
+  warnings.warn(
+{'seed': 2, 'float_mlp': 0.9185, 'ternary_mlp': 0.8796, 'nonzero_fraction': 0.6229, 'bits_per_weight': 1.6}
+  warnings.warn(
+{'seed': 3, 'float_mlp': 0.9444, 'ternary_mlp': 0.7556, 'nonzero_fraction': 0.6172, 'bits_per_weight': 1.6}
+  warnings.warn(
+{'seed': 4, 'float_mlp': 0.9352, 'ternary_mlp': 0.8185, 'nonzero_fraction': 0.6187, 'bits_per_weight': 1.6}
+{"mean_drop": 0.107, "worst_drop": 0.1888, "seeds": [{"seed": 0, "float_mlp": 0.9315, "ternary_mlp": 0.8704, "nonzero_fraction": 0.6153, "bits_per_weight": 1.6}, {"seed": 1, "float_mlp": 0.9278, "ternary_mlp": 0.7981, "nonzero_fraction": 0.621, "bits_per_weight": 1.6}, {"seed": 2, "float_mlp": 0.9185, "ternary_mlp": 0.8796, "nonzero_fraction": 0.6229, "bits_per_weight": 1.6}, {"seed": 3, "float_mlp": 0.9444, "ternary_mlp": 0.7556, "nonzero_fraction": 0.6172, "bits_per_weight": 1.6}, {"seed": 4, "float_mlp": 0.9352, "ternary_mlp": 0.8185, "nonzero_fraction": 0.6187, "bits_per_weight": 1.6}]}

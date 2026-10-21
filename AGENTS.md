@@ -37,7 +37,7 @@ Retractions are kept, not deleted. A retracted claim stays in `NUMBERS.md` with 
 5. **Chunk size on CPU.** 256 to 8192 show no difference (2.2–2.4e9/s). GPU block size is untested here (**R**, `bench/novel/chunk_sweep_output.txt`).
 6. **Trained LUT network, digits.** Three seeds: compiled 93.1 ± 1.6%, MLP 92.7 ± 0.9%. Exact on every seed (**R**, `demo/lutnet/`).
 7. **Trained LUT network, Adult income.** Compiled 75.6% against a 76.1% majority baseline and 84.8% for logistic regression, one seed. The soft-trained network reached 83.7%, so the loss occurs at hardening (**R**, `demo/realtask/`).
-8. **Ternary packing.** Five trits per byte, 1.6 bits per weight against a 1.585-bit bound, exact on all 243 codes (**V** for packing; accuracy in a network is untested).
+8. **Ternary packing.** Five trits per byte, 1.6 bits per weight against a 1.585-bit bound, exact on all 243 codes (**V** for packing). Post-training ternarization of a digits MLP loses 10.7 points on average (**R**, failed H3).
 
 ## IV. Ordo experimentorum: how to test
 
@@ -54,7 +54,7 @@ Retractions are kept, not deleted. A retracted claim stays in `NUMBERS.md` with 
 |---|---|---|---|
 | H1 | Straight-through hardening removes the Adult loss without regressing digits or breast cancer | `demo/bench_fix/compare.py` gate, 5 seeds | running |
 | H2 | Compiled LUT network matches an MLP on CIFAR-10 at equal budget | `demo/lutnet/cifar_lut.py`, seed 0 then 4 more | seed 0 training |
-| H3 | Ternary weights keep LUT-network accuracy | ternary packing inside the network, digits | not built |
+| H3 | Ternary-quantized (−1, 0, +1) MLP weights keep accuracy on digits (the LUT network has no weights; corrected 2026-10-21) | `demo/ternary/ternary_mlp.py`, 5 seeds, vs float MLP and LUT | **FAILED** (post-training ternarization: mean drop 10.7 points, worst 18.9, 5 seeds; `demo/ternary/ternary_mlp_output.txt`). Quantization-aware training is a new hypothesis, H7, not yet tested. |
 | H4 | GPU block size 8192 gives 1.74× on the CMP count kernel | `python3 bench/block_sweep.py 200` on the CMP | needs CMP |
 | H5 | The GPU ALU ceiling is ~2× above measured DRAM rates | `bench/gpu_ballot_ceiling.cu` on V100 and RTX 3060 | needs GPU |
 | H6 | Cascade gate with calibrated margin saves cost at ≤1 point loss | `demo/cascade/`, real expensive tier | needs API key |
