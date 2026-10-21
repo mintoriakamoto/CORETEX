@@ -58,6 +58,8 @@ Retractions are kept, not deleted. A retracted claim stays in `NUMBERS.md` with 
 | H4 | GPU block size 8192 gives 1.74× on the CMP count kernel | `python3 bench/block_sweep.py 200` on the CMP | needs CMP |
 | H5 | The GPU ALU ceiling is ~2× above measured DRAM rates | `bench/gpu_ballot_ceiling.cu` on V100 and RTX 3060 | needs GPU |
 | H6 | Cascade gate with calibrated margin saves cost at ≤1 point loss | `demo/cascade/`, real expensive tier | needs API key |
+| H7 | Trit-valued (k=3) LUT network: each neuron reads K trit inputs and writes one trit; table has 3^K entries. Packing 5 trits/byte between layers. Compare with binary LUT net and float MLP on digits, 5 seeds. Pre-register before running. | `demo/trit/trit_lut.py` (to build) | not run |
+| H8 | Base-k generalization: LUT networks over base k (k=2,3,4,5) show a table-size vs accuracy curve with a peak at small k, given fixed samples per cell | sweep k on digits at fixed total training samples | not run |
 
 A hypothesis moves to §III only when its test has been run and logged.
 
