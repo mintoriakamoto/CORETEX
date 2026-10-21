@@ -1,0 +1,9 @@
+=== 1 threads ===
+P0 stored-state  0.159 s  1.69e9/s
+P2 fused         0.052 s  5.17e9/s  P2/P0 time 0.327  disagreements 0
+=== 2 threads ===
+P0 stored-state  0.083 s  3.23e9/s
+P2 fused         0.026 s  10.15e9/s  P2/P0 time 0.318  disagreements 0
+=== 4 threads ===
+P0 stored-state  0.047 s  5.77e9/s
+P2 fused         0.017 s  15.87e9/s  P2/P0 time 0.363  disagreements 0
