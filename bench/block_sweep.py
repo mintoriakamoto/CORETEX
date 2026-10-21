@@ -27,7 +27,7 @@ def main():
     z = torch.from_numpy(z_np).to(dev)
     want = ref_count(z_np)
     print(f"device={torch.cuda.get_device_name(0)} n={n:,} reference_count={want}")
-    for block in [512, 1024, 2048, 4096, 8192, 16384]:
+    for block in [256, 512, 1024, 2048, 4096, 8192, 16384]:
         for warps in [2, 4, 8]:
             out = torch.zeros(1, dtype=torch.int64, device=dev)
             grid = (triton.cdiv(n, block),)
