@@ -1,0 +1,14 @@
+{
+  "model": "H12 digits",
+  "seed": 0,
+  "train_accuracy": 0.9407407407407408,
+  "test_accuracy": 0.9537037037037037,
+  "kernel_states": 1212,
+  "matrix_hash": "a08096a82cd7d838d1d80dd53853b4740ac5bb87def3820aca96d2290081b76c",
+  "tier": "R",
+  "train_mismatches": 40,
+  "test_mismatches": 25,
+  "throughput_kernel_samples_per_s": 36848.98841028688,
+  "throughput_model_samples_per_s": 551635.08727226,
+  "speedup": 0.06679957323327411
+}
