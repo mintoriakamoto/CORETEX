@@ -1,0 +1,14 @@
+{
+ "seed": 0,
+ "task": "UCI Adult income (OpenML adult v2), 30% test, binary bits=147",
+ "base_rate_positive": 0.2393,
+ "soft_lut_acc": 0.8366,
+ "compiled_lut_acc": 0.7561,
+ "logistic_acc": 0.8484,
+ "mlp64_acc": 0.8355,
+ "mlp_params": 9537,
+ "lut_table_bytes": 3272,
+ "scalar_vs_vector_checked": 367,
+ "scalar_vs_vector_mismatches": 0,
+ "lut_train_s": 289.9
+}
