@@ -178,3 +178,16 @@ The 1.38x covers the consumer only. Whole pipeline (`bench/limits/RESULT_pipelin
 stored state 5.81e9/s; precomputed 6.30e9/s (0.92x time, FAIL vs 0.8x); **fused 18.57e9/s (0.31x time, PASS vs 0.5x)**,
 0 disagreements, must-fail check fires. The fused figure is the decision inside its producer; do not compare it
 with stored-state decisions/s.
+
+## 13. Results since §12 (2026-10-21), with status
+
+| result | value | status | source |
+|---|---|---|---|
+| Fused vs stored pipeline, 4 threads | 3.2× faster, 0 disagreements | V (must-fail fires) | `bench/limits/RESULT_pipeline.md` |
+| Fused scaling, 4-thread efficiency | fused 0.767 vs stored 0.854 | FAIL (fusion does not change scaling) | `bench/limits/RESULT_scaling.md` |
+| Count-only fused, 4-thread efficiency | 0.552 | FAIL (output writes not the limit) | `bench/limits/RESULT_countonly.md` |
+| Vectorized producer, 4 threads | 13.93e9/s, eff 0.607 | FAIL vs 2× rule | `bench/limits/RESULT_vecprod.md` |
+| 4-thread collapse cause | not clock (integer workload scales 0.97) | UNEXPLAINED | `bench/clock/RESULT_clock.md` |
+| Lane-class candidate (A,B,C,D,clz) | 5 valid rules predicted, 5 hit after re-runs | candidate, one CPU/compiler | `bench/limits/RESULT_predict.md`, `RESULT_clz.md` |
+| Rule E (16-bit clz as written) | constant predicate, VOID | **RETRACTED**: its 0-mismatch and timing were vacuous | `bench/limits/RESULT_predict.md` |
+| Autotune chunk sweep | plateau 21.6–22.5e9/s, 1024–65536 blocks | plateau, not an optimum | `bench/autotune/RESULT_tune.md` |

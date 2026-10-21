@@ -1,8 +1,8 @@
 # CORETEX — Compiled Decisions
 
-© 2026 Jonathan Cook. All rights reserved. · Updated 2026-10-19 · Every number below comes from [NUMBERS.md](NUMBERS.md).
+© 2026 Jonathan Cook. All rights reserved. · Updated 2026-10-21 · Every number below comes from [NUMBERS.md](NUMBERS.md). Figures marked *unreconciled* or *R-unsourced* are not settled.
 
-**A deterministic decision, compiled to integer arithmetic, runs at 522 billion per second with zero errors. The bottleneck was never the math. It was how we call it.**
+**A deterministic decision, compiled to integer arithmetic, is exact on all 65,536 states. On this CPU the kernel runs at memory-copy speed when its output is 1 bit. Fleet GPU throughput (522e9/s) is unreconciled; see NUMBERS.md §7 and §10.**
 
 ---
 
@@ -10,10 +10,10 @@
 
 | | |
 |---|---|
-| Fleet best (CMP 170HX, Triton, integer) | **522.23e9 decisions/s** |
+| Fleet capture (CMP 170HX, count-only) | 522.23e9 decisions/s — *unreconciled* (401e9 and 408e9 for the same card in other captures; raw logs not in repo) |
 | Best CPU (Ryzen 9950X, AVX-512) | **53.27e9 decisions/s** |
 | Correctness | **0 / 65,536** states mismatched vs the float spec, on every device, plus a proof (below) |
-| Kernel cost vs a plain memory copy | **1.00×–1.02× on all 5 GPUs**; **0.98× on CPU** with AVX-512 mask output (16.6e9/s on 4 vCPUs) |
+| Kernel cost vs a plain memory copy | **0.98× on CPU** with 1-bit AVX-512 mask output (16.6e9/s on 4 vCPUs, measured here). GPU copy-parity (1.00–1.02×) is *R-unsourced*: the copy-kernel rates are not in the repo. |
 | Same decision via LLM call | 64 /s → the compiled kernel is **8.16e9×** that rate |
 | Same decision via HTTP+JSON | 640 /s; binary endpoint 504e6 /s (786× the JSON batch path) |
 
