@@ -1,0 +1,9 @@
+{
+ "weights": 5000000,
+ "bytes": 1000000,
+ "bits_per_weight": 1.6,
+ "information_bound_bits": 1.585,
+ "roundtrip_random": true,
+ "exhaustive_all_243_codes": true,
+ "lut_decode_weights_per_s_numpy": 420922119
+}
