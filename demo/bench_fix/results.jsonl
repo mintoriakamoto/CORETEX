@@ -1,0 +1,2 @@
+{"task": "digits", "method": "soft", "seed": 0, "n_test": 540, "bits": 64, "majority": 0.1019, "trained_forward_acc": 0.937, "compiled_acc": 0.9241, "logistic_acc": 0.9296, "mlp64_acc": 0.9278, "table_bytes": 1936, "mismatches": 0, "checked": 60, "train_s": 4.6}
+{"task": "digits", "method": "soft", "seed": 1, "n_test": 540, "bits": 64, "majority": 0.1019, "trained_forward_acc": 0.9352, "compiled_acc": 0.9148, "logistic_acc": 0.9204, "mlp64_acc": 0.9352, "table_bytes": 1936, "mismatches": 0, "checked": 60, "train_s": 4.0}
