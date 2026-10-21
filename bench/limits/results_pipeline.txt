@@ -1,0 +1,4 @@
+threads=4 n=268435456
+P0 stored-state  0.046 s  5.81e9/s
+P1 precomputed   0.043 s  6.30e9/s  P1/P0 time 0.923  disagreements 0
+P2 fused         0.014 s  18.57e9/s  P2/P0 time 0.313  disagreements 0

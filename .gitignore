@@ -7,3 +7,4 @@ bench/residency/residency
 bench/limits/check_packed
 bench/limits/check_precomp
 bench/limits/time_precomp
+bench/limits/pipeline
