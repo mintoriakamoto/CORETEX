@@ -1,5 +1,6 @@
-chunk=  256   2.093 e9/s  count OK
-chunk=  512   2.081 e9/s  count OK
-chunk= 1024   2.131 e9/s  count OK
-chunk= 2048   2.086 e9/s  count OK
-chunk= 4096   2.167 e9/s  count OK
+chunk=  256   2.249 e9/s  count OK
+chunk=  512   2.376 e9/s  count OK
+chunk= 1024   2.351 e9/s  count OK
+chunk= 2048   2.422 e9/s  count OK
+chunk= 4096   2.216 e9/s  count OK
+chunk= 8192   2.395 e9/s  count OK

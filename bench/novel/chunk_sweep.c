@@ -9,8 +9,8 @@ int main(void){
   size_t n=200000000ULL; uint16_t*in=aligned_alloc(64,n*2); uint64_t x=88172645463325252ULL;
   for(size_t i=0;i<n;i++){x^=x<<13;x^=x>>7;x^=x<<17;in[i]=(uint16_t)x;}
   long ref=0; for(size_t i=0;i<n;i++) ref+=dec(in[i]);
-  int chunks[]={256,512,1024,2048,4096};
-  for(int c=0;c<5;c++){
+  int chunks[]={256,512,1024,2048,4096,8192};
+  for(int c=0;c<6;c++){
     size_t C=chunks[c]; double best=1e9; long cnt=0;
     for(int k=0;k<5;k++){
       double t0=now(); long acc=0;
