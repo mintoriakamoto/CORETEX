@@ -1,0 +1,42 @@
+[
+ {
+  "seed": 0,
+  "float_acc": 0.9389,
+  "ternary_acc": 0.3278,
+  "delta_points": -61.11,
+  "argmax_disagreements": 355,
+  "n_test": 540
+ },
+ {
+  "seed": 1,
+  "float_acc": 0.9333,
+  "ternary_acc": 0.3296,
+  "delta_points": -60.37,
+  "argmax_disagreements": 364,
+  "n_test": 540
+ },
+ {
+  "seed": 2,
+  "float_acc": 0.9259,
+  "ternary_acc": 0.2833,
+  "delta_points": -64.26,
+  "argmax_disagreements": 386,
+  "n_test": 540
+ },
+ {
+  "seed": 3,
+  "float_acc": 0.937,
+  "ternary_acc": 0.3111,
+  "delta_points": -62.59,
+  "argmax_disagreements": 377,
+  "n_test": 540
+ },
+ {
+  "seed": 4,
+  "float_acc": 0.9407,
+  "ternary_acc": 0.3185,
+  "delta_points": -62.22,
+  "argmax_disagreements": 366,
+  "n_test": 540
+ }
+]
