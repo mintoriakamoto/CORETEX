@@ -1,0 +1,69 @@
+{
+ "hardware": {
+  "cpu": {
+   "model": "Intel(R) Xeon(R) Processor @ 2.80GHz",
+   "logical_cpus": 4,
+   "caches_bytes": {
+    "L1d": 32768,
+    "L2": 1048576,
+    "L3": 34603008
+   },
+   "simd": {
+    "avx2": true,
+    "avx512f": true,
+    "avx512bw": true,
+    "avx512vl": true,
+    "avx512_vnni": true,
+    "avx512_vpopcntdq": false
+   },
+   "lane_popcount_native": false
+  },
+  "gpu": {
+   "present": false,
+   "reason": "nvidia-smi not found"
+  }
+ },
+ "sweep": [
+  {
+   "chunk_blocks": 64,
+   "rate_e9": 12.42,
+   "exact": true
+  },
+  {
+   "chunk_blocks": 256,
+   "rate_e9": 17.88,
+   "exact": true
+  },
+  {
+   "chunk_blocks": 1024,
+   "rate_e9": 22.05,
+   "exact": true
+  },
+  {
+   "chunk_blocks": 4096,
+   "rate_e9": 21.6,
+   "exact": true
+  },
+  {
+   "chunk_blocks": 8192,
+   "rate_e9": 22.54,
+   "exact": true
+  },
+  {
+   "chunk_blocks": 16384,
+   "rate_e9": 17.75,
+   "exact": true
+  },
+  {
+   "chunk_blocks": 65536,
+   "rate_e9": 21.67,
+   "exact": true
+  }
+ ],
+ "selected": {
+  "chunk_blocks": 8192,
+  "rate_e9": 22.54,
+  "exact": true
+ },
+ "rule": "selected = fastest chunk among exact candidates; no candidate kept without MATCH"
+}

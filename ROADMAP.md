@@ -9,8 +9,8 @@ Discoveries are retained here with their source; a hypothesis moves up only when
 3. **Fusion = 3.2x** (no input read) on CPU; it lowers the constant, not the asymptote. (RESULT_pipeline, RESULT_scaling)
 4. **1 ALU op/decision** consumer (precomputed L); exact. (RESULT_precomputed)
 5. **The 4-thread ceiling is hardware** (all-core clock), not code: register-only kernels collapse too. (RESULT_vecprod)
-6. **THE LAW: every LANE-EXPRESSIBLE bounded decision runs at copy speed.** R2 (nonlinear, 2 mults) 1.16x;
-   R3 (per-lane popcount) 12x. Lane-expressibility, not simplicity, is the boundary. (RESULT_generality)
+6. **CANDIDATE LAW (n=1 CPU, n=1 ISA): lane-expressible bounded decisions run near copy speed.** R2 (nonlinear, 2 mults) 1.16x;
+   R3 (per-lane popcount) 12x. Observed on one AVX-512 CPU only; a hypothesis until tested on other ISAs. (RESULT_generality)
 
 ## Avenues, each in its realm
 
