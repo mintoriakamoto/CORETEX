@@ -1,0 +1,3 @@
+clz rule: mism 0/65536  true-count 8192 (expect 8192)  must-fail variant mism 1 (expect >0)  ratio 1.095x copy  COPY-CLASS
+clz rule: mism 0/65536  true-count 8192 (expect 8192)  must-fail variant mism 1 (expect >0)  ratio 1.122x copy  COPY-CLASS
+clz rule: mism 0/65536  true-count 8192 (expect 8192)  must-fail variant mism 1 (expect >0)  ratio 1.070x copy  COPY-CLASS
