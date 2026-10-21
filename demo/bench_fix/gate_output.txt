@@ -1,0 +1,4 @@
+digits  seeds=5  soft 91.71±0.56  ste 86.56±0.71  per-seed no-regression=False  exact=True  memory-unchanged=True  majority=10.2  logistic=92.5  mlp=93.1
+cancer  seeds=5  soft 92.86±2.50  ste 88.42±1.12  per-seed no-regression=False  exact=True  memory-unchanged=True  majority=62.6  logistic=95.3  mlp=95.0
+adult   seeds=5  soft 78.67±0.63  ste 78.05±4.41  per-seed no-regression=False  exact=True  memory-unchanged=True  majority=76.1  logistic=84.6  mlp=81.8
+GATE: FAIL (regression present)

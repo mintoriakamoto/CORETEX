@@ -52,7 +52,7 @@ Retractions are kept, not deleted. A retracted claim stays in `NUMBERS.md` with 
 
 | id | hypothesis | test that would decide it | status |
 |---|---|---|---|
-| H1 | Straight-through hardening removes the Adult loss without regressing digits or breast cancer | `demo/bench_fix/compare.py` gate, 5 seeds | running |
+| H1 | Straight-through hardening removes the Adult loss without regressing digits or breast cancer | `demo/bench_fix/compare.py` gate, 5 seeds | **FAILED** (gate: digits 91.7→86.6, cancer 92.9→88.4, Adult 78.7→78.1; worst paired seed regresses on all three; `demo/bench_fix/gate_output.txt`) |
 | H2 | Compiled LUT network matches an MLP on CIFAR-10 at equal budget | `demo/lutnet/cifar_lut.py`, seed 0 then 4 more | seed 0 training |
 | H3 | Ternary-quantized (−1, 0, +1) MLP weights keep accuracy on digits (the LUT network has no weights; corrected 2026-10-21) | `demo/ternary/ternary_mlp.py`, 5 seeds, vs float MLP and LUT | **FAILED** (post-training ternarization: mean drop 10.7 points, worst 18.9, 5 seeds; `demo/ternary/ternary_mlp_output.txt`). Quantization-aware training is a new hypothesis, H7, not yet tested. |
 | H4 | GPU block size 8192 gives 1.74× on the CMP count kernel | `python3 bench/block_sweep.py 200` on the CMP | needs CMP |
