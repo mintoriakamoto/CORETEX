@@ -10,3 +10,8 @@
 /usr/local/lib/python3.13/dist-packages/sklearn/neural_network/_multilayer_perceptron.py:785: ConvergenceWarning: Stochastic Optimizer: Maximum iterations (200) reached and the optimization hasn't converged yet.
   warnings.warn(
 {'seed': 3, 'h12_acc': 0.8098, 'soft_lut_acc': 0.7904, 'majority': 0.7607, 'logistic': 0.8447, 'mlp64': 0.8183, 'mismatches': 0, 'checked': 367}
+/usr/local/lib/python3.13/dist-packages/sklearn/neural_network/_multilayer_perceptron.py:785: ConvergenceWarning: Stochastic Optimizer: Maximum iterations (200) reached and the optimization hasn't converged yet.
+  warnings.warn(
+{'seed': 4, 'h12_acc': 0.8151, 'soft_lut_acc': 0.7798, 'majority': 0.7607, 'logistic': 0.844, 'mlp64': 0.8198, 'mismatches': 0, 'checked': 367}
+per-seed diff vs soft LUT: [2.14, 3.42, 2.26, 1.94, 3.53]
+GATE: PASS
