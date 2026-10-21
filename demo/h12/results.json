@@ -1,0 +1,42 @@
+[
+ {
+  "seed": 0,
+  "h12_k3_acc": 0.9389,
+  "soft_binary_lut_acc": 0.9241,
+  "mlp64_acc": 0.9315,
+  "mismatches": 0,
+  "checked": 54
+ },
+ {
+  "seed": 1,
+  "h12_k3_acc": 0.9333,
+  "soft_binary_lut_acc": 0.9148,
+  "mlp64_acc": 0.9278,
+  "mismatches": 0,
+  "checked": 54
+ },
+ {
+  "seed": 2,
+  "h12_k3_acc": 0.9259,
+  "soft_binary_lut_acc": 0.9167,
+  "mlp64_acc": 0.9185,
+  "mismatches": 0,
+  "checked": 54
+ },
+ {
+  "seed": 3,
+  "h12_k3_acc": 0.937,
+  "soft_binary_lut_acc": 0.9204,
+  "mlp64_acc": 0.9444,
+  "mismatches": 0,
+  "checked": 54
+ },
+ {
+  "seed": 4,
+  "h12_k3_acc": 0.9407,
+  "soft_binary_lut_acc": 0.9093,
+  "mlp64_acc": 0.9352,
+  "mismatches": 0,
+  "checked": 54
+ }
+]
