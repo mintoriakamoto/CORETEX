@@ -59,6 +59,7 @@ def train(model, Xt, yt, fwd, lr):
             idx = perm[i:i + BATCH]
             loss = nn.functional.cross_entropy(fwd(model, Xt[idx]) * 8.0, yt[idx])
             opt.zero_grad(); loss.backward(); opt.step()
+        print(f"lut epoch {ep + 1}/{EPOCHS} loss {loss.item():.4f} t={time.time() - t0:.0f}s", flush=True)
     return model
 
 Xt, yt = torch.tensor(Xtr), torch.tensor(ytr)
@@ -87,6 +88,7 @@ for ep in range(EPOCHS):
         idx = perm[i:i + BATCH]
         loss = nn.functional.cross_entropy(mlp(Xt[idx]), yt[idx])
         opt.zero_grad(); loss.backward(); opt.step()
+    print(f"mlp epoch {ep + 1}/{EPOCHS} loss {loss.item():.4f} t={time.time() - t0:.0f}s", flush=True)
 mlp_train_s = time.time() - t0
 with torch.no_grad():
     mlp_acc = (mlp(torch.tensor(Xte)).argmax(1).numpy() == yte).mean()
