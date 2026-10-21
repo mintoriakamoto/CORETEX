@@ -1,0 +1,6 @@
+threads=4 n=268435456
+A  mism 0/65536  ratio 1.067x copy  COPY-CLASS
+B  mism 0/65536  ratio 1.433x copy  SLOW
+C  mism 0/65536  ratio 2.758x copy  SLOW
+D  mism 0/65536  ratio 1.175x copy  COPY-CLASS
+E  mism 0/65536  ratio 0.648x copy  COPY-CLASS
