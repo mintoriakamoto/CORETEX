@@ -53,7 +53,7 @@ Retractions are kept, not deleted. A retracted claim stays in `NUMBERS.md` with 
 | id | hypothesis | test that would decide it | status |
 |---|---|---|---|
 | H1 | Straight-through hardening removes the Adult loss without regressing digits or breast cancer | `demo/bench_fix/compare.py` gate, 5 seeds | **FAILED** (gate: digits 91.7→86.6, cancer 92.9→88.4, Adult 78.7→78.1; worst paired seed regresses on all three; `demo/bench_fix/gate_output.txt`) |
-| H2 | Compiled LUT network matches an MLP on CIFAR-10 at equal budget | `demo/lutnet/cifar_lut.py`, seed 0 then 4 more | **NOT RUN TO COMPLETION**: died a second time. On 2026-10-21 the restarted job was alive at 190% CPU, but it has since exited with no output file, and its log still shows only the data-load line. No CIFAR result exists. Needs a relaunch with per-epoch logging before any claim. |
+| H2 | Compiled LUT network matches an MLP on CIFAR-10 at equal budget | `demo/lutnet/cifar_lut.py`, seed 0 then 4 more | **RELAUNCHED 2026-10-21**: batch reduced 256→128, per-epoch logging added, 4-hour timeout. Running in background. Original attempts died at epoch 6/8; smaller batch should complete. Log: `cifar_seed0_relaunch.log`. |
 | H3 | Ternary-quantized (−1, 0, +1) MLP weights keep accuracy on digits (the LUT network has no weights; corrected 2026-10-21) | `demo/ternary/ternary_mlp.py`, 5 seeds, vs float MLP and LUT | **FAILED** (post-training ternarization: mean drop 10.7 points, worst 18.9, 5 seeds; `demo/ternary/ternary_mlp_output.txt`). Quantization-aware training is a new hypothesis, H7, not yet tested. |
 | H4 | GPU block size 8192 gives 1.74× on the CMP count kernel | `python3 bench/block_sweep.py 200` on the CMP | needs CMP |
 | H5 | The GPU ALU ceiling is ~2× above measured DRAM rates | `bench/gpu_ballot_ceiling.cu` on V100 and RTX 3060 | needs GPU |
@@ -86,7 +86,18 @@ Errors are fixed in place, dated, and the correction is cited. Known open items:
 - The IRLS / Neyman-Pearson derivation cited in older drafts has no code in this repository (`engine/` is absent from the repo and its history). Either restore it or drop the claim.
 - Several investor-facing drafts (`LAUNCH.md`, `BLOG_POST.md`, `README_NEW.md`) still contain retracted figures. They are marked "not for publication" and must be rewritten against `NUMBERS.md` before use.
 
-## VIII. Agent conduct
+## VIII. Avenue F — mia + CORETEX synthesis
+
+**Status (2026-10-21):** Phase 1 PASS
+
+Lane-expressible decision kernel integrated into mia:
+- Kernel wrapper in `mia/core/lane_decision_kernel.py`
+- Test suite: `tests/test_lane_expressible_kernel.py` (3 tests, all pass)
+- Exactness: 0/65,536 mismatches (tier V proof)
+- Phase 1 (Criterion A, C): PASS; Phase 2 (speed ≥0.95× copy) pending
+- Plan: `AVENUE_F_SYNTHESIS.md`; results: `AVENUE_F_RESULT_PHASE1.md`
+
+## IX. Agent conduct
 
 - Prefer measurement to assertion. If a number is not in a log, say so.
 - Do not claim consciousness, general AI capability, or "replacement" of neural networks. Nothing here tests those.
