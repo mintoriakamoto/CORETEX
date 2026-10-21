@@ -53,7 +53,7 @@ Retractions are kept, not deleted. A retracted claim stays in `NUMBERS.md` with 
 | id | hypothesis | test that would decide it | status |
 |---|---|---|---|
 | H1 | Straight-through hardening removes the Adult loss without regressing digits or breast cancer | `demo/bench_fix/compare.py` gate, 5 seeds | **FAILED** (gate: digits 91.7→86.6, cancer 92.9→88.4, Adult 78.7→78.1; worst paired seed regresses on all three; `demo/bench_fix/gate_output.txt`) |
-| H2 | Compiled LUT network matches an MLP on CIFAR-10 at equal budget | `demo/lutnet/cifar_lut.py`, seed 0 then 4 more | seed 0 training |
+| H2 | Compiled LUT network matches an MLP on CIFAR-10 at equal budget | `demo/lutnet/cifar_lut.py`, seed 0 then 4 more | restarted 2026-10-21 after the earlier run died (no process, log stuck at data load); running |
 | H3 | Ternary-quantized (−1, 0, +1) MLP weights keep accuracy on digits (the LUT network has no weights; corrected 2026-10-21) | `demo/ternary/ternary_mlp.py`, 5 seeds, vs float MLP and LUT | **FAILED** (post-training ternarization: mean drop 10.7 points, worst 18.9, 5 seeds; `demo/ternary/ternary_mlp_output.txt`). Quantization-aware training is a new hypothesis, H7, not yet tested. |
 | H4 | GPU block size 8192 gives 1.74× on the CMP count kernel | `python3 bench/block_sweep.py 200` on the CMP | needs CMP |
 | H5 | The GPU ALU ceiling is ~2× above measured DRAM rates | `bench/gpu_ballot_ceiling.cu` on V100 and RTX 3060 | needs GPU |
@@ -62,6 +62,8 @@ Retractions are kept, not deleted. A retracted claim stays in `NUMBERS.md` with 
 | H8 | Base-k generalization: LUT networks over base k (k=2,3,4,5) show a table-size vs accuracy curve with a peak at small k, given fixed samples per cell | sweep k on digits at fixed total training samples | not run |
 | H10 | Annealed soft-to-hard hardening removes the H1 regression on digits and breast cancer, 5 seeds | `demo/bench_fix/PREREG_anneal.md` | **FAILED**: digits 91.7→90.2 (regresses every seed), cancer 92.9→92.2 (regresses on 3 of 5 seeds); mismatches 0 |
 | H12 | Learned 3-level hidden thresholds (2610.21825, sec. VII) match or beat the soft binary LUT on digits, 5 seeds, zero mismatches | `demo/h12/PREREG.md`, `demo/h12/h12.py` | **PASSED against the soft LUT** (every seed, mean +1.81 points, mismatches 0). Caveats: the model is threshold-quantized with float linear layers, not an integer LUT, so the exactness claim does not transfer; against the float 64-unit MLP it is ahead on 4 of 5 seeds (93.52 ± 0.59 vs 93.15 ± 0.95). Errata 2026-10-21: an earlier draft of this row said it trails the MLP on all seeds; that was wrong. |
+| H11 | Genetic search over hard LUT bits and wiring matches the soft baseline on digits, 5 seeds | `demo/genetic/PREREG.md`, `ga_lut.py` | **FAILING on seed 0**: test 23.9% vs soft 91.7% (exact, 0 mismatches). Seeds 1–4 running (`demo/genetic/ga_rest.log`). |
+| H9 | Not yet written. A residency benchmark (L1 vs L2 vs DRAM) is proposed but has no pre-registration. | — | not started |
 
 A hypothesis moves to §III only when its test has been run and logged.
 
