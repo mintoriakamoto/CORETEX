@@ -9,3 +9,4 @@ bench/limits/check_precomp
 bench/limits/time_precomp
 bench/limits/pipeline
 bench/limits/pipeline2
+bench/limits/vecprod
