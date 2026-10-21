@@ -163,3 +163,16 @@ Source: `bench/novel/boundary_popcount.c`, output in `bench/novel/boundary_popco
 | boundary (128-entry threshold T[r]) | 0 / 65,536 | 0.87e9 /s | 0.39× |
 
 Result: neither alternative beats compare on this scalar path. The boundary form is a compressed representation (128 numbers in place of 65,536 outputs), not a speed-up. Mask-based compare (section 4.3) remains the fastest CPU form in this repo.
+
+## 12. CPU kernel limits, 2026-10-21 (4 vCPU Xeon @ 2.8 GHz)
+
+| test | result | rule | source |
+|---|---|---|---|
+| packed int16 kernel, vector ops per 32 decisions | 12 (14.5 with output) | at most 10: FAIL | `bench/limits/RESULT_insn.md` |
+| precomputed `L = 5t - 4r` consumer, vector ops per 32 decisions | 1 | at most 6: PASS | `bench/limits/RESULT_precomputed.md` |
+| precomputed consumer, exactness | 0 / 65,536 | 0: PASS | same |
+| precomputed consumer vs stored-state kernel, 4 threads | 12.23e9 vs 8.86e9 /s (1.38x) | at least 1.5x: FAIL | same, `results_testC.txt` |
+| random lookup latency by table size (H9) | 1.32 ns (4 KiB), 1.42 (512 KiB), 10.4 (8 MiB), 20.3 (128 MiB) | overall FAIL (rule 2) | `demo/residency/RESULT.md` |
+
+The 1.38x covers the consumer only; the producer's cost is not included. The whole-pipeline test
+(`bench/limits/PREREG_pipeline.md`) is pre-registered and not yet run.
