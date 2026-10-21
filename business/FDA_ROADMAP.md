@@ -127,7 +127,7 @@
    ```
 
 2. **Device description:**
-   - Decision kernel size: 28 KiB (L1-resident)
+   - Decision kernel size: to be measured per rule (the shipped 16-bit rule uses no table; see NUMBERS.md)
    - Input: Dermoscopy image + patient demographics
    - Output: Severity classification + confidence score
    - Processing: <10 ms per image (clinical-grade speed)

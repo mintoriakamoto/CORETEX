@@ -58,7 +58,7 @@ Neural forward        500,000,000 ns 38,759,690×
 Three-box visual:
 1. **Input:** Medical protocol, fraud rules, safety constraints
 2. **Compiler:** Domain knowledge → decision kernel
-3. **Output:** 12.9-nanosecond kernel (L1-resident, 32 KiB max)
+3. **Output:** integer decision kernel (measured 522e9 decisions/s on a CMP 170HX, count only; see NUMBERS.md)
 
 **Key metrics:**
 - Speed: 8.16e9× the decision rate of an LLM routing call (NUMBERS.md)
