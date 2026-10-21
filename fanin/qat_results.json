@@ -1,0 +1,37 @@
+[
+ {
+  "seed": 0,
+  "qat_int_acc": 0.9185,
+  "mlp64_acc": 0.9315,
+  "prediction_disagreement": 0.0,
+  "mustfail_disagreement": 0.01111
+ },
+ {
+  "seed": 1,
+  "qat_int_acc": 0.913,
+  "mlp64_acc": 0.9278,
+  "prediction_disagreement": 0.0,
+  "mustfail_disagreement": 0.00556
+ },
+ {
+  "seed": 2,
+  "qat_int_acc": 0.9167,
+  "mlp64_acc": 0.9185,
+  "prediction_disagreement": 0.0,
+  "mustfail_disagreement": 0.00185
+ },
+ {
+  "seed": 3,
+  "qat_int_acc": 0.9111,
+  "mlp64_acc": 0.9444,
+  "prediction_disagreement": 0.0,
+  "mustfail_disagreement": 0.0
+ },
+ {
+  "seed": 4,
+  "qat_int_acc": 0.9296,
+  "mlp64_acc": 0.9352,
+  "prediction_disagreement": 0.0,
+  "mustfail_disagreement": 0.0
+ }
+]

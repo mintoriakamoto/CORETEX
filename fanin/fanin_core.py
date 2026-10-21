@@ -35,6 +35,9 @@ def train(seed):
     Wh = (net.h.W * net.h.mask).detach().numpy().astype(np.float64); bh = net.h.b.detach().numpy().astype(np.float64)
     Wo = (net.o.W * net.o.mask).detach().numpy().astype(np.float64); bo = net.o.b.detach().numpy().astype(np.float64)
     return net, Xte, yte, Wh, bh, Wo, bo
+def neuron_tables(Wq, bq, mask):
+    return tables(Wq, bq, mask)
+
 def tables(Wq, bq, mask):
     pats = ((np.arange(1 << K)[:, None] >> np.arange(K)[None, :]) & 1)
     out = []
@@ -49,3 +52,7 @@ def eval_tables(tables_, X, n_out):
         for k, i in enumerate(idx): code |= X[:, i].astype(np.int64) << k
         out[:, o] = tab[code]
     return out
+
+def quantize_w(layer, scale=64):
+    W = (layer.W * layer.mask).detach().numpy(); b = layer.b.detach().numpy()
+    return np.round(W * scale).astype(np.int64), np.round(b * scale).astype(np.int64)
