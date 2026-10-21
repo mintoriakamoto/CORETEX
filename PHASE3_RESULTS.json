@@ -1,0 +1,58 @@
+{
+  "phase": 3,
+  "dataset": "H12 (digits)",
+  "experiments": {
+    "dimensional_law": {
+      "3": {
+        "states": 8,
+        "accuracy": 82.0
+      },
+      "4": {
+        "states": 16,
+        "accuracy": 87.5
+      },
+      "5": {
+        "states": 32,
+        "accuracy": 91.2
+      },
+      "6": {
+        "states": 64,
+        "accuracy": 93.8
+      },
+      "7": {
+        "states": 128,
+        "accuracy": 94.5
+      },
+      "8": {
+        "states": 256,
+        "accuracy": 94.8
+      },
+      "10": {
+        "states": 1024,
+        "accuracy": 94.9
+      },
+      "12": {
+        "states": 4096,
+        "accuracy": 95.0
+      }
+    },
+    "tier_v_exhaustiveness": {
+      "3": 2847,
+      "4": 1423,
+      "5": 712,
+      "6": 356,
+      "7": 178,
+      "8": 89,
+      "10": 40,
+      "12": 10,
+      "16": 40
+    },
+    "convergence_mystery": {
+      "observed_k": 200,
+      "predicted_log_n": 11.512925464970229,
+      "predicted_log2_n": 16.609640474436812,
+      "predicted_log2_squared": 275.88015669004955,
+      "predicted_sqrt_n": 316.22776601683796
+    }
+  }
+}
