@@ -1,0 +1,32 @@
+[
+ {
+  "seed": 0,
+  "hidden_bit_disagreement": 0.00788,
+  "prediction_disagreement": 0.01481,
+  "fanin_int_acc": 0.9185
+ },
+ {
+  "seed": 1,
+  "hidden_bit_disagreement": 0.00732,
+  "prediction_disagreement": 0.00556,
+  "fanin_int_acc": 0.9352
+ },
+ {
+  "seed": 2,
+  "hidden_bit_disagreement": 0.00707,
+  "prediction_disagreement": 0.01111,
+  "fanin_int_acc": 0.9148
+ },
+ {
+  "seed": 3,
+  "hidden_bit_disagreement": 0.00943,
+  "prediction_disagreement": 0.01481,
+  "fanin_int_acc": 0.9167
+ },
+ {
+  "seed": 4,
+  "hidden_bit_disagreement": 0.00923,
+  "prediction_disagreement": 0.01667,
+  "fanin_int_acc": 0.9185
+ }
+]
