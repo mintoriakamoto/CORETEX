@@ -1,0 +1,9 @@
+B  mism 0/65536  ratio 1.233x copy  COPY-CLASS
+E  mism 0/65536  ratio 0.812x copy  COPY-CLASS
+--- run 1
+B  mism 0/65536  ratio 1.234x copy  COPY-CLASS
+E  mism 0/65536  ratio 0.577x copy  COPY-CLASS
+--- run 2
+B  mism 0/65536  ratio 1.217x copy  COPY-CLASS
+E  mism 0/65536  ratio 0.717x copy  COPY-CLASS
+--- run 3
