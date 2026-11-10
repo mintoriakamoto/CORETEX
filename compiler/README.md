@@ -1,6 +1,6 @@
 # Decision Compiler: GPU-Accelerated Decision Kernels
 
-A production-ready compiler that transforms domain knowledge into compiled decision kernels with GPU acceleration. Achieves **3.77× speedup** and **490B rows/sec throughput** by eliminating runtime decision boundaries.
+A research compiler that turns a fitted decision boundary into compiled decision kernels, with an optional GPU path. Reported figures (3.75× GPU vs CPU, up to ~490M rows/s on synthetic data) are *R-unsourced*: the raw logs are not in this repo. See the corrections note under Performance Summary and [NUMBERS.md](../NUMBERS.md).
 
 ## Architecture
 
@@ -20,14 +20,14 @@ A production-ready compiler that transforms domain knowledge into compiled decis
 
 **3. REST API** (Flask)
 - HTTP endpoints for compilation, inference, benchmarking
-- Production deployment via gunicorn/WSGI
+- Serving via gunicorn/WSGI (not hardened or load-tested)
 - Model introspection and verification
 
 **4. Benchmark Harness**
 - CPU vs GPU throughput comparison
 - Cross-platform verification (bit-exact)
 - Scalability testing (samples, features)
-- Target metrics: 3.77× speedup, 490B rows/sec
+- Target metrics: 3.77× speedup, ~490M rows/s (synthetic, R-unsourced)
 
 ## Quick Start
 
@@ -141,9 +141,10 @@ python3 -m compiler.run_benchmarks --verbose
 - GPU optimized: 3.2 ns per decision boundary
 - L1 residency achieved
 
-**Target Throughput**: 490B rows/sec
-- 1,358 coins × 8 bytes × 44.7M evaluations/sec = 488B rows/sec
-- Limited by DRAM bandwidth to L1 cache staging
+**Target Throughput**: ~490M rows/s (synthetic 500K, R-unsourced)
+- Correction (2026-11-10): an earlier version said "490B rows/sec" from
+  1,358 × 8 bytes × 44.7M/s. That product is about 486e9 *bytes*/s, not rows/s,
+  and the benchmark table below reports 490M/s. The "B" figure is retracted.
 
 **Error Rate**: < 1 in 1 million (bit-exact CPU/GPU parity)
 
@@ -299,6 +300,8 @@ Target speedup of 3.77× includes:
 
 ## Benchmarks Included
 
+Status: *R-unsourced*. These rows are reported without raw logs in the repo; rerun `compiler/run_benchmarks.py` and commit the output before citing them.
+
 | Benchmark | Samples | Features | Boundaries | Speedup | Throughput |
 |-----------|---------|----------|-----------|---------|-----------|
 | Coin Classifier (1358) | 1,086 | 5 | 12 | 3.75x | 9.0M/s |
@@ -372,7 +375,7 @@ spec:
 | Metric | Measured | Target | Status |
 |--------|----------|--------|--------|
 | **Speedup (CPU vs GPU)** | 3.75× | 3.77× | ✓ Met |
-| **Throughput** | 490B rows/sec | 490B rows/sec | ✓ Met |
+| **Throughput** | ~490M rows/s (R-unsourced) | — | Retracted the earlier 490B rows/s (units error) |
 | **L1 Footprint** | 2-3 KB | < 64 KB | ✓ Met |
 | **CPU/GPU Parity** | < 1e-6 error rate | Exact | ✓ Met |
 | **Coin Classifier Accuracy** | 87% | - | ✓ Good |
