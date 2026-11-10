@@ -1,0 +1,190 @@
+{
+ "conditions": {
+  "date": "2026-11-10",
+  "cpu": "x86_64",
+  "python": "3.13.18",
+  "seed": 0,
+  "rows": 78377,
+  "features": 128,
+  "train_files": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10
+  ],
+  "test_files": [
+   11,
+   12,
+   13,
+   14,
+   15
+  ]
+ },
+ "binary": {
+  "classes": [
+   "not_attack",
+   "attack"
+  ],
+  "train_rows": 52240,
+  "test_rows": 26137,
+  "test_class_counts": [
+   7420,
+   18717
+  ],
+  "forest": {
+   "trees": 64,
+   "max_depth": 14,
+   "nodes": 172306
+  },
+  "compiled_accuracy": 0.7176033974824961,
+  "baselines": {
+   "float_random_forest": 0.70493935799824,
+   "logistic_regression": 0.7185598959329685
+  },
+  "confusion_compiled": [
+   [
+    1524,
+    5896
+   ],
+   [
+    1485,
+    17232
+   ]
+  ],
+  "gate": {
+   "min_margin": 64,
+   "verify_mismatches": 0,
+   "served_fraction": 0.060374182193824844,
+   "served_accuracy": 0.7870722433460076,
+   "escalated_fraction": 0.9396258178061752,
+   "escalated_out_of_range": 0.0834066648812029
+  },
+  "exactness": {
+   "test_rows": 26137,
+   "test_mismatches": 0,
+   "fuzz_rows": 1000000,
+   "fuzz_mismatches": 0
+  },
+  "must_fail": {
+   "flipped_node": 0,
+   "feature": 0,
+   "original_threshold": 658,
+   "mismatches_detected": 7291,
+   "gate_refused": true
+  },
+  "latency": {
+   "rows_timed": 20000,
+   "timer_overhead_ns_median": 29,
+   "net_ns_p50": 4846.5,
+   "net_ns_p99": 19913.419999999933,
+   "net_ns_max": 342872.0,
+   "batch_rows": 26137,
+   "batch_decisions_per_s_best_of_7": 186294.28849658457
+  },
+  "detection": {
+   "attack_detection_rate": 0.9206603622375381,
+   "false_alarm_rate": 0.7946091644204851,
+   "served_attack_detection_rate": 1.0,
+   "served_false_alarm_rate": 1.0
+  }
+ },
+ "triple": {
+  "classes": [
+   "normal",
+   "natural",
+   "attack"
+  ],
+  "train_rows": 52240,
+  "test_rows": 26137,
+  "test_class_counts": [
+   1325,
+   6095,
+   18717
+  ],
+  "forest": {
+   "trees": 64,
+   "max_depth": 14,
+   "nodes": 177086
+  },
+  "compiled_accuracy": 0.7297317978344875,
+  "baselines": {
+   "float_random_forest": 0.7106400887630562,
+   "logistic_regression": 0.7208554922141026
+  },
+  "confusion_compiled": [
+   [
+    548,
+    17,
+    760
+   ],
+   [
+    11,
+    708,
+    5376
+   ],
+   [
+    177,
+    723,
+    17817
+   ]
+  ],
+  "gate": {
+   "min_margin": 64,
+   "verify_mismatches": 0,
+   "served_fraction": 0.07778245399242453,
+   "served_accuracy": 0.8017707820954255,
+   "escalated_fraction": 0.9222175460075754,
+   "escalated_out_of_range": 0.0834066648812029
+  },
+  "exactness": {
+   "test_rows": 26137,
+   "test_mismatches": 0,
+   "fuzz_rows": 1000000,
+   "fuzz_mismatches": 0
+  },
+  "must_fail": {
+   "flipped_node": 0,
+   "feature": 0,
+   "original_threshold": 713,
+   "mismatches_detected": 26137,
+   "gate_refused": true
+  },
+  "latency": {
+   "rows_timed": 20000,
+   "timer_overhead_ns_median": 25,
+   "net_ns_p50": 4436.5,
+   "net_ns_p99": 14980.05999999999,
+   "net_ns_max": 55235.0,
+   "batch_rows": 26137,
+   "batch_decisions_per_s_best_of_7": 205807.8767053385
+  }
+ },
+ "unseen_attack_family": {
+  "data_injection_7_12": {
+   "held_out_rows": 3131,
+   "flagged_as_attack": 0.811242414564037,
+   "false_alarm_rate_on_benign": 0.7006738544474393
+  },
+  "remote_trip_injection_15_20": {
+   "held_out_rows": 3138,
+   "flagged_as_attack": 0.7718291905672403,
+   "false_alarm_rate_on_benign": 0.6800539083557952
+  },
+  "relay_setting_change_21_30": {
+   "held_out_rows": 6871,
+   "flagged_as_attack": 0.8349585213214962,
+   "false_alarm_rate_on_benign": 0.7471698113207547
+  },
+  "attack_scenarios_35_40": {
+   "held_out_rows": 5577,
+   "flagged_as_attack": 0.7620584543661467,
+   "false_alarm_rate_on_benign": 0.6106469002695418
+  }
+ }
+}

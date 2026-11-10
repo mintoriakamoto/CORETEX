@@ -1,0 +1,45 @@
+{
+ "random_vs_files": {
+  "random_70_30_accuracy": 0.9188993790933061,
+  "random_split_majority_baseline": 0.7102151909500724,
+  "heldout_files_majority_baseline": 0.716111259899759
+ },
+ "small_forests": [
+  {
+   "trees": 1,
+   "max_depth": 6,
+   "mismatches_vs_spec": 0,
+   "accuracy": 0.704212419175881,
+   "false_alarm_rate": 0.8502695417789757,
+   "net_ns_p50": 20.0,
+   "net_ns_p99": 257.0
+  },
+  {
+   "trees": 4,
+   "max_depth": 8,
+   "mismatches_vs_spec": 0,
+   "accuracy": 0.7159582201476834,
+   "false_alarm_rate": 0.8768194070080862,
+   "net_ns_p50": 54.0,
+   "net_ns_p99": 238.0099999999984
+  },
+  {
+   "trees": 16,
+   "max_depth": 8,
+   "mismatches_vs_spec": 0,
+   "accuracy": 0.719172054941271,
+   "false_alarm_rate": 0.9237196765498652,
+   "net_ns_p50": 238.0,
+   "net_ns_p99": 919.0099999999984
+  },
+  {
+   "trees": 16,
+   "max_depth": 12,
+   "mismatches_vs_spec": 0,
+   "accuracy": 0.7195163943834411,
+   "false_alarm_rate": 0.8005390835579514,
+   "net_ns_p50": 497.0,
+   "net_ns_p99": 1706.0099999999984
+  }
+ ]
+}

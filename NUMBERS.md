@@ -215,3 +215,16 @@ with stored-state decisions/s.
 **Manifesto:** `RESEARCH_MANIFESTO_FINAL.md` (complete synthesis of all phases)
 
 **Next:** H2 CIFAR-10 extraction, remaining theorem testing.
+
+## 14. Grid attack interlock (2026-11-10), `grid/RESULT.md`
+
+| result | value | status |
+|---|---|---|
+| Compiled detector equals its integer spec | 0 / 1,026,137 rows (test + random) | V |
+| Must-fail: corrupted kernel caught, gate refuses | caught, refused | V |
+| Held-out-file accuracy, compiled vs float forest | 71.8% vs 70.5% (majority 71.6%) | R — **no detection above baseline** |
+| Same float forest on a random row split | 91.9% | R — leakage, do not cite as detection |
+| Kernel p50, 1 tree / 16 trees / 64 trees | 20 ns / 238–497 ns / 4.85 µs | R, kernel only, 2-vCPU Xeon |
+
+Do not claim grid attack detection from this repo until a held-out-file or
+temporal-holdout result beats the majority baseline.
