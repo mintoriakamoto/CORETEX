@@ -36,8 +36,8 @@
 
 **Source:** `/home/user/CORETEX/RESULT_h12_matrix.md`
 
-From H12 CIFAR-10 learned-threshold model:
-- **16-bit projection (65,536 states):** 95.4% Tier R accuracy
+From H12 learned-threshold model (digits dataset, not CIFAR-10):
+- **16-bit projection (65,536 states):** 95.4% Tier R accuracy on the **digits** dataset (H12). Correction 2026-11-10: this was previously labelled CIFAR-10. No CIFAR-10 result exists.
 - **Sparse kernel:** only 1,212 states actually used in training (1.8% density)
 - **Conclusion:** Most of the 65,536 states are unused
 
@@ -89,7 +89,7 @@ If H12 uses only 1.8% of 16-bit states:
 
 **Expected:** Saturation at 12-14 bits (not 16)
 
-**Status:** WAITING for H2 CIFAR-10 training to complete
+**Status:** BLOCKED. H2 CIFAR-10 training failed (see PHASE2_STATUS.md); no real CIFAR-10 curve exists.
 
 ---
 
@@ -128,7 +128,7 @@ If H12 uses only 1.8% of 16-bit states:
 
 ## Preliminary Conclusions
 
-1. **16KB (2^14 bits) is likely sufficient** for CIFAR-10 (based on H12 sparsity)
+1. **16KB (2^14 bits) may be sufficient for CIFAR-10. Unmeasured:** the sparsity figure comes from digits, not CIFAR-10.
 2. **64KB (2^16 bits) has redundancy** (only 1.8% of states used)
 3. **Saturation probably at 12-14 bits** (not higher)
 4. **Tier V is expensive** (requires full high-dimensional state; may not fit 64KB)

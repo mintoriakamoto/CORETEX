@@ -208,13 +208,13 @@ with stored-state decisions/s.
 
 **Key measurements:**
 - H12 (digits): D_opt=7, matches 2×log₂(10)≈6.64
-- H2 (CIFAR-10): pending extraction (CIFAR download in progress)
+- H2 (CIFAR-10): FAILED. Training crashed (missing data files, see demo/lutnet/cifar_seed0_relaunch.log). No result.
 - Composition depth: 10-kernel chains coherent
 - Kernel library: K=200 for 100K decisions, O(log² N) fit
 
 **Manifesto:** `RESEARCH_MANIFESTO_FINAL.md` (complete synthesis of all phases)
 
-**Next:** H2 CIFAR-10 extraction, remaining theorem testing.
+**Next:** re-run CIFAR-10 with data files present, or drop the claim. Remaining theorem testing.
 
 ## 14. Grid attack interlock (2026-11-10), `grid/RESULT.md`
 
