@@ -1,0 +1,62 @@
+name: Verify Supported Claims
+
+on:
+  push:
+    branches: [grid-interlock]
+  pull_request:
+
+jobs:
+  claims:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Python dependencies
+        run: pip install numpy pandas scikit-learn
+
+      - name: Run pytest suite
+        run: python -m pytest grid/
+
+      - name: Build and run core integer kernel
+        run: |
+          gcc -O3 -march=native bench/dec_int_repro.c -o /tmp/dec
+          /tmp/dec
+
+      - name: Run grid experiments
+        run: python -m grid.run_experiments grid/data
+        # run_experiments writes grid/results.json; copy to /tmp for the
+        # artifact upload step (keeps working dir clean)
+        env:
+          PYTHONPATH: ${{ github.workspace }}
+
+      - name: Copy results to /tmp
+        run: cp grid/results.json /tmp/results.json
+
+      - name: Assert exactness — zero mismatches
+        run: |
+          python -c "
+          import json, sys
+          with open('/tmp/results.json') as f:
+              r = json.load(f)
+          ex = r['binary']['exactness']
+          test_mm  = ex['test_mismatches']
+          fuzz_mm  = ex['fuzz_mismatches']
+          print(f'test_mismatches={test_mm}  fuzz_mismatches={fuzz_mm}')
+          if test_mm != 0 or fuzz_mm != 0:
+              print('FAIL: non-zero mismatches', file=sys.stderr)
+              sys.exit(1)
+          print('PASS: exactness verified')
+          "
+
+      - name: Upload claim results artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: claim-results
+          path: /tmp/results.json
