@@ -17,6 +17,8 @@ import numpy as np
 import pandas as pd
 from sklearn.tree import DecisionTreeClassifier
 
+from grid.signed_log import DecisionLog
+
 QUANT_BITS = 12
 QUANT_MAX = (1 << QUANT_BITS) - 1
 
@@ -285,11 +287,23 @@ def count_mismatches(kernel: CompiledKernel, forest: IntForest, x_int: np.ndarra
 
 @dataclass
 class Gate:
-    """Serves kernel verdicts only after verification, only for in-domain, confident rows."""
+    """Serves kernel verdicts only after verification, only for in-domain, confident rows.
+
+    Every decision served is appended to a hash-chained Ed25519-signed log so decisions
+    are auditable after the fact.  Pass ``private_key_bytes`` to enable logging; omit it
+    (or pass None) to run without a log (useful in tests and benchmarks).
+    """
     kernel: CompiledKernel
     quantizer: Quantizer
     min_margin: int
     verified: bool = False
+
+    def __post_init__(self) -> None:
+        self._log: DecisionLog | None = None
+
+    def enable_log(self, private_key_bytes: bytes) -> None:
+        """Attach a signed decision log.  Call before the first serve()."""
+        self._log = DecisionLog(private_key_bytes)
 
     def verify(self, forest: IntForest, x_int: np.ndarray) -> int:
         mismatches = count_mismatches(self.kernel, forest, x_int)
@@ -297,10 +311,25 @@ class Gate:
         return mismatches
 
     def serve(self, features: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-        """Returns (verdict, served_mask). Unserved rows must go to the fallback."""
+        """Returns (verdict, served_mask). Unserved rows must go to the fallback.
+
+        Each served row is appended to the signed log (if one is attached).
+        """
         if not self.verified:
             raise VerificationError("kernel not verified against spec; refusing to serve")
         verdict, votes = self.kernel.decide(self.quantizer.transform(features))
         _, margin = decide_from_votes(votes)
         served = self.quantizer.in_range(features) & (margin >= self.min_margin)
+
+        if self._log is not None:
+            for i, (v, m, s) in enumerate(
+                zip(verdict.tolist(), margin.tolist(), served.tolist())
+            ):
+                self._log.append(verdict=int(v), margin=int(m), served=bool(s), row_index=i)
+
         return verdict, served
+
+    @property
+    def log(self) -> DecisionLog | None:
+        """The attached decision log, or None if logging is disabled."""
+        return self._log

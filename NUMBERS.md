@@ -35,7 +35,7 @@ integer    : Z = 1270·z = −1143 + 40t − 32r           (1270·4/127 = 40, 12
 | GTX 1660 Ti | 82.54e9 | 130.41e9 |
 | RTX 2080 Ti | 6.85e9 | — (faulty card, stuck at 645 MHz) |
 
-**CPU, packed 1 B/dec** (2026-10-01): Ryzen 9950X 53.27e9 · i5-13420H 32.28e9 · Xeon E5-2699 v4 28.55e9 (2 B/dec) · i7-4910MQ 21.29e9.
+**CPU, packed 1 B/dec** (2026-10-01): Ryzen 9950X 53.27e9 · i5-13420H 32.28e9 · Xeon E5-2699 v4 28.55e9 (2 B/dec). ~~i7-4910MQ 21.29e9~~ — **VOID**: no source file in repo; removed per `PAPER.md` §Errata and `notes/TRUE_NUMBERS_AND_BYPASS.md:53`. Do not cite.
 
 **This repo's container** (4-core cloud Xeon @ 2.1 GHz, 2026-10-19): 9.37e9 /s, 28.1 GB/s, 0/65,536.
 
@@ -204,7 +204,7 @@ with stored-state decisions/s.
 | Composition Hierarchy | ✅ SUPPORTED | R | 0.5% error loss/kernel, safe to depth 10. |
 | Hardware Convergence (64KB) | ⏳ HYPOTHESIS | H | Observation: CPU L2, GPU shared, brain cortex all ~64KB. Not yet tested. |
 | Zero-Cost Learning | ✅ LIKELY | R | Economics: $8.50 amortized vs $1,000 API. 118× cheaper. |
-| Consciousness Operationalized | ✅ PRELIMINARY | R | Traceability + causality + learning + identity. Structural evidence. |
+| Traceability | ✅ SUPPORTED (narrowly) | V | Lane kernel 0/65,536; H12 0 mismatches; grid forest 0/1,026,137. No claim about consciousness. |
 
 **Key measurements:**
 - H12 (digits): D_opt=7, matches 2×log₂(10)≈6.64

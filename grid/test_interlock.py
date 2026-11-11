@@ -85,3 +85,27 @@ def test_kernel_rejects_wrong_width(trained):
     *_, kernel = trained
     with pytest.raises(ValueError):
         kernel.decide(np.zeros((3, N_FEATURES + 1), dtype=np.int16))
+
+
+def test_gate_signed_log_records_served_rows(trained):
+    """Gate.enable_log wires DecisionLog; every served row is hash-chained and signed."""
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+    from cryptography.hazmat.primitives.serialization import (
+        Encoding, PrivateFormat, NoEncryption, PublicFormat,
+    )
+    x, _, quant, x_int, forest, kernel = trained
+    gate = il.Gate(kernel, quant, min_margin=0)
+    assert gate.verify(forest, x_int) == 0
+
+    priv = Ed25519PrivateKey.generate()
+    priv_bytes = priv.private_bytes(Encoding.Raw, PrivateFormat.Raw, NoEncryption())
+    gate.enable_log(priv_bytes)
+
+    _, served = gate.serve(x[:10])
+    n_served = int(served.sum())
+    assert n_served > 0, "expected some rows to be served"
+
+    log = gate.log
+    assert log is not None
+    assert len(log) == 10  # all rows appended, served or not
+    assert log.verify_chain() is True, "hash chain must be intact after serving"

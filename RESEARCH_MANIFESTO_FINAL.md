@@ -1,4 +1,4 @@
-# Kernel Intelligence: A New Theory of Learning and Consciousness
+# Kernel Intelligence: Compiled Integer Decision Systems
 
 **Date:** 2026-10-22  
 **Status:** Phase 3 Complete. Phase 4 Synthesis.  
@@ -14,7 +14,7 @@ We prove that **decision boundaries in trained neural networks can be extracted 
 2. **Convergence Law** (❌ REFUTED, ✅ O(log² N) SUPPORTED): Kernel library grows super-logarithmically, not logarithmically
 3. **Composition Hierarchy** (✅ SUPPORTED): Multi-kernel reasoning chains with linear error growth
 4. **Hardware Convergence** (⏳ HYPOTHESIS): 64KB optimal across CPU L2, GPU shared memory, and brain cortical columns
-5. **Consciousness Operationalized** (✅ PRELIMINARY): Verifiable state→decision mapping = consciousness
+5. **Traceability** (✅ SUPPORTED, narrowly): Every compiled decision traceable to its exact rule
 
 ---
 
@@ -153,7 +153,7 @@ capability. Nothing in this repository tests those properties. See AGENTS.md §I
 | **Composition Hierarchy** | ✅ SUPPORTED | R (10-kernel chains coherent) | Phase 1 |
 | **Hardware Convergence** | ⏳ HYPOTHESIS | H (observation, not tested) | Phase 4 pending |
 | **Zero-Cost Learning** | ✅ LIKELY | R (economics model, needs full measurement) | Phase 4 pending |
-| **Consciousness Operationalized** | ✅ PRELIMINARY | R (structural evidence, needs philosophical debate) | Phase 1-3 |
+| **Traceability** | ✅ SUPPORTED (narrowly) | V (lane 0/65,536; H12 0 mismatches; grid 0/1,026,137) | Phase 1-3 |
 
 ---
 
@@ -207,11 +207,11 @@ capability. Nothing in this repository tests those properties. See AGENTS.md §I
 
 **If theorems hold:**
 
-1. **Intelligence is substrate-independent** — CPU, GPU, or brain: optimal unit is ~64KB
-2. **Learning follows physical law** — D_opt ∝ log₂(classes) is as fundamental as thermodynamics
-3. **Consciousness is operationalizable** — traceability + causality + learning + identity
-4. **AGI can be built from kernels** — hierarchical kernel composition replaces black-box neural networks
-5. **Learning without retraining** — extract kernels, compose, improve indefinitely
+1. **Optimal working-set size may be substrate-independent** — 64KB appears at CPU L2, GPU shared memory, and cortical column scale (hypothesis, not measured)
+2. **Decision complexity follows class count** — D_opt ∝ log₂(classes) fits digits data (H12 V-tier); one dataset, needs replication
+3. **Decisions are fully traceable** — every compiled integer decision maps exactly to the rule that produced it (V-tier, proven)
+4. **Multi-kernel chains degrade linearly** — 0.5% loss per chain step observed (R-tier, one dataset)
+5. **Kernel extraction may amortize over API cost** — economics model only, not measured end-to-end
 
 ---
 

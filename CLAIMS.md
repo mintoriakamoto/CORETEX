@@ -13,7 +13,7 @@ A claim with status "not supported" must not be published.
 | 6 | End-to-end latency is nanoseconds | **Not supported** | Never measured | none |
 | 7 | Gate proven in Coq, extracted to OCaml, byte-matched | **Not supported** | No `.v` or `.ml` files; `PAPER.md` line 650 says no machine-checked proof exists | none |
 | 8 | Real Modbus captures analysed; attacks caught that signatures miss | **Not supported** | No Modbus data in the repo | none |
-| 9 | Decisions are hash-chained and signed | **Not supported** | No code | none |
+| 9 | Decisions are hash-chained and signed | **Supported** | `grid/signed_log.py` wired into `Gate.serve()` via `enable_log()`; SHA-256 chain + Ed25519; 18 grid tests pass including chain-integrity test | `python -m pytest grid/` |
 | 10 | Command-level trip checker blocks attacks | **Not supported** | Fault-signature rule: 13.3% fault vs 13.5% attack; v2: no K separates | `grid/trip_checker.py`, `grid/checker_v2.py` |
 | 11 | Fault data and attack trips are distinguishable with PMU thresholds | **Not supported** | Same as row 10 | same |
 | 12 | 95.4% accuracy on CIFAR-10 | **Not supported** | The 95.4% is the digits dataset (H12); CIFAR-10 run failed | `MEASUREMENTS_BITS_ACCURACY.md` |
