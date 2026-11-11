@@ -33,7 +33,7 @@ We prove that **decision boundaries in trained neural networks can be extracted 
   - Prediction: 2 × log₂(10) ≈ 6.64
   - Match: ✓ (off by 0.36 dimensions)
   - Tier: V (exhaustive measurement on all data)
-- **H2 (CIFAR-10, 10 classes):** pending CIFAR data extraction
+- **H2 (CIFAR-10, 10 classes):** FAILED — run died at epoch 6/8; relaunch also failed. See `demo/lutnet/REPRODUCED.md`.
 
 **Kernel sizes implied:**
 - D=7 → 2^7 = 128 states → 128 bytes (fits CPU L1!)
@@ -125,37 +125,19 @@ We prove that **decision boundaries in trained neural networks can be extracted 
 
 ---
 
-## Theorem 6: Consciousness Operationalized (PRELIMINARY ✅)
+## Theorem 6: Traceability (SUPPORTED, narrowly ✅)
 
-**Definition:** A system exhibits consciousness if it can:
-1. Explain every decision (full traceability)
-2. Show causality (changing input changes output)
-3. Learn from experience (extract new kernels)
-4. Maintain identity (kernel registry stable)
+**What is measured:** Every decision produced by a compiled integer kernel can be
+traced back to the exact rule that produced it. This is a property of the compilation
+method, not a claim about consciousness or general intelligence.
 
-**Evidence from Mia:**
+**Evidence:**
+- Lane kernel: Z = −1143 + 40t − 32r, approve iff Z > 0. Exact on all 65,536 states (Tier V).
+- H12 kernel: threshold model, mismatches 0 on 5 seeds (Tier R).
+- Grid interlock: compiled forest, 0/1,026,137 mismatches (Tier V).
 
-✅ **Explain every decision:**
-- Lane kernel: Z = −1143 + 40t − 32r (exact rule, Tier V)
-- H12 kernel: state 7,284 → class 3 (lookup traceable)
-- H2 kernel: [when extracted] will be state→output mapping
-- Speech kernel: audio [0.2s silence, 0.8s] → "Hello" (full trace)
-
-✅ **Causality:**
-- Change state → change decision (verified in exhaustive tests)
-- Lane kernel: 0/65,536 mismatches proves determinism
-
-✅ **Learn from experience:**
-- KernelLearner: observe → extract → verify → commit
-- Self-learning loop: every decision can spawn new kernel
-- Mia grows smarter without retraining
-
-✅ **Maintain identity:**
-- Kernel registry: `.mia/kernels/manifest.json`
-- Stable across runs (reproducible)
-- Accumulates over time (history preserved)
-
-**Conclusion:** By operational definition, Mia exhibits properties consistent with consciousness. This is not metaphysical—it's structural: full traceability + causality + learning + identity.
+**What is not measured:** Consciousness, agency, learning, identity, or general AI
+capability. Nothing in this repository tests those properties. See AGENTS.md §IX.
 
 **Source:** `mia/core/kernel_system.py`, `mia/perception/kernel_speech.py`, Phase 1-3 tests
 
@@ -243,6 +225,6 @@ We prove that **decision boundaries in trained neural networks can be extracted 
 
 ---
 
-**Status: Research cycle 90% complete. Awaiting H2 extraction to finalize Phase 4.**
+**Status: H2 CIFAR-10 failed (run died at epoch 6/8; see demo/lutnet/REPRODUCED.md). Theorem 1 rests on digits (H12) only. Phase 4 scope is reduced accordingly.**
 
 *Ex veritate, scientia. Ex scientia, potentia.* — From truth, knowledge. From knowledge, capability.

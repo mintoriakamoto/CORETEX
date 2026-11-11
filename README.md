@@ -36,17 +36,23 @@ gcc -O3 -march=native -fopenmp bench/dec_int_repro.c -o dec && ./dec
 
 ## Fleet results (2026-10-01)
 
+> **Status: unreconciled.** GPU figures are from raw captures; three CMP captures disagree
+> (401, 408, 522e9/s). CPU figures (Ryzen, i5, i7, Xeon) have no log in the repo and
+> disagree with the in-repo `BatchDecider` measurement (0.97e9/s). Do not cite these
+> numbers without checking `notes/AUDIT.md`. The V100 991.2e9/s figure reported
+> elsewhere is M=32 *answers*, not rows; ÷32 ≈ 31e9 rows/s. See `CLAIMS.md` rows 14–16.
+
 | device | decisions/s | bytes/decision |
 |---|---|---|
-| CMP 170HX | 522.23e9 | 2 (count-only) |
-| CMP 170HX | 413.80e9 | 3 (u8 out) |
+| CMP 170HX | 522.23e9 *(unreconciled)* | 2 (count-only) |
+| CMP 170HX | 413.80e9 *(unreconciled)* | 3 (u8 out) |
 | Tesla V100 | 381.38e9 / 246.50e9 | 2 / 3 |
 | RTX 3060 | 163.99e9 / 109.81e9 | 2 / 3 |
 | GTX 1660 Ti | 130.41e9 / 82.54e9 | 2 / 3 |
-| Ryzen 9950X | 53.27e9 | 1 |
-| i5-13420H | 32.28e9 | 1 |
-| Xeon E5-2699 v4 | 28.55e9 | 2 |
-| i7-4910MQ | 21.29e9 | 1 |
+| Ryzen 9950X | 53.27e9 *(R-unsourced: no log in repo)* | 1 |
+| i5-13420H | 32.28e9 *(R-unsourced)* | 1 |
+| Xeon E5-2699 v4 | 28.55e9 *(R-unsourced)* | 2 |
+| i7-4910MQ | 21.29e9 *(R-unsourced)* | 1 |
 
 ## What this means
 

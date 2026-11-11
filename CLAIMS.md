@@ -18,3 +18,7 @@ A claim with status "not supported" must not be published.
 | 11 | Fault data and attack trips are distinguishable with PMU thresholds | **Not supported** | Same as row 10 | same |
 | 12 | 95.4% accuracy on CIFAR-10 | **Not supported** | The 95.4% is the digits dataset (H12); CIFAR-10 run failed | `MEASUREMENTS_BITS_ACCURACY.md` |
 | 13 | Korean and Chinese AI-security trends | Supported (sourced) | `research/RESEARCH_NOTES_2026-11.md` | links in file |
+| 14 | 991.2e9 decisions/s on a single GPU | **Not supported as stated** | 991.2e9 is V100 M=32 *answers/s* at multiplicity 32; ÷32 ≈ 31e9 rows/s. Notes: `notes/AUDIT.md` row 2 | — |
+| 15 | 522e9/s fleet CMP result | **R-unsourced / unreconciled** | Logged in raw capture; copy-kernel rates not in repo; three captures disagree (401, 408, 522e9); `README.md` flags it. | — |
+| 16 | "184 GB/s HBM wall" for CMP 170HX | **Not supported** | 184 GB/s is RTX 4050 DRAM (`NUMBERS.md §71`); CMP 170HX HBM2e is ~1,332 GB/s; using 184 against 522e9/s is off by 7×. Notes: `notes/PAPER_AUDIT.md` §1 | — |
+| 17 | Traceability of compiled decisions | Supported | Lane kernel 0/65,536; H12 kernel 0 mismatches; grid forest 0/1,026,137 | `bench/dec_int_repro.c`, `demo/h12/`, `grid/results.json` |
