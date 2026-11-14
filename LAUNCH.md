@@ -108,7 +108,7 @@ DRAM: 193 ns (15×)
 Syscall: +49% tax
 HTTP: 7,948 ns (616×)
 
-LLM forward pass: 500,000,000 ns (38,759,690×)
+LLM forward pass: 500,000,000 ns (38,759,690×, projection; 500 ms assumed)
 
 4/ Every speedup is the elimination of a boundary.
 
@@ -150,9 +150,9 @@ AI agents use neural nets for tool routing.
 Neural forward: 500ms
 Decision tree: 12.9 ns
 
-Speedup: 38,759,690×
+Speedup: 38,759,690× (projection)
 
-Not theoretical. Measured. Reproducible.
+The 12.9 ns kernel is measured. The 500 ms LLM side is an assumed constant, so this ratio is not a measurement.
 
 9/ 55 benchmarks. 41 methodology notes. All open source (MIT).
 
@@ -186,7 +186,7 @@ Key findings:
 - CPU+GPU heterogeneous split maxes at 1.11× (not sum of bandwidth)
 - Serial algorithms get 14× from register placement, parallel get 1×
 
-First application: Current AI agents use neural networks for deterministic tool routing. Neural forward pass = 500ms. Decision tree lookup = 12.9ns. Speedup: 38,759,690×.
+First application: Current AI agents use neural networks for deterministic tool routing. Neural forward pass = 500ms. Decision tree lookup = 12.9ns. Speedup: 38,759,690× (projection; 500 ms assumed).
 
 55 benchmarks, 41 methodology notes, 192 measurements, all reproducible. MIT licensed.
 

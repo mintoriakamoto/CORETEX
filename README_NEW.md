@@ -33,7 +33,7 @@ L1 cache       12.9 ns      (1×)
 L2 cache       78 ns        (6×)
 DRAM           193 ns       (15×)
 HTTP/JSON      7,948 ns     (616×)
-LLM forward    500,000,000 ns  (38,759,690×)
+LLM forward    500,000,000 ns  (38,759,690×, projection; 500 ms assumed)
 ```
 
 Every optimization is the elimination of a boundary crossing.
@@ -143,7 +143,7 @@ User input → LLM router (500ms, once) → Decision tree (12.9ns) → Syscall (
 Cost per action: 12.9 ns (deterministic) or 500ms (ambiguous)
 ```
 
-**Speedup for 99% of tasks: 38,759,690×**
+**Speedup for 99% of tasks: 38,759,690× (projection; the 500 ms LLM side is assumed, not measured)**
 
 **Why:** Decision routing is deterministic. Using a neural network to route tool calls crosses the DRAM boundary 38M times unnecessarily.
 

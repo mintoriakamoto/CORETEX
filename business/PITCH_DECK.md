@@ -44,7 +44,7 @@ In-process kernel     522e9 dec/s   (CORETEX — measured, 0/65,536 exact)
 L2 cache              78 ns          6×
 DRAM                  193 ns         15×
 HTTP/JSON             7,948 ns       616×
-Neural forward        500,000,000 ns 38,759,690×
+Neural forward        500,000,000 ns 38,759,690× (projection; 500 ms assumed)
 ```
 
 **Insight:** "Every boundary crossing has a cost. Most decisions are compilable and don't need to cross boundaries."

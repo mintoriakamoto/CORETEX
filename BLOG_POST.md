@@ -43,7 +43,7 @@ L2 cache              78 ns        6×
 DRAM                  193 ns       15×
 Syscall              +9,500 ns     ~736×
 HTTP + JSON          7,948 ns      616×
-Neural net forward   500,000,000 ns  38,759,690×
+Neural net forward   500,000,000 ns  38,759,690× (projection; 500 ms assumed, not measured)
 ```
 
 Every operation you write crosses some subset of these boundaries.
@@ -215,7 +215,7 @@ Domain rules → Decision tree → INT8 kernel → L1 cache
 
 Cost: 12.9 ns per decision
 vs LLM: 500,000,000 ns
-Speedup: 38,759,690×
+Speedup: 38,759,690× (projection; 500 ms LLM latency assumed, not measured)
 ```
 
 Measured. Reproducible. Working code.
