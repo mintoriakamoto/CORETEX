@@ -6,6 +6,20 @@
 
 ---
 
+## Verified Claims
+
+Numbers with evidence files; all reproducible from this repo.
+
+| Claim | Value | Evidence |
+|---|---|---|
+| DNP3 attack detection (compiled integer forest, 9-class, Zenodo 7348493) | **99.11%** accuracy; +10.22 pp over 88.89% majority baseline | `grid/dnp3_results.json` · `python -m grid.dnp3_detector` |
+| Kernel mismatches on training rows (spec-exact compilation) | **0 / 1,026,137** rows | `grid/RESULT.md` · `grid/results.json` |
+| End-to-end latency p50 (gate + signed log, 8-tree forest, 2-vCPU) | **71.75 µs** (p95 101.82 µs, p99 162.10 µs) | `grid/e2e_latency.json` · `python -m grid.bench_e2e` |
+| Audit log | Hash-chained Ed25519 signed decisions; chain-integrity test passes | `grid/signed_log.py`; 18 grid tests pass · `python -m pytest grid/` |
+| Fail-closed gate proof | Coq theorem `fail_closed` proved; `proofs/gate.v` compiles with coqc | `proofs/gate.v` · `coqc proofs/gate.v` |
+
+---
+
 ## The result
 
 | | |
