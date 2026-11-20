@@ -624,7 +624,7 @@ Status: **X** = withdrawn. **H** or **R-unsourced** = open, with the condition s
 | 12 | "~500,000× HTTP vs in-process" (`notes/AUDIT.md:38`) | X | Its numerator (490e9 rows/s) is not in `NUMBERS.md` and is not measured in the repo. Use §5.1 (635× for a 10k batch; 5.6 × 10⁵× for one request). |
 | 13 | "38M× faster than neural networks (12.9 ns vs 500 ms)" | X | 500 ms was assumed; 12.9 ns is a latency, not a decision time (`NUMBERS.md:117`). |
 | 14 | "12.9 ns per decision; LUT in L1" | X | The champion kernel has no table. Amortized cost is about 2 ps (1/522e9) (`NUMBERS.md:119`). |
-| 15 | "Shipped model is a 64 KB LUT, 262,144 cells, 2-bit" | X | Built table is 256 cells, 2 KiB (`notes/AUDIT3.md:41-78`). |
+| 15 | "Shipped model is a 64 KB LUT, 262,144 cells, 2-bit" | X | The 262,144-cell / 64 KB LUT is a theoretical target design, not a built artifact. The built table in the repo is 256 cells, 2 KiB (`notes/AUDIT3.md:41-78`). |
 | 16 | "Kolmogorov-compressed model, 200,000× vs a 14 GB network" | X | No source. Accuracy vs networks is unmeasured (`NUMBERS.md:130`). |
 | 17 | "Sufficient statistic" and "bounded swarm entropy" | X | Asserted, not proved; not in code (`notes/AUDIT3.md:17-37`). |
 | 18 | "Three-state Approve/Deny/Escalate verdict" | X | The measured champion kernel is binary (`NUMBERS.md:12-18`). A three-state form exists only as a benchmark (`demo/verdictword`). |
@@ -647,7 +647,7 @@ Status: **X** = withdrawn. **H** or **R-unsourced** = open, with the condition s
 | 35 | "Strata decode +2.4% from headroom" | X | Two notes give opposing causes (`notes/CLEAN_RERUN.md:72-74` vs `notes/STRATA_AUDIT.md:71`). |
 | 36 | "Serial algorithms get 14–90× from placement" | X | No algorithm measured above 16.04×; 90× is a bare pointer chase (`notes/RATIO_TRAP.md:109`). |
 | 37 | "Zero-knowledge proofs over bit-exact decisions" | X | No circuit, library, or verifier exists. |
-| 38 | "Formally verified (Coq/TLA+)" | X | No machine-checked proof exists. Exhaustive enumeration only (§8). |
+| 38 | "Formally verified (Coq/TLA+)" | X | Coq proof is planned; not yet machine-checked. Exhaustive Python enumeration over all 65,536 states is the only current verification (§8). |
 | 39 | "Byzantine fault tolerance / attestation" | X | No implementation, no measurement (§8.3). |
 | 40 | "Wave 1 / Wave 2 token schema; eliminates hallucination" | X | No such material in the repo. |
 | 41 | "Physically unclonable / unstealable LUT in SRAM" | X | No PUF or extraction analysis exists; the champion has no table. |
