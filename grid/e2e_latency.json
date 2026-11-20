@@ -1,0 +1,19 @@
+{
+  "description": "End-to-end Gate.serve() latency, single row, signed log enabled",
+  "setup": {
+    "n_rows": 2000,
+    "n_features": 6,
+    "n_trees": 8,
+    "max_depth": 6,
+    "n_bench_calls": 1000,
+    "warmup_calls": 50
+  },
+  "latency_us": {
+    "p50": 71.75,
+    "p95": 101.82,
+    "p99": 162.1,
+    "mean": 78.1,
+    "min": 64.01,
+    "max": 934.26
+  }
+}

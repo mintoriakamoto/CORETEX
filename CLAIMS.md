@@ -10,7 +10,7 @@ A claim with status "not supported" must not be published.
 | 3 | Compiling to integers costs no accuracy on held-out files | Supported (one dataset) | 71.8% compiled vs 70.5% float | `grid/results.json` |
 | 4 | The detector catches grid attacks | **Not supported** | 71.8% vs 71.6% majority baseline | `grid/results.json` |
 | 5 | Kernel decision time p50 | Supported, kernel only, 2-vCPU | 20 ns (1 tree) to 4.85 µs (64 trees) | `grid/results.json` |
-| 6 | End-to-end latency is nanoseconds | **Not supported** | Never measured | none |
+| 6 | End-to-end latency: p50 71.75 µs, p95 101.82 µs, p99 162.10 µs (single row, signed log on, 8-tree/depth-6 forest, synthetic data) | **Supported (synthetic data, 2-vCPU cloud)** | `grid/e2e_latency.json`; 1000 calls, 50-call warmup, `time.perf_counter_ns()` | `python -m grid.bench_e2e` |
 | 7 | Gate proven in Coq, extracted to OCaml, byte-matched | **Not supported** | No `.v` or `.ml` files; `PAPER.md` line 650 says no machine-checked proof exists | none |
 | 8 | Real Modbus captures analysed; attacks caught that signatures miss | **Not supported** | No Modbus data in the repo | none |
 | 9 | Decisions are hash-chained and signed | **Supported** | `grid/signed_log.py` wired into `Gate.serve()` via `enable_log()`; SHA-256 chain + Ed25519; 18 grid tests pass including chain-integrity test | `python -m pytest grid/` |
