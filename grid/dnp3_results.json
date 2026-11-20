@@ -1,0 +1,60 @@
+{
+  "dataset": "Zenodo 7348493 \u2014 DNP3 Intrusion Detection Dataset (CC-BY 4.0)",
+  "split": "pre-balanced train/test CSVs from dataset; no row shuffle",
+  "n_train": 4194,
+  "n_test": 1800,
+  "n_features": 90,
+  "n_trees": 32,
+  "max_depth": 6,
+  "seed": 0,
+  "majority_baseline_acc": 0.8889,
+  "spec_acc": 0.9911,
+  "compiled_acc": 0.9911,
+  "beats_baseline_by": 0.1022,
+  "beats_baseline_by_2pct": true,
+  "kernel_mismatches_on_train": 0,
+  "gate_min_margin": 2,
+  "gate_n_served": 1793,
+  "gate_served_pct": 0.9961,
+  "gate_acc_on_served": 0.9911,
+  "per_class_compiled_acc": {
+    "COLD_RESTART": {
+      "n": 200,
+      "accuracy": 1.0
+    },
+    "DISABLE_UNSOLICITED": {
+      "n": 200,
+      "accuracy": 1.0
+    },
+    "DNP3_ENUMERATE": {
+      "n": 200,
+      "accuracy": 1.0
+    },
+    "DNP3_INFO": {
+      "n": 200,
+      "accuracy": 1.0
+    },
+    "INIT_DATA": {
+      "n": 200,
+      "accuracy": 0.98
+    },
+    "NORMAL": {
+      "n": 200,
+      "accuracy": 0.955
+    },
+    "REPLAY": {
+      "n": 200,
+      "accuracy": 1.0
+    },
+    "STOP_APP": {
+      "n": 200,
+      "accuracy": 0.985
+    },
+    "WARM_RESTART": {
+      "n": 200,
+      "accuracy": 1.0
+    }
+  },
+  "DISABLE_UNSOLICITED_acc": 1.0,
+  "STOP_APP_acc": 0.985
+}
