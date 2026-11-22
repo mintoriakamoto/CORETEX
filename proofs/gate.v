@@ -1,6 +1,8 @@
 (* gate.v — Formal proof of the fail-closed gate property for CORETEX.
    Compile with: coqc proofs/gate.v *)
 
+Require Import Coq.extraction.ExtrOcamlBasic.
+
 (* Types *)
 Definition verdict := nat.
 Definition verified := bool.
@@ -39,3 +41,6 @@ Proof.
   - reflexivity.
   - unfold gate_serve in H. discriminate H.
 Qed.
+
+(* Extract gate_serve to OCaml *)
+Extraction "proofs/gate.ml" gate_serve.
