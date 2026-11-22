@@ -18,3 +18,4 @@ bench/limits/predict
 # grid interlock
 grid/data/
 grid/build/
+.coverage
