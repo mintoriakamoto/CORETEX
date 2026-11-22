@@ -1,0 +1,38 @@
+{
+  "dataset": "SYNTHETIC \u2014 no CC-licensed Modbus attack CSV found (2026-11-22)",
+  "real_data_note": "Searched Zenodo for 'Modbus ICS SCADA attack' and 'modbus intrusion detection'; only PDFs returned. Morris/ORNL ICS datasets require manual request. This benchmark uses synthetic Modbus-style features with four injected attack patterns (see module docstring).",
+  "features": [
+    "function_code",
+    "data_length",
+    "response_time_ms",
+    "error_flag",
+    "retry_count",
+    "register_address",
+    "quantity"
+  ],
+  "attack_patterns": [
+    "FC=5 + register_address>0xE000",
+    "FC=15 + quantity>1800",
+    "error_flag=1 + retry_count>=4",
+    "FC=1 + response_time_ms>500"
+  ],
+  "n_train": 20000,
+  "n_test": 5000,
+  "n_features": 7,
+  "n_trees": 32,
+  "max_depth": 6,
+  "seed": 0,
+  "rng_seed": 42,
+  "train_attack_fraction": 0.2,
+  "test_attack_fraction": 0.2,
+  "majority_baseline_acc": 0.8,
+  "spec_acc": 1.0,
+  "compiled_acc": 1.0,
+  "beats_baseline_by": 0.2,
+  "beats_baseline_by_2pct": true,
+  "kernel_mismatches_on_train": 0,
+  "gate_min_margin": 2,
+  "gate_n_served": 6247,
+  "gate_served_pct": 0.9995,
+  "gate_acc_on_served": 1.0
+}
