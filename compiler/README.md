@@ -385,7 +385,7 @@ spec:
 
 ## License
 
-MIT - See LICENSE file
+Source-available: free for research, study and evaluation; commercial use by license. See [LICENSE.md](../LICENSE.md).
 
 ## Citation
 

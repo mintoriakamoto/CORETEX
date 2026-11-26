@@ -75,4 +75,4 @@ Run the tests: `python -m pytest -q compiler/test_decision_compiler.py`
 
 ## License & citation
 
-See [LICENSE.md](LICENSE.md). Cite as: Cook, J. (2026). *CORETEX: Compiled Decisions.* https://github.com/mintoriakamoto/CORETEX
+See [LICENSE.md](LICENSE.md): free for research, study and evaluation; commercial use needs a license. Cite as: Cook, J. (2026). *CORETEX: Compiled Decisions.* https://github.com/mintoriakamoto/CORETEX
