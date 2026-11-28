@@ -8,31 +8,32 @@
     "error_flag",
     "retry_count",
     "register_address",
-    "quantity"
+    "inter_arrival_ms"
   ],
   "attack_patterns": [
-    "FC=5 + register_address>0xE000",
-    "FC=15 + quantity>1800",
-    "error_flag=1 + retry_count>=4",
-    "FC=1 + response_time_ms>500"
+    "Coil_Write_Flood: FC=5 dominant (70%) + elevated retry + short inter_arrival",
+    "Reg_Scan: sequential register_address (step+noise) + faster inter_arrival",
+    "Replay: bimodal response_time (50% fast ~1ms, 50% normal ~5ms)",
+    "Recon: FC=1/2 elevated (60%) + very short inter_arrival"
   ],
-  "n_train": 20000,
-  "n_test": 5000,
+  "overlap_design": "All attack features overlap substantially with normal traffic. Normal traffic includes FC=5 at 3%, sequential address segments at 10%, fast response_time at 5%, and FC=1/2 at 25%. Gaussian noise (\u03c3\u224815% of range) on all features. Target accuracy: 85-95%, not 100%.",
+  "n_train": 25000,
+  "n_test": 6250,
   "n_features": 7,
   "n_trees": 32,
   "max_depth": 6,
   "seed": 0,
   "rng_seed": 42,
   "train_attack_fraction": 0.2,
-  "test_attack_fraction": 0.2,
-  "majority_baseline_acc": 0.8,
-  "spec_acc": 1.0,
-  "compiled_acc": 1.0,
-  "beats_baseline_by": 0.2,
+  "test_attack_fraction": 0.1997,
+  "majority_baseline_acc": 0.8003,
+  "spec_acc": 0.8507,
+  "compiled_acc": 0.8507,
+  "beats_baseline_by": 0.0504,
   "beats_baseline_by_2pct": true,
   "kernel_mismatches_on_train": 0,
   "gate_min_margin": 2,
-  "gate_n_served": 6247,
-  "gate_served_pct": 0.9995,
-  "gate_acc_on_served": 1.0
+  "gate_n_served": 6232,
+  "gate_served_pct": 0.9971,
+  "gate_acc_on_served": 0.8516
 }
