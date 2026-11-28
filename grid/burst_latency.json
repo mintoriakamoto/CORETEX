@@ -1,0 +1,75 @@
+{
+  "description": "Burst/sustained-load latency benchmark for Gate.serve(). Same model as bench_e2e.py (8 trees, depth 6, 6 features, seed 0). Signed log enabled. 2-vCPU cloud instance.",
+  "setup": {
+    "n_rows_dataset": 2000,
+    "n_features": 6,
+    "n_trees": 8,
+    "max_depth": 6,
+    "n_bench_calls_per_rate": 500,
+    "warmup_calls": 50,
+    "pass_threshold_p99_us": 500.0
+  },
+  "sustained_rates": {
+    "1": {
+      "n_calls": 500,
+      "p50_us": 418.08,
+      "p95_us": 557.95,
+      "p99_us": 1605.75,
+      "within_500us_p99": false
+    },
+    "10": {
+      "n_calls": 500,
+      "p50_us": 422.08,
+      "p95_us": 566.59,
+      "p99_us": 775.51,
+      "within_500us_p99": false
+    },
+    "100": {
+      "n_calls": 500,
+      "p50_us": 237.72,
+      "p95_us": 313.15,
+      "p99_us": 563.44,
+      "within_500us_p99": false
+    },
+    "500": {
+      "n_calls": 500,
+      "p50_us": 209.87,
+      "p95_us": 279.99,
+      "p99_us": 390.78,
+      "within_500us_p99": true
+    },
+    "1000": {
+      "n_calls": 500,
+      "p50_us": 165.08,
+      "p95_us": 245.21,
+      "p99_us": 796.92,
+      "within_500us_p99": false
+    }
+  },
+  "batch_mode": {
+    "10": {
+      "n_calls": 500,
+      "batch_size_rows": 10,
+      "total_p50_us": 466.27,
+      "total_p95_us": 665.57,
+      "total_p99_us": 791.28,
+      "per_row_p50_us": 46.63
+    },
+    "50": {
+      "n_calls": 500,
+      "batch_size_rows": 50,
+      "total_p50_us": 2215.02,
+      "total_p95_us": 3518.69,
+      "total_p99_us": 3777.75,
+      "per_row_p50_us": 44.3
+    },
+    "100": {
+      "n_calls": 500,
+      "batch_size_rows": 100,
+      "total_p50_us": 4377.22,
+      "total_p95_us": 6621.93,
+      "total_p99_us": 7351.52,
+      "per_row_p50_us": 43.77
+    }
+  }
+}
