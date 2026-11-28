@@ -6,7 +6,10 @@ compiles a trained random forest into a byte-exact integer kernel; every decisio
 compare over fixed-width integers with no floating-point arithmetic in the hot path. The kernel is
 loaded behind a cryptographically verified gate: at startup the gate hashes the kernel and refuses to
 serve if the digest does not match. Every decision the gate makes is recorded in a SHA-256
-hash-chained, Ed25519-signed log. The fail-closed property is formally verified in Coq. End-to-end
+hash-chained, Ed25519-signed log. The fail-closed property of the gate function is formally verified
+in Coq (proofs/gate.v — Theorem fail_closed: for any input v, an unverified kernel produces no
+output; Coq extraction to OCaml confirmed; detector pipeline formal verification is a Phase I
+deliverable). End-to-end
 latency on a 2-vCPU cloud instance is 71.75 µs (p50), well within the 17 ms PMU reporting interval,
 making the design viable for inline deployment in a utility SOC or substation DMZ.
 
@@ -20,8 +23,10 @@ making the design viable for inline deployment in a utility SOC or substation DM
   byte-matches its floating-point specification on every checked input (`grid/dnp3_results.json`)
 - **Fail-closed gate**: a corrupted kernel is detected at load time and the gate refuses to serve any
   request (`grid/test_interlock.py`)
-- **Formally verified**: Coq proof of the fail-closed property; theorem `fail_closed` proved and
-  compiles cleanly with `coqc` (`proofs/gate.v`)
+- **Formally verified (gate function only)**: fail-closed gate property formally verified in Coq
+  (proofs/gate.v — Theorem fail_closed: for any input v, an unverified kernel produces no output;
+  Coq extraction to OCaml confirmed; detector pipeline formal verification is a Phase I deliverable);
+  three theorems proved: `fail_closed`, `serve_requires_verification`, `verified_necessary`
 - **Cryptographic audit trail**: SHA-256 hash-chained, Ed25519-signed decision log wired into
   `Gate.serve()` via `enable_log()`; 18 grid tests pass including chain-integrity check
   (`grid/signed_log.py`)

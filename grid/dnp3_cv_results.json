@@ -1,0 +1,60 @@
+{
+  "dataset": "Zenodo 7348493 \u2014 DNP3 Intrusion Detection Dataset (CC-BY 4.0)",
+  "cv_method": "StratifiedKFold(n_splits=5, shuffle=True, random_state=42)",
+  "pipeline": "IntForest(n_trees=32, max_depth=6, seed=0) + CompiledKernel",
+  "n_total": 5994,
+  "n_features": 90,
+  "compiled_mean": 0.9912,
+  "compiled_std": 0.0009,
+  "majority_mean": 0.8889,
+  "majority_std": 0.0004,
+  "delta_mean": 0.1023,
+  "total_mismatches_across_folds": 0,
+  "folds": [
+    {
+      "fold": 1,
+      "n_train": 4795,
+      "n_test": 1199,
+      "compiled_acc": 0.99,
+      "majority_acc": 0.8891,
+      "delta": 0.1009,
+      "mismatches": 0
+    },
+    {
+      "fold": 2,
+      "n_train": 4795,
+      "n_test": 1199,
+      "compiled_acc": 0.9908,
+      "majority_acc": 0.8891,
+      "delta": 0.1018,
+      "mismatches": 0
+    },
+    {
+      "fold": 3,
+      "n_train": 4795,
+      "n_test": 1199,
+      "compiled_acc": 0.9917,
+      "majority_acc": 0.8891,
+      "delta": 0.1026,
+      "mismatches": 0
+    },
+    {
+      "fold": 4,
+      "n_train": 4795,
+      "n_test": 1199,
+      "compiled_acc": 0.9908,
+      "majority_acc": 0.8882,
+      "delta": 0.1026,
+      "mismatches": 0
+    },
+    {
+      "fold": 5,
+      "n_train": 4796,
+      "n_test": 1198,
+      "compiled_acc": 0.9925,
+      "majority_acc": 0.889,
+      "delta": 0.1035,
+      "mismatches": 0
+    }
+  ]
+}

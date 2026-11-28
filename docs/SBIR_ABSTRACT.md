@@ -19,8 +19,9 @@ ICS/SCADA attack detection. Rather than invoking a floating-point model at packe
 a trained random forest into a byte-exact integer kernel — every decision is a lookup and compare over
 fixed-width integers with no floating-point arithmetic in the hot path. The kernel operates behind a
 cryptographically verified gate: at startup the gate hashes the kernel and fails closed if the digest does
-not match, refusing all requests rather than serving a corrupted or tampered detector. The fail-closed
-property is formally verified in Coq. Every decision the gate makes is recorded in a SHA-256
+not match, refusing all requests rather than serving a corrupted or tampered detector. The fail-closed property of the gate is formally verified in Coq. The Phase I deliverable extends
+this formal verification to cover the full detection pipeline, including protocol framing and feature
+extraction. Every decision the gate makes is recorded in a SHA-256
 hash-chained, Ed25519-signed audit log, creating a cryptographic chain of custody from packet arrival
 to detection outcome.
 
