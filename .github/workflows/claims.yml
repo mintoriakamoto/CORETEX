@@ -19,7 +19,9 @@ jobs:
           python-version: "3.11"
 
       - name: Install Python dependencies
-        run: pip install numpy pandas scikit-learn
+        # The next step runs pytest; without it `python -m pytest` aborts with
+        # "No module named pytest" before collecting a single test.
+        run: pip install numpy pandas scikit-learn pytest
 
       - name: Run pytest suite
         run: python -m pytest grid/
