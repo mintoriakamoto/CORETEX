@@ -19,7 +19,11 @@ jobs:
           python-version: "3.11"
 
       - name: Install Python dependencies
-        run: pip install numpy pandas scikit-learn
+        # The next step runs pytest; without it `python -m pytest` aborts with
+        # "No module named pytest" before collecting a single test.
+        # Every third-party import in grid/ (cryptography + hypothesis were
+        # missing, so collection aborted before running a single test).
+        run: pip install numpy pandas scikit-learn pytest cryptography hypothesis
 
       - name: Run pytest suite
         run: python -m pytest grid/
