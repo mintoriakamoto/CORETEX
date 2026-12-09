@@ -1,5 +1,5 @@
 // Evaluate all 32 lanes into one u64 verdict word, arbitrate per tool, verify and benchmark.
-// Build: gcc -O3 -march=native -fopenmp -I build lanes_kernel.c -o lanes_kernel
+// Build: gcc -O3 -march=native -fopenmp -I build -I . lanes_kernel.c -o lanes_kernel
 // Run:   ./lanes_kernel build/lanes.bin
 #include <omp.h>
 #include <stdint.h>
@@ -7,8 +7,15 @@
 #include <stdlib.h>
 #include "lanes.h"
 #include "tools.h"
+#include "arbitrate.h"
 
-#define M5 0x5555555555555555ull
+// Every one of the 32 slots must hold a real policy. build_lanes.py refuses to write a
+// build with an empty slot unless run with --allow-empty, and this stops the compile too.
+#if !defined(LANE_EMPTY_MASK)
+#error "lanes.h is from an older build_lanes.py: rebuild it so empty slots are checked"
+#elif LANE_EMPTY_MASK != 0 && !defined(ALLOW_EMPTY_LANES)
+#error "lanes.h has empty policy slots (see LANE_EMPTY_MASK and build_lanes.py output); fill them or compile with -DALLOW_EMPTY_LANES"
+#endif
 
 static int32_t W32[5][NLANES], LO32[NLANES], HI32[NLANES];
 
@@ -63,16 +70,6 @@ static inline uint64_t word_arith(uint32_t s) {
     return w;
 }
 
-// 00 approve, 01 deny, 10 escalate. Any owning lane denies -> deny; else any escalates -> escalate.
-// A tool no lane owns escalates.
-static inline uint8_t arbitrate(uint64_t w, uint64_t mask) {
-    if (!mask) return 2;
-    uint64_t lo = w & M5, hi = (w >> 1) & M5, own = mask & M5;
-    if (lo & ~hi & own) return 1;
-    if (hi & ~lo & own) return 2;
-    return 0;
-}
-
 int main(int argc, char **argv) {
     const char *path = argc > 1 ? argv[1] : "build/lanes.bin";
     uint64_t *T = aligned_alloc(64, sizeof(uint64_t) << 18);
@@ -85,6 +82,10 @@ int main(int argc, char **argv) {
     for (uint32_t s = 0; s < (1u << 18); s++) mism += (T[s] != word_arith(s)) + (T[s] != word_k(s, NLANES));
     printf("lanes=%d tools=%d table=%zu bytes\n", NLANES, NTOOLS, sizeof(uint64_t) << 18);
     printf("verify: %zu / 262144 states differ between C arithmetic and the Python-compiled table\n", mism);
+    size_t c3 = 0;
+    for (uint32_t s = 0; s < (1u << 18); s++) { uint64_t w = T[s]; c3 += __builtin_popcountll(w & (w >> 1) & M5); }
+    printf("unused code 11: %zu lane verdicts in the table (each one denies)\n", c3);
+    printf("spec: %s\n", LANES_SPEC_SHA256);
 
     size_t n = (size_t)1 << 26;
     uint32_t *st = aligned_alloc(64, n * 4);
@@ -138,5 +139,5 @@ int main(int argc, char **argv) {
         printf("%6d %16.3e %16.3e %16.3e %10s%s\n", k, n / ba, n / bb, n / bt, barith <= bt ? "arith" : "table",
                (sa == stt && sb == stt) ? "" : "  (checksum mismatch!)");
     }
-    return (int)(mism || diff);
+    return (int)(mism || diff || c3);
 }

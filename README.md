@@ -328,12 +328,15 @@ Two related oddities:
 1. **Spec** ([`lanes.example.json`](bench/lanes/lanes.example.json)): each lane lists the tools it owns and the features it may use. Lane 0 is Expert-0 (risk-only, trust-blind). Lanes 1–31 are an example roster grouped by Wave-1 intent, to be replaced with the real domains.
 2. **Fit** ([`build_lanes.py`](bench/lanes/build_lanes.py)): IRLS logistic regression per lane on the rows for the tools it owns. Approve/deny bands are set so each side agrees with the LLM label at ≥ 99% on that lane's rows; everything else escalates.
 3. **Compile:** lanes become 16.16 fixed-point integers (`lanes.h`), plus the 2 MB joint table mapping each of 2¹⁸ states to its 32-lane u64 verdict word (`lanes.bin`), plus per-tool ownership masks (`tools.h`).
-4. **Arbitrate and verify** ([`lanes_kernel.c`](bench/lanes/lanes_kernel.c)): per tool call, any owning lane that denies → deny; otherwise any that escalates → escalate; otherwise approve. A tool no lane owns escalates. These are three bitwise operations on the verdict word.
+4. **Arbitrate and verify** ([`arbitrate.h`](bench/lanes/arbitrate.h), [`lanes_kernel.c`](bench/lanes/lanes_kernel.c)): per tool call, any owning lane with the unused code `11` → deny (fail closed); any owning lane that denies → deny; otherwise any that escalates → escalate; otherwise approve. A tool no lane owns escalates. These are four bitwise operations on the verdict word.
+5. **No empty slots:** a slot with no tools, no features or too few log rows to fit would compile to a lane that only escalates. `build_lanes.py` lists every such slot and writes nothing unless given `--allow-empty`, and `lanes_kernel.c` will not compile while `lanes.h` marks any slot empty (override: `-DALLOW_EMPTY_LANES`). `lanes.h` also records the SHA-256 of the spec it was built from, and the kernel prints it.
 
 ```sh
 cd bench/lanes
 python3 build_lanes.py --spec lanes.example.json --log toolcalls.jsonl --out build   # or --synthetic
-gcc -O3 -march=native -fopenmp -I build lanes_kernel.c -o build/lanes_kernel && build/lanes_kernel build/lanes.bin
+gcc -O3 -march=native -fopenmp -I build -I . lanes_kernel.c -o build/lanes_kernel && build/lanes_kernel build/lanes.bin
+gcc -O2 -I . test_arbitrate.c -o build/test_arbitrate && build/test_arbitrate   # merge-rule test
+sh test_empty_slots.sh                                                         # empty-slot test
 ```
 
 **Results** (synthetic tool-call log of 40,000 rows; 4-vCPU cloud Xeon):
