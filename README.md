@@ -330,6 +330,7 @@ Two related oddities:
 3. **Compile:** lanes become 16.16 fixed-point integers (`lanes.h`), plus the 2 MB joint table mapping each of 2¹⁸ states to its 32-lane u64 verdict word (`lanes.bin`), plus per-tool ownership masks (`tools.h`).
 4. **Arbitrate and verify** ([`arbitrate.h`](bench/lanes/arbitrate.h), [`lanes_kernel.c`](bench/lanes/lanes_kernel.c)): per tool call, any owning lane with the unused code `11` → deny (fail closed); any owning lane that denies → deny; otherwise any that escalates → escalate; otherwise approve. A tool no lane owns escalates. These are four bitwise operations on the verdict word.
 5. **No empty slots:** a slot with no tools, no features or too few log rows to fit would compile to a lane that only escalates. `build_lanes.py` lists every such slot and writes nothing unless given `--allow-empty`, and `lanes_kernel.c` will not compile while `lanes.h` marks any slot empty (override: `-DALLOW_EMPTY_LANES`). `lanes.h` also records the SHA-256 of the spec it was built from, and the kernel prints it.
+6. **Auto-pick per machine** ([`lanes_gate.h`](bench/lanes/lanes_gate.h)): on start the gate checks the compiled lanes and the table against the 64-bit reference on all 262,144 states, drops the table if any state differs, then times table lookup against computing the lanes directly, for batches and for single calls, and uses whichever is faster on that machine. `LANES_GATE=table` or `LANES_GATE=compute` skips the timing. Both paths share `arbitrate.h`, so the unused code still denies either way.
 
 ```sh
 cd bench/lanes
@@ -337,6 +338,7 @@ python3 build_lanes.py --spec lanes.example.json --log toolcalls.jsonl --out bui
 gcc -O3 -march=native -fopenmp -I build -I . lanes_kernel.c -o build/lanes_kernel && build/lanes_kernel build/lanes.bin
 gcc -O2 -I . test_arbitrate.c -o build/test_arbitrate && build/test_arbitrate   # merge-rule test
 sh test_empty_slots.sh                                                         # empty-slot test
+gcc -O2 -fopenmp -I build -I . test_gate.c -o build/test_gate && build/test_gate build/lanes.bin   # both paths agree
 ```
 
 **Results** (synthetic tool-call log of 40,000 rows; 4-vCPU cloud Xeon):
