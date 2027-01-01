@@ -2,18 +2,27 @@
  * Integer decision kernel for the CORETEX-style rule exported by accuracy.py.
  *   Z = B + A1*code1 + A2*code2   (codes are 0..127 uint8),   approve iff Z > 0
  *
- * Build:  gcc -O3 -march=native -fopenmp -o kernel_int kernel_int.c
+ * Build:  gcc -O3 -fopenmp -o kernel_int kernel_int.c
  * Run:    ./kernel_int rule_k2_bc.txt [rows=100000000]
  *
+ * Optional CORETEX_KERNEL=auto calibrates vector paths for each thread count.
+ * Set scalar, avx2, avx512 or maddubs to force a compatible implementation.
+ * Compile without -march=native for a portable binary.
+ *
  * Correctness checks (each can fail; the program exits 1 on failure):
- *   (a) scalar reference bitmap over all rows vs the bitmap written by the AVX-512 kernel (memcmp)
+ *   (a) scalar reference bitmap over all rows vs the bitmap written by the selected kernel (memcmp)
  *   (b) first N rows of the reference bitmap vs the decisions computed by numpy (read from the file)
  *   (c) popcount of the reference bitmap vs the expected positive count computed by numpy
  *   (d) every timed run's bitmap is re-compared with the reference after timing
  * Timing: best-of-7, median and worst reported (spread), per thread count.
  * Output is 1 bit per decision (packed); the timed loop writes it.
  */
+#if (defined(__x86_64__) || defined(__i386__)) && defined(__GNUC__)
+#define CORETEX_X86 1
 #include <immintrin.h>
+#else
+#define CORETEX_X86 0
+#endif
 #include <omp.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -37,7 +46,65 @@ static void fail(const char *msg) {
     exit(1);
 }
 
+typedef void (*kernel_fn)(const uint8_t *, const uint8_t *, uint8_t *,
+                          int64_t, int16_t, int16_t, int16_t);
+typedef struct {
+    const char *name;
+    kernel_fn run;
+} kernel;
+
+static void kernel_scalar(const uint8_t *T, const uint8_t *R, uint8_t *bits,
+                          int64_t rows, int16_t B, int16_t A1, int16_t A2) {
+#pragma omp parallel for schedule(static)
+    for (int64_t i = 0; i < rows; i += 8) {
+        unsigned m = 0;
+        for (int j = 0; j < 8; j++)
+            m |= (unsigned)(B + A1 * T[i+j] + A2 * R[i+j] > 0) << j;
+        bits[i >> 3] = (uint8_t)m;
+    }
+}
+
+#if CORETEX_X86
+__attribute__((target("avx2")))
+static void kernel_avx2(const uint8_t *T, const uint8_t *R, uint8_t *bits,
+                        int64_t rows, int16_t B, int16_t A1, int16_t A2) {
+    const __m256i a = _mm256_set1_epi16(A1), b = _mm256_set1_epi16(A2);
+    const __m256i threshold = _mm256_set1_epi16(-B);
+#pragma omp parallel for schedule(static)
+    for (int64_t i = 0; i < rows; i += 32) {
+        __m256i mask[2];
+        for (int j = 0; j < 2; j++) {
+            __m256i t = _mm256_cvtepu8_epi16(_mm_loadu_si128((const __m128i *)(T + i + 16*j)));
+            __m256i r = _mm256_cvtepu8_epi16(_mm_loadu_si128((const __m128i *)(R + i + 16*j)));
+            __m256i z = _mm256_add_epi16(_mm256_mullo_epi16(t,a), _mm256_mullo_epi16(r,b));
+            mask[j] = _mm256_cmpgt_epi16(z,threshold);
+        }
+        /* Restore row order after the lane-local 16-to-8 bit pack. */
+        __m256i p = _mm256_permute4x64_epi64(_mm256_packs_epi16(mask[0],mask[1]), 0xd8);
+        uint32_t w = (uint32_t)_mm256_movemask_epi8(p);
+        memcpy(bits + (i >> 3), &w, sizeof w);
+    }
+}
+
+/* The input and coefficient bounds validated before dispatch exclude saturation.
+   Unpack each T/R pair in registers and apply two signed weights together. */
+__attribute__((target("avx512f,avx512bw")))
+static void kernel_maddubs(const uint8_t *T, const uint8_t *R, uint8_t *bits,
+                          int64_t rows, int16_t B, int16_t A1, int16_t A2) {
+    const __m512i ab = _mm512_set1_epi16((uint8_t)A1 | ((uint8_t)A2 << 8));
+    const __m512i threshold = _mm512_set1_epi16(-B);
+#pragma omp parallel for schedule(static)
+    for (int64_t i = 0; i < rows; i += 32) {
+        __m512i t = _mm512_cvtepu8_epi16(_mm256_loadu_si256((const __m256i *)(T + i)));
+        __m512i r = _mm512_cvtepu8_epi16(_mm256_loadu_si256((const __m256i *)(R + i)));
+        __m512i tr = _mm512_or_si512(t, _mm512_slli_epi16(r,8));
+        uint32_t w = _mm512_cmpgt_epi16_mask(_mm512_maddubs_epi16(tr,ab),threshold);
+        memcpy(bits + (i >> 3), &w, sizeof w);
+    }
+}
+
 /* AVX-512BW kernel: 32 decisions per int16 vector, 1 bit per decision out. */
+__attribute__((target("avx512f,avx512bw")))
 static void kernel_avx512(const uint8_t *T, const uint8_t *R, uint8_t *bits,
                           int64_t rows, int16_t B, int16_t A1, int16_t A2) {
     const __m512i vb = _mm512_set1_epi16(B);
@@ -62,6 +129,53 @@ static void kernel_avx512(const uint8_t *T, const uint8_t *R, uint8_t *bits,
     }
 }
 
+#endif
+
+/* Preserve the existing AVX-512 default where supported. Calibration uses
+   separate, untimed-for-reporting trials on the actual loaded rule and data. */
+static kernel select_kernel(const char *mode, const uint8_t *T, const uint8_t *R,
+                            uint8_t *out, const uint8_t *ref, int64_t rows,
+                            int16_t B, int16_t A1, int16_t A2) {
+    kernel options[4];
+    int n = 0;
+#if CORETEX_X86
+    int wide = __builtin_cpu_supports("avx512f") && __builtin_cpu_supports("avx512bw");
+    if (wide) options[n++] = (kernel){"avx512",kernel_avx512};
+    if (__builtin_cpu_supports("avx2")) options[n++] = (kernel){"avx2",kernel_avx2};
+    if (wide && A1 >= INT8_MIN && A1 <= INT8_MAX && A2 >= INT8_MIN && A2 <= INT8_MAX)
+        options[n++] = (kernel){"maddubs",kernel_maddubs};
+#endif
+    options[n] = (kernel){"scalar",kernel_scalar};
+    if (!mode || !*mode) return options[0];
+    if (strcmp(mode,"auto")) {
+        for (int i = 0; i <= n; i++)
+            if (!strcmp(mode,options[i].name)) return options[i];
+        fail("unavailable or incompatible CORETEX_KERNEL");
+    }
+    if (n < 2) return options[0];
+    double cost[4][5];
+    for (int rep = 0; rep < 5; rep++) {
+        for (int k = 0; k < n; k++) {
+            int i = (k + rep) % n;
+            memset(out, 0xa5, rows / 8);
+            double t0 = now();
+            options[i].run(T, R, out, rows, B, A1, A2);
+            cost[i][rep] = now() - t0;
+            if (memcmp(out, ref, rows / 8)) fail("calibration bitmap differs from reference");
+        }
+    }
+    int best = 0;
+    for (int i = 0; i < n; i++) {
+        qsort(cost[i], 5, sizeof(double), cmp_d);
+        printf("calibration %s median=%.9g s worst=%.9g s\n",
+               options[i].name, cost[i][2], cost[i][4]);
+        if (cost[i][2] < 0.97 * cost[0][2] && cost[i][4] <= cost[0][4] &&
+            cost[i][2] < cost[best][2])
+            best = i;
+    }
+    return options[best];
+}
+
 static void kernel_copy(const uint8_t *src, uint8_t *dst, int64_t n) {
     const int64_t CH = 1 << 16;
     int64_t nch = (n + CH - 1) / CH;
@@ -76,7 +190,8 @@ static void kernel_copy(const uint8_t *src, uint8_t *dst, int64_t n) {
 int main(int argc, char **argv) {
     if (argc < 2) fail("usage: kernel_int rule.txt [rows]");
     int64_t rows = argc > 2 ? atoll(argv[2]) : 100000000LL;
-    if (rows % 64) fail("rows must be a multiple of 64");
+    if (rows <= 0 || rows % 64 || rows > INT64_MAX - 65536 || (uint64_t)rows > SIZE_MAX)
+        fail("rows must be a positive multiple of 64 in range");
 
     FILE *f = fopen(argv[1], "r");
     if (!f) fail("cannot open rule file");
@@ -86,11 +201,14 @@ int main(int argc, char **argv) {
     if (fscanf(f, "%d %ld %ld %ld", &k, &B, &A[0], &A[1]) != 4) fail("bad header");
     if (k != 2) fail("this kernel implements k=2 only");
     int N;
-    if (fscanf(f, "%d", &N) != 1 || N <= 0) fail("bad N");
+    if (fscanf(f, "%d", &N) != 1 || N <= 0 || N > rows) fail("bad N");
     uint8_t *tc = malloc(N), *rc = malloc(N), *dn = malloc(N);
+    if (!tc || !rc || !dn) fail("out of memory");
     for (int i = 0; i < N; i++) {
         int t, r, d;
         if (fscanf(f, "%d %d %d", &t, &r, &d) != 3) fail("bad test row");
+        if (t < 0 || t > 127 || r < 0 || r > 127 || d < 0 || d > 1)
+            fail("input codes must be 0..127 and decisions 0 or 1");
         tc[i] = (uint8_t)t; rc[i] = (uint8_t)r; dn[i] = (uint8_t)d;
     }
     long long total_file, expected_pos;
@@ -99,6 +217,8 @@ int main(int argc, char **argv) {
     if (total_file != rows) fail("rows argument does not match rule file tile total");
 
     /* int16 lanes need |B| + 127*(|A1|+|A2|) < 32767 */
+    if (B < INT16_MIN || B > INT16_MAX || A[0] < INT16_MIN || A[0] > INT16_MAX ||
+        A[1] < INT16_MIN || A[1] > INT16_MAX) fail("coefficients out of range");
     long bound = labs(B) + 127L * (labs(A[0]) + labs(A[1]));
     if (bound >= 32767) fail("int16 lane overflow for these coefficients");
 
@@ -112,6 +232,7 @@ int main(int argc, char **argv) {
 
     /* (a,b,c) scalar reference bitmap, integer arithmetic in int32 */
     uint8_t *ref = calloc(rows / 8, 1);
+    if (!ref) fail("out of memory");
     for (int64_t i = 0; i < rows; i++) {
         int32_t z = (int32_t)B + (int32_t)A[0] * T[i] + (int32_t)A[1] * R[i];
         if (z > 0) ref[i >> 3] |= (uint8_t)(1u << (i & 7));
@@ -134,7 +255,7 @@ int main(int argc, char **argv) {
     printf("correctness: scalar C == numpy on %d test rows; positives over %lld rows = %lld (numpy %lld)\n",
            N, (long long)rows, pc, expected_pos);
 
-    uint8_t *out = aligned_alloc(64, rows / 8);
+    uint8_t *out = aligned_alloc(64, ((size_t)rows / 8 + 63) & ~(size_t)63);
     uint8_t *cpy = aligned_alloc(64, rows);
     if (!out || !cpy) fail("out of memory (out/cpy)");
     const int REPS = 7;
@@ -142,19 +263,21 @@ int main(int argc, char **argv) {
     for (int ti = 0; ti < 2; ti++) {
         int nt = thread_cfg[ti];
         omp_set_num_threads(nt);
+        kernel selected = select_kernel(getenv("CORETEX_KERNEL"), T, R, out, ref,
+                                        rows, (int16_t)B, (int16_t)A[0], (int16_t)A[1]);
         double tt[REPS];
         for (int rep = 0; rep < REPS; rep++) {
             memset(out, 0, rows / 8);
             double t0 = now();
-            kernel_avx512(T, R, out, rows, (int16_t)B, (int16_t)A[0], (int16_t)A[1]);
+            selected.run(T, R, out, rows, (int16_t)B, (int16_t)A[0], (int16_t)A[1]);
             tt[rep] = now() - t0;
             /* (d) every timed run is compared against the scalar reference */
-            if (memcmp(out, ref, rows / 8) != 0) fail("(a) AVX-512 bitmap differs from scalar reference");
+            if (memcmp(out, ref, rows / 8) != 0) fail("(a) selected bitmap differs from scalar reference");
         }
         qsort(tt, REPS, sizeof(double), cmp_d);
-        printf("avx512 threads=%d  best %.4g dec/s  median %.4g  worst %.4g  (best %.4f s, worst %.4f s)  "
+        printf("%s threads=%d  best %.4g dec/s  median %.4g  worst %.4g  (best %.4f s, worst %.4f s)  "
                "bitmap == reference: OK\n",
-               nt, rows / tt[0], rows / tt[REPS / 2], rows / tt[REPS - 1], tt[0], tt[REPS - 1]);
+               selected.name, nt, rows / tt[0], rows / tt[REPS / 2], rows / tt[REPS - 1], tt[0], tt[REPS - 1]);
     }
     /* copy baseline: same rows, 1 byte/row written (not a decision output format; reference point only) */
     for (int ti = 0; ti < 2; ti++) {
@@ -171,5 +294,6 @@ int main(int argc, char **argv) {
                nt, rows / tt[0], rows / tt[REPS / 2], rows / tt[REPS - 1]);
     }
     if (memcmp(cpy, T, rows) != 0) fail("copy baseline corrupted");
+    free(tc); free(rc); free(dn); free(T); free(R); free(ref); free(out); free(cpy);
     return 0;
 }
