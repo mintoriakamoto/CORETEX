@@ -25,13 +25,13 @@ static void verify(const char *mode, int16_t b, int16_t a1, int16_t a2) {
 
 int main(int argc, char **argv) {
     if (argc != 2) fail("usage: test_kernel_int rule_k2_bc.txt");
-    FILE *file = fopen(argv[1], "r");
-    if (!file) fail("cannot open rule");
-    int k, b, a1, a2;
-    if (fscanf(file, "%d%d%d%d", &k, &b, &a1, &a2) != 4 ||
-        k != 2 || b != 1268 || a1 != -40 || a2 != -12)
+    rule_data rule = load_rule(argv[1], 100000000LL);
+    const int b = (int)rule.b, a1 = (int)rule.a1, a2 = (int)rule.a2;
+    if (b != 1268 || a1 != -40 || a2 != -12)
         fail("expected the exported rule from rule_k2_bc.txt");
-    fclose(file);
+    free(rule.t);
+    free(rule.r);
+    free(rule.decision);
 
     /* Integer oracle for every legal code pair, including the Z == 0 ties. */
     for (int i = 0; i < STATES; ++i) {

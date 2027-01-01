@@ -23,6 +23,10 @@
 #else
 #define CORETEX_X86 0
 #endif
+#include <ctype.h>
+#include <errno.h>
+#include <inttypes.h>
+#include <limits.h>
 #include <omp.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -187,40 +191,89 @@ static void kernel_copy(const uint8_t *src, uint8_t *dst, int64_t n) {
     }
 }
 
-int main(int argc, char **argv) {
-    if (argc < 2) fail("usage: kernel_int rule.txt [rows]");
-    int64_t rows = argc > 2 ? atoll(argv[2]) : 100000000LL;
-    if (rows <= 0 || rows % 64 || rows > INT64_MAX - 65536 || (uint64_t)rows > SIZE_MAX)
-        fail("rows must be a positive multiple of 64 in range");
+/* A converted numeric prefix alone does not validate an exported field. */
+static intmax_t decimal(const char *text, intmax_t low, intmax_t high, const char *error) {
+    char *end;
+    errno = 0;
+    intmax_t value = strtoimax(text, &end, 10);
+    if (errno == ERANGE || end == text || *end || value < low || value > high)
+        fail(error);
+    return value;
+}
 
-    FILE *f = fopen(argv[1], "r");
-    if (!f) fail("cannot open rule file");
-    int k;
-    long B;
-    long A[3] = {0, 0, 0};
-    if (fscanf(f, "%d %ld %ld %ld", &k, &B, &A[0], &A[1]) != 4) fail("bad header");
-    if (k != 2) fail("this kernel implements k=2 only");
-    int N;
-    if (fscanf(f, "%d", &N) != 1 || N <= 0 || N > rows) fail("bad N");
-    uint8_t *tc = malloc(N), *rc = malloc(N), *dn = malloc(N);
-    if (!tc || !rc || !dn) fail("out of memory");
-    for (int i = 0; i < N; i++) {
-        int t, r, d;
-        if (fscanf(f, "%d %d %d", &t, &r, &d) != 3) fail("bad test row");
-        if (t < 0 || t > 127 || r < 0 || r > 127 || d < 0 || d > 1)
-            fail("input codes must be 0..127 and decisions 0 or 1");
-        tc[i] = (uint8_t)t; rc[i] = (uint8_t)r; dn[i] = (uint8_t)d;
+static int next_field(FILE *f) {
+    int ch;
+    do { ch = fgetc(f); } while (ch != EOF && isspace(ch));
+    if (ferror(f)) fail("cannot read rule file");
+    return ch;
+}
+
+static intmax_t read_integer(FILE *f, intmax_t low, intmax_t high, const char *error) {
+    char token[sizeof(intmax_t) * CHAR_BIT + 2];
+    size_t len = 0;
+    for (int ch = next_field(f); ch != EOF && !isspace(ch); ch = fgetc(f)) {
+        if (ch == 0 || len == sizeof(token) - 1) fail(error);
+        token[len++] = (char)ch;
     }
-    long long total_file, expected_pos;
-    if (fscanf(f, "%lld %lld", &total_file, &expected_pos) != 2) fail("bad footer");
-    fclose(f);
-    if (total_file != rows) fail("rows argument does not match rule file tile total");
+    token[len] = '\0';
+    return decimal(token, low, high, error);
+}
 
-    /* int16 lanes need |B| + 127*(|A1|+|A2|) < 32767 */
-    if (B < INT16_MIN || B > INT16_MAX || A[0] < INT16_MIN || A[0] > INT16_MAX ||
-        A[1] < INT16_MIN || A[1] > INT16_MAX) fail("coefficients out of range");
-    long bound = labs(B) + 127L * (labs(A[0]) + labs(A[1]));
+typedef struct {
+    int n;
+    long b, a1, a2;
+    uint8_t *t, *r, *decision;
+    long long positive;
+} rule_data;
+
+static rule_data load_rule(const char *path, int64_t rows) {
+    FILE *f = fopen(path, "r");
+    if (!f) fail("cannot open rule file");
+    if (read_integer(f, INT_MIN, INT_MAX, "bad header") != 2)
+        fail("this kernel implements k=2 only");
+    const char *coeff = "coefficient outside int16 range";
+    rule_data rule;
+    rule.b = (long)read_integer(f, INT16_MIN, INT16_MAX, coeff);
+    rule.a1 = (long)read_integer(f, INT16_MIN, INT16_MAX, coeff);
+    rule.a2 = (long)read_integer(f, INT16_MIN, INT16_MAX, coeff);
+    long bound = labs(rule.b) + 127L * (labs(rule.a1) + labs(rule.a2));
     if (bound >= 32767) fail("int16 lane overflow for these coefficients");
+
+    rule.n = (int)read_integer(f, 1, rows < INT_MAX ? rows : INT_MAX, "bad N");
+    rule.t = malloc(rule.n);
+    rule.r = malloc(rule.n);
+    rule.decision = malloc(rule.n);
+    if (!rule.t || !rule.r || !rule.decision) fail("out of memory");
+    int64_t positive = 0;
+    const int64_t copies = rows / rule.n, remainder = rows % rule.n;
+    for (int i = 0; i < rule.n; i++) {
+        rule.t[i] = (uint8_t)read_integer(f, 0, 127, "invalid first code");
+        rule.r[i] = (uint8_t)read_integer(f, 0, 127, "invalid second code");
+        rule.decision[i] = (uint8_t)read_integer(f, 0, 1, "invalid decision");
+        int bit = rule.b + rule.a1 * rule.t[i] + rule.a2 * rule.r[i] > 0;
+        if (bit != rule.decision[i]) fail("rule disagrees with exported decision");
+        if (bit) positive += copies + (i < remainder);
+    }
+    if (read_integer(f, 1, INT64_MAX, "bad footer") != rows)
+        fail("rows argument does not match rule file tile total");
+    rule.positive = (long long)read_integer(f, 0, rows, "bad positive count");
+    if (next_field(f) != EOF) fail("unexpected data after rule footer");
+    if (fclose(f) != 0) fail("cannot close rule file");
+    if (positive != rule.positive) fail("exported positive count disagrees with rule");
+    return rule;
+}
+
+int main(int argc, char **argv) {
+    if (argc < 2 || argc > 3) fail("usage: kernel_int rule.txt [rows]");
+    const char *error = "rows must be a positive multiple of 64 in range";
+    int64_t rows = argc == 3 ? (int64_t)decimal(argv[2], 1, INT64_MAX - 65536, error) : 100000000LL;
+    if (rows % 64 || (uint64_t)rows > SIZE_MAX) fail(error);
+
+    rule_data rule = load_rule(argv[1], rows);
+    int N = rule.n;
+    long B = rule.b, A[] = {rule.a1, rule.a2};
+    uint8_t *tc = rule.t, *rc = rule.r, *dn = rule.decision;
+    long long expected_pos = rule.positive;
 
     /* tile the N test rows to `rows` rows (row i uses test row i % N) */
     uint8_t *T = malloc(rows), *R = malloc(rows);
