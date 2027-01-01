@@ -57,17 +57,22 @@ class DecisionCompiler:
     FEATURE_BYTES = 8  # float64
 
     def __init__(self, max_depth: int = 8, feature_budget: int = 16,
-                 use_lut_for_m_geq_16: bool = True):
+                 use_lut_for_m_geq_16: bool = True, *,
+                 selected_split_entropy: bool = False):
         """Initialize decision compiler.
 
         Args:
             max_depth: Maximum decision tree depth
             feature_budget: Maximum number of features to select
             use_lut_for_m_geq_16: Enable LUT optimization for M >= 16 thresholds
+            selected_split_entropy: Recurse with the entropy of each chosen
+                child. Leave disabled to reproduce historical fits. Enabling
+                this can change boundaries, predictions and packed LUTs.
         """
         self.max_depth = max_depth
         self.feature_budget = feature_budget
         self.use_lut_for_m_geq_16 = use_lut_for_m_geq_16
+        self.selected_split_entropy = selected_split_entropy
 
         self.features: List[Feature] = []
         self.boundaries: List[Boundary] = []
@@ -164,6 +169,8 @@ class DecisionCompiler:
         for each boundary. Limits depth by max_depth parameter.
         """
         self.boundaries = []
+        # Earlier serialized compilers lack this option.
+        use_selected = getattr(self, "selected_split_entropy", False)
 
         def build_tree(indices: np.ndarray, depth: int, parent_entropy: float):
             if depth >= self.max_depth or len(indices) <= 1:
@@ -204,6 +211,7 @@ class DecisionCompiler:
                         best_threshold = threshold
                         best_left = left_idx
                         best_right = right_idx
+                        best_child_entropies = entropy_left, entropy_right
 
             # Record boundary if found improvement
             if best_feature is not None:
@@ -218,7 +226,10 @@ class DecisionCompiler:
                 )
                 self.boundaries.append(boundary)
 
-                # Recurse
+                # The loop variables belong to the last viable candidate.
+                # Restore the winning split's values for corrected fits.
+                if use_selected:
+                    entropy_left, entropy_right = best_child_entropies
                 build_tree(best_left, depth + 1, entropy_left)
                 build_tree(best_right, depth + 1, entropy_right)
 
